@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+:root {
+  --green-primary: #008c78;
+  --default-black: #1e1e1e;
+  --default-light: #ffffff;
+  --background-default: #f3f4f6;
+  --light-gray: #eaeaea;
+}
+
+.dark {
+  --default-black: #ffffff;
+  --default-light: #1e1e1e;
+  --background-default: #111111;
+  --light-gray: #313131;
+}
+
+@theme inline {
+  --color-green-primary: var(--green-primary);
+  --color-default-black: var(--default-black);
+  --color-default-light: var(--default-light);
+  --color-background-default: var(--background-default);
+  --color-light-gray: var(--light-gray);
+}
