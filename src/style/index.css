@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --green-primary: #008c78;
+  --purple-primary: #6246df;
   --default-black: #1e1e1e;
   --default-light: #ffffff;
   --background-default: #f3f4f6;
@@ -16,9 +16,10 @@
 }
 
 @theme inline {
-  --color-green-primary: var(--green-primary);
+  --color-purple-primary: var(--purple-primary);
   --color-default-black: var(--default-black);
   --color-default-light: var(--default-light);
   --color-background-default: var(--background-default);
   --color-light-gray: var(--light-gray);
+  --shadow-3xl:  0 0 10px 0 rgba(0, 0, 0, 0.25);
 }
