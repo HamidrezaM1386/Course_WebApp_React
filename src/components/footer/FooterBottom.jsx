@@ -37,7 +37,7 @@ const FooterBottom = () => {
             <p className="text-default-black lg:text-2xl md:text-md sm:text-sm font-bold">
               آدرس <span className="text-purple-primary">شرکت</span>
             </p>
-            <p className="text-default-black lg:text-md md:text-sm sm:text-sm font-bold flex items-center flex-row gap-1">
+            <p className="text-default-black lg:text-[16px] md:text-sm sm:text-sm font-bold flex items-center flex-row gap-1">
               <img
                 src="src/assets/icon/footer/Location.svg"
                 alt=""
@@ -51,11 +51,11 @@ const FooterBottom = () => {
             <p className="text-default-black lg:text-2xl md:text-md sm:text-sm font-bold">
               ارتباط با <span className="text-purple-primary">ما</span>
             </p>
-            <p className="text-default-black lg:text-md md:text-sm sm:text-sm font-bold flex items-center flex-row gap-1">
+            <p className="text-default-black lg:text-[16px] md:text-sm sm:text-sm font-bold flex items-center flex-row gap-1">
               <img src="src/assets/icon/footer/Call.svg" alt="" className="w-5 h-5"/>
               09115565987
             </p>
-            <p className="text-default-black lg:text-md md:text-sm sm:text-sm font-bold flex items-center flex-row gap-1">
+            <p className="text-default-black lg:text-[16px] md:text-sm sm:text-sm font-bold flex items-center flex-row gap-1">
               <img src="src/assets/icon/footer/Message.svg" alt="" className="w-5 h-5"/>
               example@gmail.com
             </p>
