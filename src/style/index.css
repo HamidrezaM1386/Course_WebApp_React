@@ -1,4 +1,14 @@
 @import "tailwindcss";
+@font-face {
+  font-family: Dana;
+  src: url(../assets/font/Dana-Medium.ttf);
+}
+
+
+body{
+  direction: rtl;
+  font-family: Dana;
+}
 
 :root {
   --green-primary: #008c78;
