@@ -3,11 +3,15 @@
   font-family: Dana;
   src: url(../assets/font/Dana-Medium.ttf);
 }
+@font-face {
+  font-family: DanaNumber;
+  src: url(../assets/font/DanaFaNum-Medium.ttf);
+}
 
 
 body{
   direction: rtl;
-  font-family: Dana;
+  font-family: Dana, DanaNumber;
 }
 
 :root {
