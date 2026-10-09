@@ -11,7 +11,8 @@
 
 body{
   direction: rtl;
-  font-family: Dana, DanaNumber;
+  font-family: Dana;
+  font-family: DanaNumber;
 }
 
 :root {
