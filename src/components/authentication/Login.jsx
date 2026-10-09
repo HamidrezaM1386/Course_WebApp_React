@@ -1,6 +1,7 @@
 import React from "react";
 import normalLaptopImage from "../../assets/images/normalLaptopImage.webp";
 import logo from "../../assets/images/Logo.svg";
+import { Field, Form, Formik } from "formik";
 
 const Login = () => {
   return (
@@ -35,15 +36,18 @@ const Login = () => {
             </div>
             {/* texts */}
             <div className="flex gap-33 whitespace-nowrap">
+              <span className="text-[#6246DF]"> وارد کردن شماره همراه </span>
               <span className="text-[#BFBFBF]">
                 {" "}
                 تایید کد ارسال شده ی دو مرحله ای{" "}
               </span>
-              <span className="text-[#6246DF]"> وارد کردن شماره همراه </span>
             </div>
           </div>
           {/* form section */}
-          <div className="flex flex-col top-55 right-73 absolute" dir="rtl">
+          <div
+            className="flex flex-col top-55 right-73 w-75 absolute"
+            dir="rtl"
+          >
             <div className="flex flex-col gap-4.5">
               <h2 className="text-[32px]"> خوش برگشتی! </h2>
               <p className="text-[#707070]">
@@ -51,6 +55,27 @@ const Login = () => {
                 کاربری را وارد کنید
               </p>
             </div>
+            {/* form */}
+            <Formik
+              initialValues={{
+                numberOrEmail: "",
+                password: "",
+              }}
+              onSubmit={(values) => {
+                console.log(values);
+              }}
+            >
+              <Form>
+                {/* form group */}
+                <div>
+                  <label htmlFor="nameOrEmail" className="text-[#2F2F2F]">
+                    {" "}
+                    شماره همراه یا ایمیل{" "}
+                  </label>
+                  <Field type="text" placeholder=" نام خود را بنویسید " />
+                </div>
+              </Form>
+            </Formik>
           </div>
         </div>
       </main>
