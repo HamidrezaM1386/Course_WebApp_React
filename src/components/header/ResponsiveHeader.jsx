@@ -30,50 +30,43 @@ const ResponsiveHeader = () => {
             >
               <img
                 src="src/assets/icon/header/menu.png"
-                alt=""
+                alt="منو"
                 className="w-6 h-10"
               />
             </button>
           </div>
         </div>
 
-        {/* background for close menu click empty space  */}
         {isMenuOpen && (
           <div
             onClick={() => setIsMenuOpen(false)}
-            className="fixed inset-0 bg-default-black/10 backdrop-blur-xs z-40 transition-opacity duration-300"
-          ></div>
+            className="fixed inset-0 bg-default-black/40 backdrop-blur-xs z-40 transition-opacity duration-300"
+          />
         )}
 
-        {/* Menue mobile */}
         <div
-          className={`fixed top-0 inset-x-0 bg-default-light rounded-b-[32px] shadow-2xl z-50 px-5 pb-5 transition-transform duration-300 ease-in-out ${
-            isMenuOpen ? "translate-y-0" : "-translate-y-full"
+          className={`fixed bottom-0 inset-x-0 bg-default-light rounded-t-[32px] shadow-2xl z-50 px-5 pb-6 flex flex-col max-h-[85vh] transition-transform duration-300 ease-in-out ${
+            isMenuOpen ? "translate-y-0" : "translate-y-full"
           }`}
         >
-          <div className="pt-3 pb-2 flex flex-col items-center relative">
+          <div className="pt-3 pb-2 flex justify-center items-center shrink-0">
             <div
               onClick={() => setIsMenuOpen(false)}
               className="w-12 h-1.5 bg-gray-300 rounded-full cursor-pointer hover:bg-gray-400 transition-colors"
             />
-
-            <button
-              onClick={() => setIsMenuOpen(false)}
-              className="absolute left-0 top-2 p-1 text-gray-500 hover:text-default-black transition-colors cursor-pointer"
-            ></button>
           </div>
 
-          <ul className="flex flex-col">
+          <ul className="flex flex-col overflow-y-auto no-scrollbar flex-1 divide-y divide-gray-50/60 my-1">
             {navLinksMobile.map(({ id, title, path, description, Icon }) => (
               <li key={id}>
                 <NavLink
                   to={path}
                   onClick={() => setIsMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-4 py-3.5 ${
+                    `flex items-center gap-4 py-3.5 transition-colors ${
                       isActive
                         ? "text-purple-primary font-bold"
-                        : "text-default-black"
+                        : "text-default-black hover:text-purple-primary"
                     }`
                   }
                 >
@@ -92,28 +85,37 @@ const ResponsiveHeader = () => {
             ))}
           </ul>
 
-          {/* Footer menu */}
-          <div className="flex items-center justify-between pt-4 pb-1 border-t border-gray-100">
+          <div className="flex items-center justify-between pt-4 mt-2 border-t border-gray-100 shrink-0">
             <div className="flex items-center gap-2">
               <img
                 src="src/assets/icon/header/Logo.png"
                 alt="لوگو"
                 className="w-8 h-8 object-contain"
               />
-              <span className="font-bold text-purple-primary text-sm">
-                آکادمی کد نوسی بحر
+              <span className="font-bold text-purple-primary text-sm whitespace-nowrap">
+                آکادمی کد نویسی بحر
               </span>
             </div>
 
             <div className="flex items-center gap-4">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="اینستاگرام"
+              >
                 <img
                   src="src/assets/icon/header/instagram.png"
                   alt="instagram"
                   className="w-5 h-5 hover:opacity-80 transition-opacity"
                 />
               </a>
-              <a href="https://t.me" target="_blank" rel="noreferrer">
+              <a
+                href="https://t.me"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="تلگرام"
+              >
                 <img
                   src="src/assets/icon/header/telegram.png"
                   alt="telegram"

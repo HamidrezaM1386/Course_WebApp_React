@@ -1,9 +1,24 @@
 
 @import "tailwindcss";
+@font-face {
+  font-family: Dana;
+  src: url(../assets/font/Dana-Medium.ttf);
+}
+@font-face {
+  font-family: DanaNumber;
+  src: url(../assets/font/DanaFaNum-Medium.ttf);
+}
+
+
+body{
+  direction: rtl;
+  font-family: Dana, DanaNumber;
+}
 
 :root {
   --purple-primary: #6246df;
-  --default-black: #1e1e1e;
+  --pink-primary: #4736A8B0;
+  --default-black: #2F2F2F;
   --default-light: #ffffff;
   --background-default: #f3f4f6;
   --light-gray: #eaeaea;
@@ -18,6 +33,7 @@
 
 @theme inline {
   --color-purple-primary: var(--purple-primary);
+  --color-pink-primary: var(--pink-primary);
   --color-default-black: var(--default-black);
   --color-default-light: var(--default-light);
   --color-background-default: var(--background-default);
