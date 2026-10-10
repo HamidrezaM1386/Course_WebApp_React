@@ -9,7 +9,13 @@ const InputField = ({
   className = "",
 }) => {
   return (
-    <div className={`flex flex-col gap-4.5 h-21 ${className}`}>
+    <div
+      className={
+        type === "checkbox"
+          ? `flex flex-col gap-1.5 h-21 ${className}`
+          : `flex flex-col gap-4.5 h-21 ${className}`
+      }
+    >
       <label htmlFor={name} className="text-[#2F2F2F]">
         {label}
       </label>
