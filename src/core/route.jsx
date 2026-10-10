@@ -2,6 +2,8 @@ import { createBrowserRouter } from "react-router-dom";
 import { MainLayout } from "../layout/MainLayout";
 import Landing from "../pages/home/Landing";
 import Login from "../components/authentication/Login";
+import {NotFound} from "../pages/notFound";
+import AuthLayout from "../layout/AuthLayout";
 
 const router = createBrowserRouter([
   // Pages who need Header & Footer
@@ -11,7 +13,13 @@ const router = createBrowserRouter([
   },
 
   // Pages who do not need Header & Footer
-  { path: "/login", element: <Login /> },
+  { 
+    element: <AuthLayout/>,
+    children: [{ path: "/login", element: <Login /> }],
+  },
+
+  // NotFound Page route
+  { path: "*", element: <NotFound /> },
 ]);
 
 export default router;
