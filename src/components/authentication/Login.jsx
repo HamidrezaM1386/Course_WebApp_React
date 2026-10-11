@@ -6,8 +6,10 @@ import InputField from "../common/InputField";
 import homeStrokeRoundedSvg from "../../assets/icon/authentication/home-01-stroke-rounded 1.svg";
 import rectangle5 from "../../assets/icon/authentication/Rectangle-5.svg";
 import rectangle6 from "../../assets/icon/authentication/Rectangle-6.svg";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
+  const navigate = useNavigate();
   return (
     <main className="flex min-h-screen flex-row-reverse">
       {/* left section */}
@@ -31,7 +33,10 @@ const Login = () => {
         {/* progress bar */}
         <div className="flex flex-col items-center justify-center w-100 gap-3 mb-10">
           {/* circles + line */}
-          <div className="flex items-center w-full justify-between relative" dir="rtl">
+          <div
+            className="flex items-center w-full justify-between relative"
+            dir="rtl"
+          >
             <div className="flex h-9 w-9 border-2 border-purple-primary rounded-[50px] text-purple-primary items-center justify-center">
               1
             </div>
@@ -105,7 +110,12 @@ const Login = () => {
             <span className="text-purple-primary"> ایجاد حساب کاربری </span>
           </div>
           <div className="flex items-center justify-center pt-3">
-            <button className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center">
+            <button
+              onClick={() => {
+                navigate("/");
+              }}
+              className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center"
+            >
               <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
               صفحه اصلی
             </button>
