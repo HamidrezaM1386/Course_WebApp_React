@@ -7,9 +7,34 @@ import homeStrokeRoundedSvg from "../../assets/icon/authentication/home-01-strok
 import rectangle5 from "../../assets/icon/authentication/Rectangle-5.svg";
 import rectangle6 from "../../assets/icon/authentication/Rectangle-6.svg";
 import { useNavigate } from "react-router-dom";
+import * as Yup from "yup";
 
 const Login = () => {
   const navigate = useNavigate();
+
+  const validationSchema = Yup.object({
+    numberOrEmail: Yup.string()
+      .required(" شماره همراه یا ایمیل الزامی است ")
+      .test(
+        "email-or-phone",
+        " شماره همراه یا ایمیل معتبر وارد کنید ",
+        (value) => {
+          if (!value) return false;
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          const phoneRegex = /^09[0-9]{9}$/;
+          return emailRegex.test(value) || phoneRegex.test(value);
+        },
+      ),
+    password: Yup.string()
+      .required(" رمز عبور الزامی است ")
+      .min(8, " رمز عبور باید حداقل 8 کاراکتر باشد "),
+  });
+
+  const handleSubmit = (values) => {
+    console.log("values:", values);
+    navigate("/verify-code");
+  };
+
   return (
     <main className="flex min-h-screen flex-row-reverse">
       {/* left section */}
@@ -68,11 +93,13 @@ const Login = () => {
             initialValues={{
               numberOrEmail: "",
               password: "",
-              rememberMe: "",
+              rememberMe: false,
             }}
-            onSubmit={(values) => {
-              console.log(values);
-            }}
+            validationSchema={validationSchema}
+            onSubmit={handleSubmit}
+            // onSubmit={(values) => {
+            //   console.log(values);
+            // }}
           >
             <Form className="flex flex-col pt-13 gap-5">
               {/* form group */}
@@ -99,13 +126,16 @@ const Login = () => {
                   رمز عبور را فراموش کردید؟{" "}
                 </button>
               </div>
+              <button
+                type="submit"
+                className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer"
+              >
+                {" "}
+                ورود به حساب{" "}
+              </button>
             </Form>
           </Formik>
-          <button className="bg-purple-primary text-white mt-7 w-full h-12 rounded-3xl cursor-pointer">
-            {" "}
-            ورود به حساب{" "}
-          </button>
-          <div className="flex justify-between pt-2.5">
+          <div className="flex justify-between items-center pt-2.5 h-9.5">
             <span> حساب کاربری ندارید؟ </span>
             <span className="text-purple-primary"> ایجاد حساب کاربری </span>
           </div>
