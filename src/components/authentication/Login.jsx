@@ -11,7 +11,7 @@ const Login = () => {
   return (
     <main className="flex min-h-screen flex-row-reverse">
       {/* left section */}
-      <div className="bg-[#AFB3FF] w-[41.25%] shrink-0 relative flex items-center justify-center">
+      <div className="bg-left-section-authentication w-[41.25%] shrink-0 relative flex items-center justify-center">
         <img
           src={normalLaptopImage}
           alt="normalLaptopImage"
@@ -23,7 +23,7 @@ const Login = () => {
         {/* logo section */}
         <div className="flex items-center gap-2.5 top-7 right-9 absolute">
           <img src={logo} alt="logo" />
-          <span className="text-xl text-[#6246DF] whitespace-nowrap">
+          <span className="text-xl text-purple-primary whitespace-nowrap">
             {" "}
             آکادمی کد نویسی بحر
           </span>
@@ -31,19 +31,19 @@ const Login = () => {
         {/* progress bar */}
         <div className="flex flex-col items-center justify-center w-100 gap-3 mb-10">
           {/* circles + line */}
-          <div className="flex items-center w-full justify-between relative">
-            <div className="flex h-9 w-9 border-2 border-[#6246DF] rounded-[50px] text-[#6246DF] items-center justify-center">
+          <div className="flex items-center w-full justify-between relative" dir="rtl">
+            <div className="flex h-9 w-9 border-2 border-purple-primary rounded-[50px] text-purple-primary items-center justify-center">
               1
             </div>
-            <div className="flex-1 h-0.5 bg-[#BFBFBF] mx-0"></div>
-            <div className="flex h-9 w-9 border-2 border-[#BFBFBF] rounded-[50px] text-[#BFBFBF] items-center justify-center">
+            <div className="flex-1 h-0.5 bg-medium-gray mx-0"></div>
+            <div className="flex h-9 w-9 border-2 border-medium-gray rounded-[50px] text-medium-gray items-center justify-center">
               2
             </div>
           </div>
           {/* texts */}
-          <div className="flex gap-33 whitespace-nowrap">
-            <span className="text-[#6246DF]"> وارد کردن شماره همراه </span>
-            <span className="text-[#BFBFBF]">
+          <div className="flex gap-33 whitespace-nowrap" dir="rtl">
+            <span className="text-purple-primary"> وارد کردن شماره همراه </span>
+            <span className="text-medium-gray">
               {" "}
               تایید کد ارسال شده ی دو مرحله ای{" "}
             </span>
@@ -53,7 +53,7 @@ const Login = () => {
         <div className="flex flex-col w-75" dir="rtl">
           <div className="flex flex-col gap-4.5">
             <h2 className="text-[32px]"> خوش برگشتی! </h2>
-            <p className="text-[#707070]">
+            <p className="text-dark-gray">
               لطفا شماره همراه یا ایمیل و رمزعبور خود را برای ورود به حساب
               کاربری را وارد کنید
             </p>
@@ -89,23 +89,23 @@ const Login = () => {
                   name="rememberMe"
                   type="checkbox"
                 />
-                <button className="border border-[#6246DF] text-[#6246DF] rounded-4xl text-[10px] cursor-pointer w-31">
+                <button className="border border-purple-primary text-purple-primary rounded-4xl text-[10px] cursor-pointer w-31">
                   {" "}
                   رمز عبور را فراموش کردید؟{" "}
                 </button>
               </div>
             </Form>
           </Formik>
-          <button className="bg-[#6246DF] text-white mt-7 w-full h-12 rounded-3xl cursor-pointer">
+          <button className="bg-purple-primary text-white mt-7 w-full h-12 rounded-3xl cursor-pointer">
             {" "}
             ورود به حساب{" "}
           </button>
           <div className="flex justify-between pt-2.5">
             <span> حساب کاربری ندارید؟ </span>
-            <span className="text-[#6246DF]"> ایجاد حساب کاربری </span>
+            <span className="text-purple-primary"> ایجاد حساب کاربری </span>
           </div>
           <div className="flex items-center justify-center pt-3">
-            <button className="border border-[#6246DF] text-[#6246DF] rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center">
+            <button className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center">
               <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
               صفحه اصلی
             </button>

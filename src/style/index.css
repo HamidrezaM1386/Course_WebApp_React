@@ -1,15 +1,17 @@
 @import "tailwindcss";
+
 @font-face {
   font-family: Dana;
   src: url(../assets/font/Dana-Medium.ttf);
 }
+
 @font-face {
   font-family: DanaNumber;
   src: url(../assets/font/DanaFaNum-Medium.ttf);
 }
 
 
-body{
+body {
   direction: rtl;
   font-family: Dana, DanaNumber;
 }
@@ -21,6 +23,9 @@ body{
   --default-light: #ffffff;
   --background-default: #f3f4f6;
   --light-gray: #eaeaea;
+  --medium-gray: #BFBFBF;
+  --dark-gray: #707070;
+  --left-section-authentication: #AFB3FF;
 }
 
 .dark {
@@ -37,5 +42,8 @@ body{
   --color-default-light: var(--default-light);
   --color-background-default: var(--background-default);
   --color-light-gray: var(--light-gray);
-  --shadow-3xl:  0 0 10px 0 rgba(0, 0, 0, 0.25);
+  --color-medium-gray: var(--medium-gray);
+  --color-dark-gray: var(--dark-gray);
+  --color-left-section-authentication: var(--left-section-authentication);
+  --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
 }
