@@ -3,8 +3,6 @@ import Avatar2 from "../../assets/icon/landing/Avatar2.png";
 import Laptop from "../../assets/images/LapTop.png";
 import TopBahr from "../../assets/icon/landing/TopBahrIcon.png";
 import StarIcon from "../../assets/icon/landing/StarIcon.png";
-import stIcon from "../../assets/icon/landing/1stIcon.png";
-import CupIcon from "../../assets/icon/landing/CupIcon.png";
 
 const Hero = () => {
   return (
@@ -22,7 +20,7 @@ lg:gap-10 lg:px-12 lg:py-16 xl:px-20"
      md:w-1/2 md:items-start md:text-start"
         >
           <p className="text-sm font-medium sm:text-base md:text-sm lg:text-lg">
-            آموزش مدرن <span className="text-[#6246DF]"> پیشرفت </span>سریع 
+            آموزش مدرن <span className="text-[#6246DF]"> پیشرفت </span>سریع
           </p>
           <div className="relative mt-3 lg:mt-5">
             <img
@@ -100,16 +98,7 @@ text-sm font-medium text-[#6246DF] shadow-[0_0px_30px_rgba(181,166,232,1)] md:h-
             alt=""
             className="absolute -top-8 left-[8%] w-6 lg:-left-[18%] lg:w-[50px]"
           />
-          <img
-            src={stIcon}
-            alt=""
-            className="absolute -bottom-6 -right-4 w-12 lg:w-[80px]"
-          />
-          <img
-            src={CupIcon}
-            alt=""
-            className="absolute -bottom-6 -left-6 w-12 lg:w-[80px]"
-          />
+        
         </div>
       </div>
     </section>
