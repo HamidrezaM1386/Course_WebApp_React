@@ -1,9 +1,17 @@
-import React from 'react'
+import React from "react";
+import LeftSection from "./common/LeftSection";
+import normalLaptopImage from "../../assets/images/normalLaptopImage.webp";
+import RightSection from "./verify-code-components/RightSection";
 
 const VerifyCode = () => {
   return (
-    <div>VerifyCode</div>
-  )
-}
+    <main className="flex min-h-screen flex-col lg:flex-row-reverse">
+      {/* left section */}
+      <LeftSection image={normalLaptopImage} />
+      {/* right section */}
+      <RightSection />
+    </main>
+  );
+};
 
-export default VerifyCode
+export default VerifyCode;

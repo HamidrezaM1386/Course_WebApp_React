@@ -1,4 +1,4 @@
-import LeftSection from "./login-components/LeftSection";
+import LeftSection from "./common/LeftSection";
 import RightSection from "./login-components/RightSection";
 import normalLaptopImage from "../../assets/images/normalLaptopImage.webp";
 
