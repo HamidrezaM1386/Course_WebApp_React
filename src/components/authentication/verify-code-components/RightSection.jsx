@@ -68,7 +68,7 @@ const RightSection = () => {
       {/* form section */}
       <div className="flex flex-col w-full max-w-md lg:w-75 mb-31" dir="rtl">
         <div className="flex flex-col gap-4.5">
-          <h2 className="text-[32px] font-[DanaNumberBold]"> تایید کد دو مرحله‌ای! </h2>
+          <h2 className="text-[32px] font-[KalamehNumberBold]"> تایید کد دو مرحله‌ای! </h2>
           <p className="text-dark-gray text-center">
             کد دومرحله‌ای به شماره همراه شما ارسال شد لطفا کد را وارد کنید
           </p>

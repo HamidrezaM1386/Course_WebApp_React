@@ -20,6 +20,10 @@
   src: url(../assets/font/DanaFaNum-Bold.ttf);
 }
 
+@font-face {
+  font-family: KalamehNumberBold;
+  src: url(../assets/font/Kalameh\(FaNum\)-Bold.ttf);
+}
 
 body {
   direction: rtl;

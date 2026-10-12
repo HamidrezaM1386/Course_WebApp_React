@@ -79,7 +79,7 @@ const RightSection = () => {
       {/* form section */}
       <div className="flex flex-col w-full max-w-md lg:w-75 mb-31" dir="rtl">
         <div className="flex flex-col gap-4.5">
-          <h2 className="text-[32px] font-[DanaNumberBold]"> خوش برگشتی! </h2>
+          <h2 className="text-[32px] font-[KalamehNumberBold]"> خوش برگشتی! </h2>
           <p className="text-dark-gray">
             لطفا شماره همراه یا ایمیل و رمزعبور خود را برای ورود به حساب کاربری
             را وارد کنید
