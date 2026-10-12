@@ -37,7 +37,7 @@ const RightSection = () => {
           onClick={() => {
             navigate("/login");
           }}
-          className="lg:hidden border-2 border-purple-primary text-purple-primary rounded-4xl cursor-pointer w-29 h-8 flex justify-center items-center shrink-0"
+          className="lg:hidden border-2 border-purple-primary text-purple-primary rounded-4xl cursor-pointer w-29 h-8 flex justify-center items-center shrink-0 font-[DanaNumberBold]"
         >
           بازگشت
           <img src={arrowLeft} alt="arrowLeft" />
@@ -52,7 +52,7 @@ const RightSection = () => {
             className="flex h-9 w-9 border-2 border-purple-primary rounded-full items-center justify-center relative shrink-0 text-sm lg:text-base"
           >
             <img className="w-9 h-9 scale-114" src={purpleTick} alt="tick" />
-            <span className="absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+            <span className="absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap font-[DanaNumberBold]">
               وارد کردن شماره همراه
             </span>
           </div>
@@ -68,7 +68,7 @@ const RightSection = () => {
       {/* form section */}
       <div className="flex flex-col w-full max-w-md lg:w-75 mb-31" dir="rtl">
         <div className="flex flex-col gap-4.5">
-          <h2 className="text-[32px] font-bold"> تایید کد دو مرحله‌ای! </h2>
+          <h2 className="text-[32px] font-[DanaNumberBold]"> تایید کد دو مرحله‌ای! </h2>
           <p className="text-dark-gray text-center">
             کد دومرحله‌ای به شماره همراه شما ارسال شد لطفا کد را وارد کنید
           </p>
@@ -95,7 +95,7 @@ const RightSection = () => {
             />
             <button
               type="submit"
-              className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer"
+              className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
               ورود به حساب
             </button>
@@ -106,7 +106,7 @@ const RightSection = () => {
             onClick={() => {
               navigate("/login");
             }}
-            className="border-2 border-purple-primary text-purple-primary rounded-4xl cursor-pointer w-29 h-8 flex justify-center items-center"
+            className="border-2 border-purple-primary text-purple-primary rounded-4xl cursor-pointer w-29 h-8 flex justify-center items-center font-[DanaNumberBold]"
           >
             بازگشت
             <img src={arrowLeft} alt="arrowLeft" />

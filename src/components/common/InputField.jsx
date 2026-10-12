@@ -16,7 +16,7 @@ const InputField = ({
           : `flex flex-col gap-4.5 ${className}`
       }
     >
-      <label htmlFor={name} className="text-default-black">
+      <label htmlFor={name} className="text-default-black font-[DanaNumberBold]">
         {label}
       </label>
       <Field

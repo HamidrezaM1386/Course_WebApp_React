@@ -47,7 +47,7 @@ const RightSection = () => {
           onClick={() => {
             navigate("/");
           }}
-          className="lg:hidden border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center shrink-0"
+          className="lg:hidden border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center shrink-0 font-[DanaNumberBold]"
         >
           <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
           صفحه اصلی
@@ -59,7 +59,7 @@ const RightSection = () => {
         <div className="flex items-center w-full justify-between" dir="rtl">
           <div
             iv
-            className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0"
+            className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0 font-[DanaNumberBold]"
           >
             1
             <span className="absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
@@ -79,7 +79,7 @@ const RightSection = () => {
       {/* form section */}
       <div className="flex flex-col w-full max-w-md lg:w-75 mb-31" dir="rtl">
         <div className="flex flex-col gap-4.5">
-          <h2 className="text-[32px] font-bold"> خوش برگشتی! </h2>
+          <h2 className="text-[32px] font-[DanaNumberBold]"> خوش برگشتی! </h2>
           <p className="text-dark-gray">
             لطفا شماره همراه یا ایمیل و رمزعبور خود را برای ورود به حساب کاربری
             را وارد کنید
@@ -118,13 +118,13 @@ const RightSection = () => {
                 name="rememberMe"
                 type="checkbox"
               />
-              <button className="border border-purple-primary text-purple-primary rounded-4xl text-[10px] cursor-pointer w-31">
+              <button className="border border-purple-primary text-purple-primary rounded-4xl text-[10px] cursor-pointer w-31 font-[DanaNumberBold]">
                 رمز عبور را فراموش کردید؟
               </button>
             </div>
             <button
               type="submit"
-              className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer"
+              className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
               ورود به حساب
             </button>
@@ -139,7 +139,7 @@ const RightSection = () => {
             onClick={() => {
               navigate("/");
             }}
-            className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center"
+            className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center font-[DanaNumberBold]"
           >
             <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
             صفحه اصلی

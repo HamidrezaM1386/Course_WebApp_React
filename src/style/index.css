@@ -3,11 +3,21 @@
 @font-face {
   font-family: Dana;
   src: url(../assets/font/Dana-Medium.ttf);
+
+  @font-face {
+    font-family: DanaBold;
+    src: url(../assets/font/Dana-Bold.ttf);
+  }
 }
 
 @font-face {
   font-family: DanaNumber;
   src: url(../assets/font/DanaFaNum-Medium.ttf);
+}
+
+@font-face {
+  font-family: DanaNumberBold;
+  src: url(../assets/font/DanaFaNum-Bold.ttf);
 }
 
 
