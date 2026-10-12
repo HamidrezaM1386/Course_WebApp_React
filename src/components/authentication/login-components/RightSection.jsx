@@ -54,31 +54,28 @@ const RightSection = () => {
         </button>
       </div>
       {/* progress bar */}
-      <div className="flex flex-col items-center justify-center w-full max-w-md lg:w-100 gap-3 mb-8 lg:mb-10">
+      <div className="relative w-full max-w-md lg:w-100 pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
         {/* circles + line */}
-        <div
-          className="flex items-center w-full justify-between relative"
-          dir="rtl"
-        >
-          <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base">
+        <div className="flex items-center w-full justify-between" dir="rtl">
+          <div
+            iv
+            className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0"
+          >
             1
+            <span className="absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+              وارد کردن شماره همراه
+            </span>
           </div>
           <div className="flex-1 h-0.5 bg-medium-gray mx-0"></div>
-          <div className="flex h-9 w-9 border-2 border-medium-gray rounded-full text-medium-gray items-center justify-center text-sm lg:text-base">
+          <div className="flex h-9 w-9 border-2 border-medium-gray rounded-full text-medium-gray items-center justify-center text-sm lg:text-base relative shrink-0">
             2
+            <span className="absolute top-full left-0 lg:-left-22 mt-3 text-medium-gray text-xs lg:text-base whitespace-nowrap">
+              تایید کد ارسال شده دو مرحله ای
+            </span>
           </div>
         </div>
-        {/* texts */}
-        <div
-          className="flex w-full justify-between gap-2 whitespace-nowrap text-xs lg:text-base"
-          dir="rtl"
-        >
-          <span className="text-purple-primary"> وارد کردن شماره همراه </span>
-          <span className="text-medium-gray">
-            تایید کد ارسال شده ی دو مرحله ای
-          </span>
-        </div>
       </div>
+
       {/* form section */}
       <div className="flex flex-col w-full max-w-md lg:w-75 mb-31" dir="rtl">
         <div className="flex flex-col gap-4.5">

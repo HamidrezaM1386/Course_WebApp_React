@@ -1,7 +1,6 @@
 import logo from "../../../assets/images/Logo.svg";
 import { Form, Formik } from "formik";
 import InputField from "../../common/InputField";
-import homeStrokeRoundedSvg from "../../../assets/icon/authentication/home-01-stroke-rounded 1.svg";
 import rectangle5 from "../../../assets/icon/authentication/Rectangle-5.svg";
 import rectangle6 from "../../../assets/icon/authentication/Rectangle-6.svg";
 import purpleTick from "../../../assets/icon/authentication/purple-tick.svg";
@@ -45,29 +44,25 @@ const RightSection = () => {
         </button>
       </div>
       {/* progress bar */}
-      <div className="flex flex-col items-center justify-center w-full max-w-md lg:w-100 gap-3 mb-8 lg:mb-10">
+      <div className="relative w-full max-w-md lg:w-100 pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
         {/* circles + line */}
-        <div
-          className="flex items-center w-full justify-between relative"
-          dir="rtl"
-        >
-          <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base">
+        <div className="flex items-center w-full justify-between" dir="rtl">
+          <div
+            iv
+            className="flex h-9 w-9 border-2 border-purple-primary rounded-full items-center justify-center relative shrink-0 text-sm lg:text-base"
+          >
             <img className="w-9 h-9 scale-114" src={purpleTick} alt="tick" />
+            <span className="absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+              وارد کردن شماره همراه
+            </span>
           </div>
           <div className="flex-1 h-0.5 bg-purple-primary mx-0"></div>
-          <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base">
+          <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0">
             2
+            <span className="absolute top-full left-0 lg:-left-22 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+              تایید کد ارسال شده دو مرحله ای
+            </span>
           </div>
-        </div>
-        {/* texts */}
-        <div
-          className="flex w-full justify-between gap-2 whitespace-nowrap text-xs lg:text-base"
-          dir="rtl"
-        >
-          <span className="text-purple-primary"> وارد کردن شماره همراه </span>
-          <span className="text-purple-primary">
-            تایید کد ارسال شده ی دو مرحله ای
-          </span>
         </div>
       </div>
       {/* form section */}
