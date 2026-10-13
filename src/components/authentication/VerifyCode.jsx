@@ -1,4 +1,3 @@
-import React from "react";
 import LeftSection from "./common/LeftSection";
 import normalLaptopImage from "../../assets/images/normalLaptopImage.webp";
 import RightSection from "./verify-code-components/RightSection";

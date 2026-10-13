@@ -47,10 +47,7 @@ const RightSection = () => {
       <div className="relative w-full max-w-md lg:w-100 pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
         {/* circles + line */}
         <div className="flex items-center w-full justify-between" dir="rtl">
-          <div
-            iv
-            className="flex h-9 w-9 border-2 border-purple-primary rounded-full items-center justify-center relative shrink-0 text-sm lg:text-base"
-          >
+          <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full items-center justify-center relative shrink-0 text-sm lg:text-base">
             <img className="w-9 h-9 scale-114" src={purpleTick} alt="tick" />
             <span className="absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap font-[DanaNumberBold]">
               وارد کردن شماره همراه
@@ -59,17 +56,20 @@ const RightSection = () => {
           <div className="flex-1 h-0.5 bg-purple-primary mx-0"></div>
           <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0">
             2
-            <span className="absolute top-full left-0 lg:-left-22 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
-              تایید کد ارسال شده دو مرحله ای
+            <span className="absolute top-full left-0 lg:-left-21 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+              تایید کد ارسال شده دو مرحله‌ای{" "}
             </span>
           </div>
         </div>
       </div>
       {/* form section */}
       <div className="flex flex-col w-full max-w-md lg:w-75 mb-31" dir="rtl">
-        <div className="flex flex-col gap-4.5">
-          <h2 className="text-[32px] font-[KalamehNumberBold]"> تایید کد دو مرحله‌ای! </h2>
-          <p className="text-dark-gray text-center">
+        <div className="flex flex-col gap-4.5 text-center">
+          <h2 className="text-[32px] font-[KalamehNumberBold]">
+            {" "}
+            تایید کد دو مرحله‌ای!{" "}
+          </h2>
+          <p className="text-dark-gray">
             کد دومرحله‌ای به شماره همراه شما ارسال شد لطفا کد را وارد کنید
           </p>
         </div>
