@@ -4,7 +4,7 @@ import InputField from "../../common/InputField";
 import homeStrokeRoundedSvg from "../../../assets/icon/authentication/home-01-stroke-rounded 1.svg";
 import rectangle5 from "../../../assets/icon/authentication/Rectangle-5.svg";
 import rectangle6 from "../../../assets/icon/authentication/Rectangle-6.svg";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 
 const RightSection = () => {
@@ -118,9 +118,12 @@ const RightSection = () => {
                 name="rememberMe"
                 type="checkbox"
               />
-              <button className="border border-purple-primary text-purple-primary rounded-4xl text-[10px] cursor-pointer w-31 font-[DanaNumberBold]">
+              <Link
+                to={"/forgot-password"}
+                className=" flex items-center justify-center border border-purple-primary text-purple-primary rounded-4xl text-[10px] cursor-pointer w-31 font-[DanaNumberBold]"
+              >
                 رمز عبور را فراموش کردید؟
-              </button>
+              </Link>
             </div>
             <button
               type="submit"
@@ -132,7 +135,7 @@ const RightSection = () => {
         </Formik>
         <div className="flex justify-between items-center pt-4.5 lg:pt-2.5 h-9">
           <span className="text-default-black"> حساب کاربری ندارید؟ </span>
-          <span className="text-purple-primary"> ایجاد حساب کاربری </span>
+          <Link to={"/register"} className="text-purple-primary cursor-pointer"> ایجاد حساب کاربری </Link>
         </div>
         <div className="hidden lg:flex items-center justify-center pt-3">
           <button

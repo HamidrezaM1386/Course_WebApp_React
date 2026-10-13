@@ -1,6 +1,7 @@
 import logo from "../../../assets/images/Logo.svg";
 import { Form, Formik } from "formik";
 import InputField from "../../common/InputField";
+import homeStrokeRoundedSvg from "../../../assets/icon/authentication/home-01-stroke-rounded 1.svg";
 import rectangle5 from "../../../assets/icon/authentication/Rectangle-5.svg";
 import rectangle6 from "../../../assets/icon/authentication/Rectangle-6.svg";
 import { useNavigate } from "react-router-dom";
@@ -32,15 +33,15 @@ const RightSection = () => {
           </span>
         </div>
         {/* this button shows only in mobile and tablet size */}
-        {/* <button
+        <button
           onClick={() => {
             navigate("/");
           }}
           className="lg:hidden border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center shrink-0 font-[DanaNumberBold]"
         >
           <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
-          بازگشت
-        </button> */}
+          صفحه اصلی
+        </button>
       </div>
       {/* progress bar */}
       <div className="relative w-full max-w-md lg:w-100 pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
@@ -55,8 +56,8 @@ const RightSection = () => {
           <div className="flex-1 h-0.5 bg-medium-gray mx-0"></div>
           <div className="flex h-9 w-9 border-2 border-medium-gray rounded-full text-medium-gray items-center justify-center text-sm lg:text-base relative shrink-0">
             2
-            <span className="absolute top-full left-0 lg:-left-21 mt-3 text-medium-gray text-xs lg:text-base whitespace-nowrap">
-              تایید کد ارسال شده دو مرحله‌ای
+            <span className="absolute top-full left-0 lg:-left-13 mt-3 text-medium-gray text-xs lg:text-base whitespace-nowrap">
+              تعیین رمز عبور جدید
             </span>
           </div>
         </div>
@@ -95,20 +96,20 @@ const RightSection = () => {
               type="submit"
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              ورود به حساب
+              دریافت لینک بازیابی
             </button>
           </Form>
         </Formik>
         <div className="hidden lg:flex items-center justify-center pt-3">
-          {/* <button
+          <button
             onClick={() => {
               navigate("/");
             }}
             className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center font-[DanaNumberBold]"
           >
             <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
-            بازگشت
-          </button> */}
+            صفحه اصلی
+          </button>
         </div>
       </div>
       <div className="hidden lg:block absolute -bottom-4 -right-4 pointer-events-none w-75 h-50">
