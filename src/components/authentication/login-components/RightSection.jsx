@@ -30,7 +30,7 @@ const RightSection = () => {
 
   const handleSubmit = (values) => {
     console.log("values:", values);
-    navigate("/verify-code");
+    navigate("/login/verify-code");
   };
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">

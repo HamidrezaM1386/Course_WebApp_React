@@ -7,6 +7,9 @@ import { NotFound } from "../pages/notFound";
 import AuthLayout from "../layout/AuthLayout";
 import ForgotPassword from "../components/authentication/ForgotPassword";
 import ResetPassword from "../components/authentication/ResetPassword";
+import Register from "../components/authentication/Register";
+import RegisterVerifyCode from "../components/authentication/register-components/RegisterVerifyCode";
+import PersonalInfo from "../components/authentication/register-components/PersonalInfo";
 
 const router = createBrowserRouter([
   // Pages who need Header & Footer
@@ -19,10 +22,19 @@ const router = createBrowserRouter([
   {
     element: <AuthLayout />,
     children: [
+      // Login
       { path: "/login", element: <Login /> },
-      { path: "/verify-code", element: <VerifyCode /> },
+      { path: "/login/verify-code", element: <VerifyCode /> },
+      // Forgot Password
       { path: "/forgot-password", element: <ForgotPassword /> },
-      { path: "/reset-password", element: <ResetPassword /> },
+      { path: "/forgot-password/reset-password", element: <ResetPassword /> },
+      // Register
+      { path: "/register", element: <Register /> },
+      { path: "/register/verify-code", element: <RegisterVerifyCode /> },
+      {
+        path: "/register/verify-code/personal-info",
+        element: <PersonalInfo />,
+      },
     ],
   },
 

@@ -18,7 +18,7 @@ const RightSection = () => {
 
   const handleSubmit = (values) => {
     console.log("values:", values);
-    navigate("/reset-password", {
+    navigate("/forgot-password/reset-password", {
       state: { email: values.email },
     });
   };
