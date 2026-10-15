@@ -2,8 +2,8 @@ import logo from "../../../assets/images/Logo.svg";
 import { Form, Formik } from "formik";
 import InputField from "../../common/InputField";
 import homeStrokeRoundedSvg from "../../../assets/icon/authentication/home-01-stroke-rounded 1.svg";
-import rectangle5 from "../../../assets/icon/authentication/Rectangle-5.svg";
-import rectangle6 from "../../../assets/icon/authentication/Rectangle-6.svg";
+import rectangleDark from "../../../assets/icon/authentication/RegisterRightBottomDark.svg";
+import rectangleLight from "../../../assets/icon/authentication/RegisterRightBottomLight.svg";
 import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 
@@ -28,7 +28,7 @@ const RightSection = () => {
   const handleSubmit = (values) => {
     console.log("values:", values);
     navigate("/register/verify-code", {
-      state: { email: values.numberOrEmail },
+      state: { numberOrEmail: values.numberOrEmail },
     });
   };
   return (
@@ -51,27 +51,34 @@ const RightSection = () => {
         </Link>
       </div>
       {/* progress bar */}
-      <div className="relative w-full max-w-md lg:w-100 pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
+      <div className="relative w-full max-w-md lg:max-w-none min-[1440px]:w-152 max-[1440px]:w-112 max-[1024px]:w-full pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
         {/* circles + line */}
         <div className="flex items-center w-full justify-between" dir="rtl">
           <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0 font-[DanaNumberBold]">
             1
-            <span className="absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+            <span className="hidden lg:block lg:absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
               واردکردن شماره همراه
             </span>
           </div>
-          <div className="flex-1 h-0.5 bg-medium-gray mx-0"></div>
+          <div className="flex-1 h-0.5 bg-medium-gray"></div>
           <div className="flex h-9 w-9 border-2 border-medium-gray rounded-full text-medium-gray items-center justify-center text-sm lg:text-base relative shrink-0">
             2
-            <span className="absolute top-full left-0 lg:-left-13 mt-3 text-medium-gray text-xs lg:text-base whitespace-nowrap">
+            <span className="hidden lg:block absolute top-full left-0 lg:-left-12 mt-3 text-medium-gray text-xs lg:text-base whitespace-nowrap">
               تایید کد ارسال شده
+            </span>
+          </div>
+          <div className="flex-1 h-0.5 bg-medium-gray"></div>
+          <div className="flex h-9 w-9 border-2 border-medium-gray rounded-full text-medium-gray items-center justify-center text-sm lg:text-base relative shrink-0">
+            3
+            <span className="hidden lg:block absolute top-full left-0 lg:-left-14 mt-3 text-medium-gray text-xs lg:text-base whitespace-nowrap">
+              واردکردن اطلاعات شخصی
             </span>
           </div>
         </div>
       </div>
 
       {/* form section */}
-      <div className="flex flex-col w-full max-w-md lg:w-75 mb-31" dir="rtl">
+      <div className="flex flex-col w-full max-w-md lg:w-75 mb-70" dir="rtl">
         <div className="flex flex-col gap-4.5 text-center">
           <h2 className="text-[32px] font-[KalamehNumberBold]">خوش اومدی!</h2>
           <p className="text-dark-gray">
@@ -120,16 +127,16 @@ const RightSection = () => {
           </Link>
         </div>
       </div>
-      <div className="hidden lg:block absolute -bottom-4 -right-4 pointer-events-none w-75 h-50">
+      <div className="hidden lg:block absolute bottom-0 right-0 w-131 h-68 pointer-events-none">
         <img
-          src={rectangle5}
-          alt="rectangle5"
-          className="absolute bottom-0 right-0 -translate-x-1 -translate-y-1"
+          src={rectangleDark}
+          alt="rectangleDark"
+          className="absolute bottom-0 right-0 max-w-none"
         />
         <img
-          src={rectangle6}
-          alt="rectangle6"
-          className="absolute bottom-0 right-0"
+          src={rectangleLight}
+          alt="rectangleLight"
+          className="absolute bottom-0 right-0 max-w-none"
         />
       </div>
     </div>

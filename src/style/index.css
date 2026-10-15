@@ -32,6 +32,7 @@ body {
 
 :root {
   --purple-primary: #6246df;
+  --purple-secondary: #4736A8;
   --pink-primary: #4736A8B0;
   --default-black: #2F2F2F;
   --default-light: #ffffff;
@@ -52,6 +53,7 @@ body {
 
 @theme inline {
   --color-purple-primary: var(--purple-primary);
+  --color-purple-secondary: var(--purple-secondary);
   --color-pink-primary: var(--pink-primary);
   --color-default-black: var(--default-black);
   --color-default-light: var(--default-light);
