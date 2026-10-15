@@ -1,13 +1,12 @@
 import CourseSlider from "../../components/landing/CourseSlider";
 import Section from "../../components/landing/Section";
 import Hero from "./Hero";
+import MiniInformation from "./MiniInformation";
 const Landing = () => {
   return (
     <div className="w-full border-2 border-red-500">
-      <Section>
-        <Hero />
+
       </Section>
-      <Section num="2" />
       <Section num="3" />
       <Section num="4" />
       <Section>
