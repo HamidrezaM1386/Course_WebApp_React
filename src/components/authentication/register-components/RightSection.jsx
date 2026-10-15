@@ -23,15 +23,12 @@ const RightSection = () => {
           return emailRegex.test(value) || phoneRegex.test(value);
         },
       ),
-    password: Yup.string()
-      .required(" رمز عبور الزامی است ")
-      .min(8, " رمز عبور باید حداقل 8 کاراکتر باشد "),
   });
 
   const handleSubmit = (values) => {
     console.log("values:", values);
     navigate("/register/verify-code", {
-      state: { email: values.email },
+      state: { email: values.numberOrEmail },
     });
   };
   return (
@@ -45,15 +42,13 @@ const RightSection = () => {
           </span>
         </div>
         {/* this button shows only in mobile and tablet size */}
-        <button
-          onClick={() => {
-            navigate("/");
-          }}
+        <Link
+          to={"/"}
           className="lg:hidden border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center shrink-0 font-[DanaNumberBold]"
         >
           <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
           صفحه اصلی
-        </button>
+        </Link>
       </div>
       {/* progress bar */}
       <div className="relative w-full max-w-md lg:w-100 pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
@@ -105,26 +100,24 @@ const RightSection = () => {
               type="submit"
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              دریافت لینک بازیابی
+              ادامه
             </button>
           </Form>
         </Formik>
         <div className="flex justify-between items-center pt-4.5 lg:pt-2.5 h-9">
-          <span className="text-default-black"> حساب کاربری ندارید؟ </span>
-          <Link to={"/register"} className="text-purple-primary cursor-pointer">
-            ایجاد حساب کاربری
+          <span className="text-default-black"> حساب کاربری دارید؟ </span>
+          <Link to={"/login"} className="text-purple-primary cursor-pointer">
+            ورود به حساب کاربری
           </Link>
         </div>
         <div className="hidden lg:flex items-center justify-center pt-3">
-          <button
-            onClick={() => {
-              navigate("/");
-            }}
+          <Link
+            to={"/"}
             className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center font-[DanaNumberBold]"
           >
             <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
             صفحه اصلی
-          </button>
+          </Link>
         </div>
       </div>
       <div className="hidden lg:block absolute -bottom-4 -right-4 pointer-events-none w-75 h-50">
