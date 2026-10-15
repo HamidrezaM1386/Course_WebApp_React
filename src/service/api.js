@@ -1,10 +1,10 @@
 import axios from "axios";
 
 const api = axios.create({
-
+    baseURL: "https://fe-api.hexorix.net/api/",
     timeout: 10000,
-    headers:{
-        "Content-type": "application/json",
+    headers: {
+        "Content-Type": "application/json",
     },
 });
 

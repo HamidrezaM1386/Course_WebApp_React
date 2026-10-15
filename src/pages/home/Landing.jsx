@@ -5,9 +5,13 @@ import MiniInformation from "./MiniInformation";
 const Landing = () => {
   return (
     <div className="w-full border-2 border-red-500">
-
-      </Section>
+      <section>
+        <Hero/>
+      </section>
       <Section num="3" />
+       {/* <section>
+        <MiniInformation/>
+      </section> */}
       <Section num="4" />
       <Section>
         <CourseSlider />
