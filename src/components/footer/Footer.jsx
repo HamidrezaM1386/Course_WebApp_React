@@ -6,7 +6,7 @@ const Footer = () => {
   return (
     <main className="w-full flex flex-col items-center">
       <footer className="w-full max-w-[1590px] mx-auto px-10 outline">
-        <div className="relative">
+        <div className="relative z-5">
           <div
             className="
               absolute left-1/2 -translate-x-1/2
@@ -19,7 +19,7 @@ const Footer = () => {
           <div className="hidden md:block">
             <FooterCart />
           </div>
-          <div className="md:hidden">
+          <div className="md:hidden ">
             <MobileFooter/>
           </div>
         </div>
