@@ -1,16 +1,32 @@
 
 @import "tailwindcss";
+
 @font-face {
   font-family: Dana;
   src: url(../assets/font/Dana-Medium.ttf);
+
+  @font-face {
+    font-family: DanaBold;
+    src: url(../assets/font/Dana-Bold.ttf);
+  }
 }
+
 @font-face {
   font-family: DanaNumber;
   src: url(../assets/font/DanaFaNum-Medium.ttf);
 }
 
+@font-face {
+  font-family: DanaNumberBold;
+  src: url(../assets/font/DanaFaNum-Bold.ttf);
+}
 
-body{
+@font-face {
+  font-family: KalamehNumberBold;
+  src: url(../assets/font/Kalameh\(FaNum\)-Bold.ttf);
+}
+
+body {
   direction: rtl;
   font-family: Dana;
   font-family: DanaNumber;
@@ -18,12 +34,19 @@ body{
 
 :root {
   --purple-primary: #6246df;
+  --purple-secondary: #4736A8;
   --pink-primary: #4736A8B0;
   --default-black: #2F2F2F;
   --default-light: #ffffff;
   --background-default: #f3f4f6;
   --light-gray: #eaeaea;
-  --min-gray: #707070;
+  --gray-gray100: #F6F6F6;
+  --medium-gray: #BFBFBF;
+  --dark-gray: #707070;
+  --error: #E63E3E;
+  --left-section-authentication: #AFB3FF;
+  --input-bg-normal: #DBD4FF2B;
+
 }
 
 .dark {
@@ -35,6 +58,7 @@ body{
 
 @theme inline {
   --color-purple-primary: var(--purple-primary);
+  --color-purple-secondary: var(--purple-secondary);
   --color-pink-primary: var(--pink-primary);
   --color-min-gray: var(--min-gray);
   --color-dark-red: var(--dark-red);
@@ -42,5 +66,11 @@ body{
   --color-default-light: var(--default-light);
   --color-background-default: var(--background-default);
   --color-light-gray: var(--light-gray);
-  --shadow-3xl:  0 0 10px 0 rgba(0, 0, 0, 0.25);
+  --color-gray-gray100: var(--gray-gray100);
+  --color-medium-gray: var(--medium-gray);
+  --color-dark-gray: var(--dark-gray);
+  --color-left-section-authentication: var(--left-section-authentication);
+  --color-error: var(--error);
+  --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
 }
+
