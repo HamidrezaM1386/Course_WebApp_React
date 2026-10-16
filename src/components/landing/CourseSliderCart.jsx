@@ -11,6 +11,7 @@ import { useTopCourses } from "../../queries/useTopCourses";
 const CourseSliderCart = () => {
   const { data: course, isLoading, isError, error } = useTopCourses();
 
+  // error handling persian language
   const getPersianErrorMessage = (err) => {
     if (!err) return "خطای ناشناخته‌ای رخ داده است.";
 
@@ -100,7 +101,7 @@ const CourseSliderCart = () => {
             },
             1024: {
               slidesPerView: 3,
-              spaceBetween: 20,
+              spaceBetween: 10,
             },
             1080: {
               slidesPerView: 4,
