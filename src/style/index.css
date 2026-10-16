@@ -30,8 +30,7 @@ body{
   --default-black: #ffffff;
   --default-light: #1E1E1E;
   --background-default: #111111;
-  --light-gray: #313131;
-  --dark-red:red-950/30;
+  --light-gray: #454545;
 }
 
 @theme inline {
