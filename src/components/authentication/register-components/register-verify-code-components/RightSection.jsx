@@ -83,7 +83,7 @@ const RightSection = () => {
         {/* form */}
         <Formik
           initialValues={{
-            numberOrEmail: "",
+            verifyCode: "",
           }}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
@@ -95,9 +95,17 @@ const RightSection = () => {
             {/* form group */}
             <InputField
               label=" کد تایید "
-              name="numberOrEmail"
+              name="verifyCode"
               placeholder=" کد تایید خود را اینجا بنویسید "
+              maxLength={4}
+              inputMode="numeric"
             />
+            <div
+              className="flex justify-center items-center w-57.5 h-9 bg-gray-gray100 font-[DanaNumberBold] rounded-3xl text-purple-primary"
+              dir="rtl"
+            >
+              <span> ارسال مجدد کد تایید 01:00 </span>
+            </div>
             <button
               type="submit"
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
@@ -106,12 +114,6 @@ const RightSection = () => {
             </button>
           </Form>
         </Formik>
-        <div className="flex justify-between items-center pt-4.5 lg:pt-2.5 h-9">
-          <span className="text-default-black"> حساب کاربری دارید؟ </span>
-          <Link to={"/login"} className="text-purple-primary cursor-pointer">
-            ورود به حساب کاربری
-          </Link>
-        </div>
         <div className="hidden lg:flex items-center justify-center pt-3">
           <Link
             to={"/register"}

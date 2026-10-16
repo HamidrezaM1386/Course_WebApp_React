@@ -90,6 +90,7 @@ const RightSection = () => {
               label=" تایید کد دو مرحله ای "
               name="verifyCode"
               placeholder=" کد دو مرحله ای را بنویسید"
+              type="number"
               maxLength={4}
               inputMode="numeric"
             />

@@ -38,10 +38,12 @@ body {
   --default-light: #ffffff;
   --background-default: #f3f4f6;
   --light-gray: #eaeaea;
+  --gray-gray100: #F6F6F6;
   --medium-gray: #BFBFBF;
   --dark-gray: #707070;
   --error: #E63E3E;
   --left-section-authentication: #AFB3FF;
+  --input-bg-normal: #DBD4FF2B;
 }
 
 .dark {
@@ -59,6 +61,7 @@ body {
   --color-default-light: var(--default-light);
   --color-background-default: var(--background-default);
   --color-light-gray: var(--light-gray);
+  --color-gray-gray100: var(--gray-gray100);
   --color-medium-gray: var(--medium-gray);
   --color-dark-gray: var(--dark-gray);
   --color-left-section-authentication: var(--left-section-authentication);
