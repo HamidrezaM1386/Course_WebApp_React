@@ -1,4 +1,6 @@
 import { ErrorMessage, Field } from "formik";
+import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
 
 const InputField = ({
   label,
@@ -8,6 +10,10 @@ const InputField = ({
   className = "",
   ...props
 }) => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  const inputType = type === "password" && showPassword ? "text" : type;
+
   return (
     <div
       className={
@@ -16,17 +22,32 @@ const InputField = ({
           : `flex flex-col gap-4.5 ${className}`
       }
     >
-      <label htmlFor={name} className="text-default-black font-[DanaNumberBold]">
+      <label
+        htmlFor={name}
+        className="text-default-black font-[DanaNumberBold]"
+      >
         {label}
       </label>
-      <Field
-        id={name}
-        name={name}
-        type={type}
-        placeholder={placeholder}
-        className="w-full h-11 px-4 rounded-3xl border border-medium-gray text-dark-gray focus:outline-none focus:border-purple-primary placeholder:text-sm transition-colors"
-        {...props}
-      />
+      <div className="relative w-full">
+        <Field
+          id={name}
+          name={name}
+          type={inputType}
+          placeholder={placeholder}
+          className="w-full h-11 px-4 rounded-3xl border border-medium-gray text-dark-gray focus:outline-none focus:border-purple-primary focus:bg-input-bg-normal placeholder:text-sm transition-colors"
+          {...props}
+        />
+
+        {type === "password" && (
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute left-3 top-1/2 -translate-y-1/2 hover:text-purple-primary transition-colors cursor-pointer"
+          >
+            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+          </button>
+        )}
+      </div>
       {type !== "checkbox" && (
         <ErrorMessage
           name={name}

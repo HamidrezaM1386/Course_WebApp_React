@@ -12,18 +12,12 @@ const RightSection = () => {
   const navigate = useNavigate();
 
   const validationSchema = Yup.object({
-    numberOrEmail: Yup.string()
-      .required(" شماره همراه یا ایمیل الزامی است ")
-      .test(
-        "email-or-phone",
-        " شماره همراه یا ایمیل معتبر وارد کنید ",
-        (value) => {
-          if (!value) return false;
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          const phoneRegex = /^09[0-9]{9}$/;
-          return emailRegex.test(value) || phoneRegex.test(value);
-        },
-      ),
+    phoneNumber: Yup.string()
+      .required(" شماره همراه الزامی است ")
+      .matches(/^09[0-9]{9}$/, " شماره همراه معتبر وارد کنید "),
+    password: Yup.string()
+      .required(" رمز عبور الزامی است ")
+      .min(8, " رمز عبور  باید حداقل 8 کاراکتر باشد "),
   });
 
   const handleSubmit = (values) => {
@@ -89,7 +83,8 @@ const RightSection = () => {
         {/* form */}
         <Formik
           initialValues={{
-            verifyCode: "",
+            phoneNumber: "",
+            password: "",
           }}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
@@ -100,15 +95,23 @@ const RightSection = () => {
           <Form className="flex flex-col pt-13 gap-5">
             {/* form group */}
             <InputField
-              label=" شماره همراه یا ایمیل "
-              name="numberOrEmail"
+              label=" شماره همراه "
+              name="phoneNumber"
               placeholder=" شماره همراه یا ایمیل خود را بنویسید "
+              inputMode="numeric"
+              maxLength={11}
+            />
+            <InputField
+              label=" رمز عبور "
+              name="password"
+              type="password"
+              placeholder=" رمز عبور خود را بنویسید "
             />
             <button
               type="submit"
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              ادامه
+              ثبت نام
             </button>
           </Form>
         </Formik>

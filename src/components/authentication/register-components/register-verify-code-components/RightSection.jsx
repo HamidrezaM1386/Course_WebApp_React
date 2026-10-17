@@ -75,8 +75,8 @@ const RightSection = () => {
             تایید کد ارسال شده
           </h2>
           <p className="text-dark-gray">
-            لطفا کد ارسال شده به شماره همراه
-            <span className="text-purple-secondary"> 09381235486 </span> را وارد
+            لطفا کد ارسال شده به ایمیل
+            <span className="text-purple-secondary"> example@gmail.com </span> را وارد
             کنید
           </p>
         </div>
