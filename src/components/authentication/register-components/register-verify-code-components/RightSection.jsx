@@ -5,22 +5,42 @@ import rectangleDark from "../../../../assets/icon/authentication/RegisterRightB
 import rectangleLight from "../../../../assets/icon/authentication/RegisterRightBottomLight.svg";
 import arrowLeft from "../../../../assets/icon/authentication/arrow-left.svg";
 import purpleTick from "../../../../assets/icon/authentication/purple-tick.svg";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import * as Yup from "yup";
+import { useVerifyMessage } from "../../../../queries/useAuth";
 
 const RightSection = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const gmail = location.state?.gmail;
+
+  const { mutate, isPending, isError, error } = useVerifyMessage({
+    onSuccess: (data) => {
+      console.log("کد تایید شد");
+      navigate("/register/verify-code/personal-info", {
+        state: { gmail: gmail },
+      });
+    },
+    onError: (err) => {
+      console.error("خطا در تایید کد", err.response?.data || err.message);
+    },
+  });
 
   const validationSchema = Yup.object({
     verifyCode: Yup.string()
       .required(" وارد کردن کد الزامی است ")
-      .length(4, " کد باید 4 رقم باشد ")
+      .length(6, " کد باید 6 رقم باشد ")
       .matches(/^[0-9]+$/, " کد فقط باید شامل اعداد باشد "),
   });
 
   const handleSubmit = (values) => {
-    console.log("values:", values);
-    navigate("/register/verify-code/personal-info");
+    console.log("در حال ارسال:", values);
+    mutate({
+      gmail: gmail,
+      phoneNumber: "",
+      verifyCode: values.verifyCode,
+    });
   };
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">
@@ -76,9 +96,8 @@ const RightSection = () => {
           </h2>
           <p className="text-dark-gray">
             لطفا کد ارسال شده به ایمیل
-            <span className="text-purple-secondary">
-              {" "}
-              example@gmail.com{" "}
+            <span className="text-purple-secondary p-1">
+              {gmail || "ایمیل خود"}
             </span>{" "}
             را وارد کنید
           </p>
@@ -100,7 +119,7 @@ const RightSection = () => {
               label=" کد تایید "
               name="verifyCode"
               placeholder=" کد تایید خود را اینجا بنویسید "
-              maxLength={4}
+              maxLength={6}
               inputMode="numeric"
             />
             <div
@@ -109,11 +128,17 @@ const RightSection = () => {
             >
               <span> ارسال مجدد کد تایید 01:00 </span>
             </div>
+            {isError && (
+              <p className="text-error text-xs text-center">
+                {error.response?.data?.message || "کد وارد شده معتبر نیست "}
+              </p>
+            )}
             <button
               type="submit"
+              disabled={isPending}
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              ادامه
+              {isPending ? "در حال بررسی..." : "ادامه"}
             </button>
           </Form>
         </Formik>

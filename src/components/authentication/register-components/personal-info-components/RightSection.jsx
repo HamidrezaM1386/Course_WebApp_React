@@ -5,11 +5,25 @@ import rectangleDark from "../../../../assets/icon/authentication/RegisterRightB
 import rectangleLight from "../../../../assets/icon/authentication/RegisterRightBottomLight.svg";
 import arrowLeft from "../../../../assets/icon/authentication/arrow-left.svg";
 import purpleTick from "../../../../assets/icon/authentication/purple-tick.svg";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import * as Yup from "yup";
+import { useRegister } from "../../../../queries/useAuth";
 
 const RightSection = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const gmail = location.state?.gmail;
+
+  const { mutate, isPending, isError, error } = useRegister({
+    onSuccess: (data) => {
+      console.log("ثبت نام با موفقیت انجام شد", data);
+      navigate("/login");
+    },
+    onError: (err) => {
+      console.error("خطا در ثبت نام", err.response?.data || err.message);
+    },
+  });
 
   const validationSchema = Yup.object({
     phoneNumber: Yup.string()
@@ -21,8 +35,12 @@ const RightSection = () => {
   });
 
   const handleSubmit = (values) => {
-    console.log("values:", values);
-    navigate("/login");
+    console.log("در حال ارسال به سرور", values);
+    mutate({
+      gmail: gmail,
+      phoneNumber: values.phoneNumber,
+      password: values.password,
+    });
   };
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">
@@ -107,11 +125,17 @@ const RightSection = () => {
               type="password"
               placeholder=" رمز عبور خود را بنویسید "
             />
+            {isError && (
+              <p className="text-error text-xs text-center">
+                {error.response?.data?.message || "خطا دوباره تلاش کنید"}
+              </p>
+            )}
             <button
               type="submit"
+              disabled={isPending}
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              ثبت نام
+              {isPending ? "در حال ثبت نام" : "ثبت نام"}
             </button>
           </Form>
         </Formik>

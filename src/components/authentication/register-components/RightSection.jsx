@@ -6,21 +6,32 @@ import rectangleDark from "../../../assets/icon/authentication/RegisterRightBott
 import rectangleLight from "../../../assets/icon/authentication/RegisterRightBottomLight.svg";
 import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
+import { useSendVerifyMessage } from "../../../queries/useAuth";
 
 const RightSection = () => {
   const navigate = useNavigate();
 
+  const { mutate, isPending, isError, error } = useSendVerifyMessage({
+    onSuccess: (data, variables) => {
+      console.log("با موفقیت ارسال شد", data);
+      navigate("/register/verify-code", {
+        state: { gmail: variables.gmail },
+      });
+    },
+    onError: (err) => {
+      console.error("خطا در ارسال", err.response?.data || err.message);
+    },
+  });
+
   const validationSchema = Yup.object({
-    email: Yup.string()
+    gmail: Yup.string()
       .required(" ایمیل الزامی است ")
       .email(" ایمیل معتبر وارد کنید "),
   });
 
   const handleSubmit = (values) => {
-    console.log("values:", values);
-    navigate("/register/verify-code", {
-      state: { email: values.email },
-    });
+    console.log("در حال ارسال", values);
+    mutate(values);
   };
 
   return (
@@ -80,7 +91,7 @@ const RightSection = () => {
         {/* form */}
         <Formik
           initialValues={{
-            email: "",
+            gmail: "",
           }}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
@@ -92,14 +103,15 @@ const RightSection = () => {
             {/* form group */}
             <InputField
               label=" ایمیل "
-              name="email"
+              name="gmail"
               placeholder=" ایمیل خود را بنویسید "
             />
             <button
               type="submit"
+              disabled={isPending}
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              ادامه
+              {isPending ? "در حال ارسال..." : "ادامه"}
             </button>
           </Form>
         </Formik>
