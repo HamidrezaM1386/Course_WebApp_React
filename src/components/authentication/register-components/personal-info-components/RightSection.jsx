@@ -49,8 +49,8 @@ const RightSection = () => {
         <div className="flex items-center w-full justify-between" dir="rtl">
           <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0 font-[DanaNumberBold]">
             <img className="scale-114" src={purpleTick} alt="" />
-            <span className="hidden lg:block lg:absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
-              واردکردن شماره همراه
+            <span className="hidden lg:block lg:absolute top-full right-0 lg:-right-8 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+              واردکردن ایمیل
             </span>
           </div>
           <div className="flex-1 h-0.5 bg-purple-primary"></div>
