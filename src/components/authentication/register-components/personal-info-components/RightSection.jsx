@@ -32,6 +32,9 @@ const RightSection = () => {
     password: Yup.string()
       .required(" رمز عبور الزامی است ")
       .min(8, " رمز عبور  باید حداقل 8 کاراکتر باشد "),
+    confirmPassword: Yup.string()
+      .required(" تکرار رمز عبور جدید الزامی است ")
+      .oneOf([Yup.ref("password")], " تکرار رمز عبور مطابقت ندارد "),
   });
 
   const handleSubmit = (values) => {
@@ -103,6 +106,7 @@ const RightSection = () => {
           initialValues={{
             phoneNumber: "",
             password: "",
+            confirmPassword: "",
           }}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
@@ -124,6 +128,12 @@ const RightSection = () => {
               name="password"
               type="password"
               placeholder=" رمز عبور خود را بنویسید "
+            />
+            <InputField
+              label=" تکرار رمزعبور "
+              name="confirmPassword"
+              type="password"
+              placeholder=" تکرار رمزعبور را بنویسید "
             />
             {isError && (
               <p className="text-error text-xs text-center">
