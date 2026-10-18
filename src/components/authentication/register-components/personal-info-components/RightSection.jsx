@@ -136,7 +136,7 @@ const RightSection = () => {
               placeholder=" تکرار رمزعبور را بنویسید "
             />
             {isError && (
-              <p className="text-error text-xs text-center">
+              <p className="text-error text-xs pr-2">
                 {error.response?.data?.message || "خطا دوباره تلاش کنید"}
               </p>
             )}

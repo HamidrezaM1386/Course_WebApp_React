@@ -122,17 +122,17 @@ const RightSection = () => {
               maxLength={6}
               inputMode="numeric"
             />
+            {isError && (
+              <p className="text-error text-xs pr-2">
+                {error.response?.data?.message || "کد وارد شده معتبر نیست "}
+              </p>
+            )}
             <div
               className="flex justify-center items-center w-57.5 h-9 bg-gray-gray100 font-[DanaNumberBold] rounded-3xl text-purple-primary"
               dir="rtl"
             >
               <span> ارسال مجدد کد تایید 01:00 </span>
             </div>
-            {isError && (
-              <p className="text-error text-xs text-center">
-                {error.response?.data?.message || "کد وارد شده معتبر نیست "}
-              </p>
-            )}
             <button
               type="submit"
               disabled={isPending}
