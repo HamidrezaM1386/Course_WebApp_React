@@ -1,6 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import { MainLayout } from "../layout/MainLayout";
-import Landing from "../pages/home/Landing";
+import Landing from "../components/landing/Landing";
 import Login from "../components/authentication/Login";
 
 const router = createBrowserRouter([
