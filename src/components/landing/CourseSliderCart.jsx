@@ -1,3 +1,5 @@
+import coursePlaceholder from "../../assets/images/react.svg";
+
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 
@@ -117,17 +119,21 @@ const CourseSliderCart = () => {
                   <span className="w-[80px] h-[25px] bg-purple-primary text-xs text-default-light rounded-2xl flex items-center justify-center">
                     {course.statusName}
                   </span>
-                  <span className="w-[80px] h-[25px] bg-purple-primary text-xs text-default-light rounded-2xl flex items-center justify-center">
+                  <span className="w-[80px] h-[25px] bg-purple-primary text-xs text-white rounded-2xl flex items-center justify-center">
                     {course.levelName}
                   </span>
                 </div>
 
                 <div className="my-6 flex justify-center items-center">
-                  <div className="w-30 h-30 flex items-center justify-center drop-shadow-[0_8px_16px_rgba(56,189,248,0.35)]">
+                  <div className="w-40 h-30 flex items-center justify-center drop-shadow-[0_8px_16px_rgba(56,189,248,0.35)]">
                     <img
                       src={course.imageAddress || course.tumbImageAddress}
                       alt={course.title}
-                      className="w-full h-full"
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = coursePlaceholder;
+                      }}
                     />
                   </div>
                 </div>
