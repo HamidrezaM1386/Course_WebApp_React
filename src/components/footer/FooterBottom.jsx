@@ -7,7 +7,7 @@ const FooterBottom = () => {
           <div className="flex items-start flex-col gap-3">
             <p className="text-default-black lg:text-2xl md:text-md sm:text-sm font-bold">
               لینک شبکه های اجتماعی{" "}
-              <span className="text-purple-primary">ما</span>
+              <span className="text-purple-primary">بحر</span>
             </p>
             <div className="w-44 flex items-start flex-row gap-5">
               <img

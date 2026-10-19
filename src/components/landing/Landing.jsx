@@ -1,27 +1,38 @@
 import Section from "./Section";
+import BlogSlider from "../../components/landing/BlogSlider";
+import CourseSlider from "../../components/landing/CourseSlider";
+import Theacheers from "../../components/landing/Theacheers";
 import Hero from "./Hero";
 import MiniInformation from "./MiniInformation";
 import Services from "./Services";
 import Objectives from "./Objectives";
 const Landing = () => {
   return (
-    <div className="w-full border-2 border-red-500">
-      <Section num="">
-        <Hero />
-      </Section>
-      <Section num="">
-        <MiniInformation />
-      </Section>
-      <Section num="3" >
-        <Services/>
+    <>
+      <div className="w-full">
+        <Section>
+          <Hero />
         </Section>
-      <Section num="4">
-        <Objectives/>
-         </Section>
-      <Section num="5" />
-      <Section num="6" />
-      <Section num="7" />
-    </div>
+        <Section className="mt-80">
+          <MiniInformation />
+        </Section>
+        <Section>
+          <Services />
+        </Section>
+        <Section>
+          <Objectives />
+        </Section>
+        <Section>
+          <CourseSlider />
+        </Section>
+        <Section>
+          <BlogSlider />
+        </Section>
+        <Section>
+          <Theacheers />
+        </Section>
+      </div>
+    </>
   );
 };
 

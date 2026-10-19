@@ -1,8 +1,23 @@
 import { Link } from "react-router-dom";
 import LinkNav from "./LinkNav";
 import navLinks from "./NavLinks";
+import { useEffect, useState } from "react";
 
 const Navbar = () => {
+  const [darkMode, setDarkMode] = useState(
+    localStorage.getItem("theme") === "dark",
+  );
+  const [showSearch, setShowSearch] = useState();
+
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+  }, [darkMode]);
 
   return (
     <nav className="w-full px-4 lg:px-8 ">
@@ -34,14 +49,25 @@ const Navbar = () => {
               className="w-5 h-5 "
             />
           </button>
-          <button className="hover:opacity-80 transition-opacity cursor-pointer">
+          <button
+            onClick={() => {
+              setDarkMode(!darkMode);
+            }}
+            className="hover:opacity-80 transition-opacity cursor-pointer"
+          >
             <img
               src="src/assets/icon/header/Dark_Mode_Icon.png"
               alt="دارک مود & لایت مود"
               className="w-5 h-5 "
             />
           </button>
-          <button className="hover:opacity-80 transition-opacity cursor-pointer">
+
+          <button
+            onClick={() => {
+              setShowSearch(true);
+            }}
+            className="hover:opacity-80 transition-opacity cursor-pointer"
+          >
             <img
               src="src/assets/icon/header/search-icon.png"
               alt="جست‌جو"
@@ -49,9 +75,30 @@ const Navbar = () => {
             />
           </button>
 
-          <button className="bg-purple-primary text-default-light px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
-            ورود / ثبت نام
-          </button>
+          {showSearch && (
+            <div
+              onClick={() => setShowSearch(false)}
+              className="fixed inset-0 z-50 bg-default-black/20 backdrop-blur-sm flex items-center justify-center px-4"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-xl bg-default-light rounded-2xl p-4 shadow-3xl"
+              >
+                <input
+                  type="text"
+                  placeholder="چی می‌خوای پیدا کنی؟"
+                  autoFocus
+                  className="w-full px-5 py-4 rounded-xl outline-none border border-light-gray text-default-black bg-default-light"
+                />
+              </div>
+            </div>
+          )}
+
+          <Link to={'/Login'}>
+            <button className="bg-purple-primary text-white px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
+              ورود / ثبت نام
+            </button>
+          </Link>
         </div>
       </div>
     </nav>
