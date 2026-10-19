@@ -17,7 +17,7 @@ const RightSection = () => {
       if (data.token) {
         localStorage.setItem("token", data.token);
       }
-      navigate("/login/verify-code", {
+      navigate("/", {
         state: {
           phoneOrGmail: data.phoneOrGmail,
         },
