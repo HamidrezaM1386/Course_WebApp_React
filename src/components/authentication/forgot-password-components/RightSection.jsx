@@ -4,11 +4,24 @@ import InputField from "../../common/InputField";
 import homeStrokeRoundedSvg from "../../../assets/icon/authentication/home-01-stroke-rounded 1.svg";
 import rectangle5 from "../../../assets/icon/authentication/Rectangle-5.svg";
 import rectangle6 from "../../../assets/icon/authentication/Rectangle-6.svg";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
+import { useForgetPassword } from "../../../queries/useAuth";
 
 const RightSection = () => {
   const navigate = useNavigate();
+
+  const { mutate, isPending, isError, error } = useForgetPassword({
+    onSuccess: (data, variables) => {
+      console.log(" لینک بازیابی ارسال شد ", data);
+      navigate("/forgot-password/reset-password", {
+        state: { email: variables.email },
+      });
+    },
+    onError: (err) => {
+      console.error(" خطا در ارسال لینک ", err.response?.data || err.message);
+    },
+  });
 
   const validationSchema = Yup.object({
     email: Yup.string()
@@ -17,11 +30,13 @@ const RightSection = () => {
   });
 
   const handleSubmit = (values) => {
-    console.log("values:", values);
-    navigate("/forgot-password/reset-password", {
-      state: { email: values.email },
+    console.log(" در حال ارسال... ", values);
+    mutate({
+      email: values.email,
+      baseUrl: "http://localhost:5173/forgot-password/reset-password",
     });
   };
+
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">
       {/* logo section */}
@@ -33,15 +48,13 @@ const RightSection = () => {
           </span>
         </div>
         {/* this button shows only in mobile and tablet size */}
-        <button
-          onClick={() => {
-            navigate("/");
-          }}
+        <Link
+          to={"/"}
           className="lg:hidden border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center shrink-0 font-[DanaNumberBold]"
         >
           <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
           صفحه اصلی
-        </button>
+        </Link>
       </div>
       {/* progress bar */}
       <div className="relative w-full max-w-md lg:w-100 pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
@@ -92,24 +105,28 @@ const RightSection = () => {
               name="email"
               placeholder=" ایمیل خود را بنویسید "
             />
+            {isError && (
+              <p className="text-error text-xs pr-2">
+                {error.response?.data?.message || "خطا دوباره تلاش کنید"}
+              </p>
+            )}
             <button
               type="submit"
+              disabled={isPending}
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              دریافت لینک بازیابی
+              {isPending ? " در حال بررسی... " : " دریافت لینک بازیابی "}
             </button>
           </Form>
         </Formik>
         <div className="hidden lg:flex items-center justify-center pt-3">
-          <button
-            onClick={() => {
-              navigate("/");
-            }}
+          <Link
+            to={"/"}
             className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center font-[DanaNumberBold]"
           >
             <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
             صفحه اصلی
-          </button>
+          </Link>
         </div>
       </div>
       <div className="hidden lg:block absolute -bottom-4 -right-4 pointer-events-none w-75 h-50">
