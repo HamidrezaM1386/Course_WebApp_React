@@ -62,9 +62,11 @@ const Navbar = () => {
             />
           </button>
 
-          <button 
-          onClick={()=>{setShowSearch(true)}}
-          className="hover:opacity-80 transition-opacity cursor-pointer"
+          <button
+            onClick={() => {
+              setShowSearch(true);
+            }}
+            className="hover:opacity-80 transition-opacity cursor-pointer"
           >
             <img
               src="src/assets/icon/header/search-icon.png"
@@ -92,9 +94,11 @@ const Navbar = () => {
             </div>
           )}
 
-          <button className="bg-purple-primary text-default-black px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
-            ورود / ثبت نام
-          </button>
+          <Link to={'/Login'}>
+            <button className="bg-purple-primary text-white px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
+              ورود / ثبت نام
+            </button>
+          </Link>
         </div>
       </div>
     </nav>

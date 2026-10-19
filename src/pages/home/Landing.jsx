@@ -1,11 +1,12 @@
 import BlogSlider from "../../components/landing/BlogSlider";
 import CourseSlider from "../../components/landing/CourseSlider";
 import Section from "../../components/landing/Section";
+import Theacheers from "../../components/landing/Theacheers";
 import Hero from "./Hero";
 import MiniInformation from "./MiniInformation";
 const Landing = () => {
   return (
-    <div className="w-full border-2 border-red-500">
+    <div className="w-full">
       <section>
         <Hero />
       </section>
@@ -18,9 +19,11 @@ const Landing = () => {
         <CourseSlider />
       </Section>
       <Section>
-        <BlogSlider/>
+        <BlogSlider />
       </Section>
-      <Section num="7" />
+      <Section>
+        <Theacheers />
+      </Section>
     </div>
   );
 };

@@ -45,18 +45,21 @@ body {
   --error: #E63E3E;
   --left-section-authentication: #AFB3FF;
   --input-bg-normal: #DBD4FF2B;
-
+  --purple-color: #4736A8;
+  --md-gray: #707070;
 }
 
 .dark {
   --default-black: #ffffff;
-  --default-light: #1E1E1E;
+  --default-light: #2e2e2e;
   --background-default: #111111;
   --light-gray: #454545;
 }
 
 @theme inline {
   --color-purple-primary: var(--purple-primary);
+  --color-purple-color: var(--purple-color);
+  --color-md-gray: var(--md-gray);
   --color-purple-secondary: var(--purple-secondary);
   --color-pink-primary: var(--pink-primary);
   --color-min-gray: var(--min-gray);
