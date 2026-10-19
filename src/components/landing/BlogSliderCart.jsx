@@ -1,13 +1,14 @@
+import coursePlaceholder from "../../assets/images/js.svg";
+
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 
 import "swiper/css";
 import "swiper/css/navigation";
 
-import { ChevronRight, ChevronLeft, AlertCircle, CalendarDays } from "lucide-react";
+import { ChevronRight, ChevronLeft, AlertCircle } from "lucide-react";
 
 import { useTopBlog } from "../../queries/useTopBlog";
-
 
 const BlogSliderCart = () => {
   const { data: blogs, isLoading, isError, error } = useTopBlog();
@@ -114,13 +115,18 @@ const BlogSliderCart = () => {
           {(Array.isArray(blogs) ? blogs : blogs?.news)?.map((blog) => (
             <SwiperSlide key={blog.id} className="w-[330px] max-w-full py-5">
               <div className="w-[330px] max-w-full bg-default-light rounded-[32px] p-3 shadow-3xl flex flex-col justify-center gap-5 min-h-[305px] transition-transform duration-300 hover:-translate-y-1 m-auto cursor-pointer">
-
                 <div className="my-6 flex justify-center items-center">
                   <div className="w-30 h-30 flex items-center justify-center drop-shadow-[0_8px_16px_rgba(56,189,248,0.35)]">
                     <img
-                      src={blog.currentImageAddress || blog.currentImageAddressTumb}
+                      src={
+                        blog.currentImageAddress || blog.currentImageAddressTumb
+                      }
                       alt={blog.title}
-                      className="w-full h-full"
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = coursePlaceholder;
+                      }}
                     />
                   </div>
                 </div>
@@ -132,11 +138,23 @@ const BlogSliderCart = () => {
                 </div>
 
                 <div className="flex items-center justify-center gap-2">
-                  <span className="text-[12px] text-min-gray">{blog.addUserFullName}</span>
+                  <span className="text-[12px] text-min-gray">
+                    {blog.addUserFullName}
+                  </span>
                   <p className="text-[12px] text-min-gray">24 مهر 1405</p>
-                  <img src="src/assets/icon/landing/calendar-02-stroke-rounded 2.svg" alt="" className="w-5 mb-1"/>
-                  <span className="text-[12px] text-min-gray">{blog.currentView}</span>
-                  <img src="src/assets/icon/landing/eye.svg" alt="" className="w-5 mb-1"/>
+                  <img
+                    src="src/assets/icon/landing/calendar-02-stroke-rounded 2.svg"
+                    alt=""
+                    className="w-5 mb-1"
+                  />
+                  <span className="text-[12px] text-min-gray">
+                    {blog.currentView}
+                  </span>
+                  <img
+                    src="src/assets/icon/landing/eye.svg"
+                    alt=""
+                    className="w-5 mb-1"
+                  />
                 </div>
               </div>
             </SwiperSlide>
@@ -145,6 +163,6 @@ const BlogSliderCart = () => {
       </div>
     </>
   );
-}
+};
 
-export default BlogSliderCart
+export default BlogSliderCart;

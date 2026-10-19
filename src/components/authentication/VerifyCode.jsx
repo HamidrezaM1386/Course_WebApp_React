@@ -1,6 +1,6 @@
 import LeftSection from "./common/LeftSection";
 import normalLaptopImage from "../../assets/images/normalLaptopImage.webp";
-import RightSection from "./verify-code-components/RightSection";
+import RightSection from "./login-components/login-verify-code-components/RightSection";
 
 const VerifyCode = () => {
   return (

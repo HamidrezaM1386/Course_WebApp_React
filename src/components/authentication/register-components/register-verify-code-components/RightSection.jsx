@@ -5,22 +5,42 @@ import rectangleDark from "../../../../assets/icon/authentication/RegisterRightB
 import rectangleLight from "../../../../assets/icon/authentication/RegisterRightBottomLight.svg";
 import arrowLeft from "../../../../assets/icon/authentication/arrow-left.svg";
 import purpleTick from "../../../../assets/icon/authentication/purple-tick.svg";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import * as Yup from "yup";
+import { useVerifyMessage } from "../../../../queries/useAuth";
 
 const RightSection = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const gmail = location.state?.gmail;
+
+  const { mutate, isPending, isError, error } = useVerifyMessage({
+    onSuccess: (data) => {
+      console.log("کد تایید شد");
+      navigate("/register/verify-code/personal-info", {
+        state: { gmail: gmail },
+      });
+    },
+    onError: (err) => {
+      console.error("خطا در تایید کد", err.response?.data || err.message);
+    },
+  });
 
   const validationSchema = Yup.object({
     verifyCode: Yup.string()
       .required(" وارد کردن کد الزامی است ")
-      .length(4, " کد باید 4 رقم باشد ")
+      .length(6, " کد باید 6 رقم باشد ")
       .matches(/^[0-9]+$/, " کد فقط باید شامل اعداد باشد "),
   });
 
   const handleSubmit = (values) => {
-    console.log("values:", values);
-    navigate("/register/verify-code/personal-info");
+    console.log("در حال ارسال:", values);
+    mutate({
+      gmail: gmail,
+      phoneNumber: "",
+      verifyCode: values.verifyCode,
+    });
   };
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">
@@ -47,8 +67,8 @@ const RightSection = () => {
         <div className="flex items-center w-full justify-between" dir="rtl">
           <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0 font-[DanaNumberBold]">
             <img className="scale-114" src={purpleTick} alt="" />
-            <span className="hidden lg:block lg:absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
-              واردکردن شماره همراه
+            <span className="hidden lg:block lg:absolute top-full right-0 lg:-right-8 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+              واردکردن ایمیل
             </span>
           </div>
           <div className="flex-1 h-0.5 bg-purple-primary"></div>
@@ -75,9 +95,11 @@ const RightSection = () => {
             تایید کد ارسال شده
           </h2>
           <p className="text-dark-gray">
-            لطفا کد ارسال شده به شماره همراه
-            <span className="text-purple-secondary"> 09381235486 </span> را وارد
-            کنید
+            لطفا کد ارسال شده به ایمیل
+            <span className="text-purple-secondary p-1">
+              {gmail || "ایمیل خود"}
+            </span>{" "}
+            را وارد کنید
           </p>
         </div>
         {/* form */}
@@ -97,9 +119,14 @@ const RightSection = () => {
               label=" کد تایید "
               name="verifyCode"
               placeholder=" کد تایید خود را اینجا بنویسید "
-              maxLength={4}
+              maxLength={6}
               inputMode="numeric"
             />
+            {isError && (
+              <p className="text-error text-xs pr-2">
+                {error.response?.data?.message || "کد وارد شده معتبر نیست "}
+              </p>
+            )}
             <div
               className="flex justify-center items-center w-57.5 h-9 bg-gray-gray100 font-[DanaNumberBold] rounded-3xl text-purple-primary"
               dir="rtl"
@@ -108,9 +135,10 @@ const RightSection = () => {
             </div>
             <button
               type="submit"
+              disabled={isPending}
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              ادامه
+              {isPending ? "در حال بررسی..." : "ادامه"}
             </button>
           </Form>
         </Formik>

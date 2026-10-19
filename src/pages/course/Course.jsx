@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 
+import { useCourses } from "../../queries/useCourses";
+
 const Course = () => {
+  const { data, isLoading, isError } = useCourses();
+  console.log("courses response:", data);
+
   return (
     <>
       <div className="w-full min-h-[460px] md:min-h-[600px] flex items-center justify-center flex-col px-4">
-
         <div className="hidden w-full h-10 lg:flex items-center justify-center flex-row text-sm">
           <img
             src="src/assets/icon/courses/home_alt_fill.svg"
@@ -68,7 +72,6 @@ const Course = () => {
             />
           </div>
         </div>
-        
       </div>
     </>
   );

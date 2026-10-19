@@ -6,31 +6,34 @@ import rectangleDark from "../../../assets/icon/authentication/RegisterRightBott
 import rectangleLight from "../../../assets/icon/authentication/RegisterRightBottomLight.svg";
 import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
+import { useSendVerifyMessage } from "../../../queries/useAuth";
 
 const RightSection = () => {
   const navigate = useNavigate();
 
+  const { mutate, isPending, isError, error } = useSendVerifyMessage({
+    onSuccess: (data, variables) => {
+      console.log("با موفقیت ارسال شد", data);
+      navigate("/register/verify-code", {
+        state: { gmail: variables.gmail },
+      });
+    },
+    onError: (err) => {
+      console.error("خطا در ارسال", err.response?.data || err.message);
+    },
+  });
+
   const validationSchema = Yup.object({
-    numberOrEmail: Yup.string()
-      .required(" شماره همراه یا ایمیل الزامی است ")
-      .test(
-        "email-or-phone",
-        " شماره همراه یا ایمیل معتبر وارد کنید ",
-        (value) => {
-          if (!value) return false;
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          const phoneRegex = /^09[0-9]{9}$/;
-          return emailRegex.test(value) || phoneRegex.test(value);
-        },
-      ),
+    gmail: Yup.string()
+      .required(" ایمیل الزامی است ")
+      .email(" ایمیل معتبر وارد کنید "),
   });
 
   const handleSubmit = (values) => {
-    console.log("values:", values);
-    navigate("/register/verify-code", {
-      state: { numberOrEmail: values.numberOrEmail },
-    });
+    console.log("در حال ارسال", values);
+    mutate(values);
   };
+
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">
       {/* logo section */}
@@ -56,8 +59,8 @@ const RightSection = () => {
         <div className="flex items-center w-full justify-between" dir="rtl">
           <div className="flex h-9 w-9 border-2 border-purple-primary rounded-full text-purple-primary items-center justify-center text-sm lg:text-base relative shrink-0 font-[DanaNumberBold]">
             1
-            <span className="hidden lg:block lg:absolute top-full right-0 lg:-right-13.75 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
-              واردکردن شماره همراه
+            <span className="hidden lg:block lg:absolute top-full right-0 lg:-right-8 mt-3 text-purple-primary text-xs lg:text-base whitespace-nowrap">
+              واردکردن ایمیل
             </span>
           </div>
           <div className="flex-1 h-0.5 bg-medium-gray"></div>
@@ -82,13 +85,13 @@ const RightSection = () => {
         <div className="flex flex-col gap-4.5 text-center">
           <h2 className="text-[32px] font-[KalamehNumberBold]">خوش اومدی!</h2>
           <p className="text-dark-gray">
-            لطفا شماره همراه خود را وارد کنید تا کد تایید برای شما ارسال شود
+            لطفا ایمیل خود را وارد کنید تا کد تایید برای شما ارسال شود
           </p>
         </div>
         {/* form */}
         <Formik
           initialValues={{
-            numberOrEmail: "",
+            gmail: "",
           }}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
@@ -99,15 +102,16 @@ const RightSection = () => {
           <Form className="flex flex-col pt-13 gap-5">
             {/* form group */}
             <InputField
-              label=" شماره همراه یا ایمیل "
-              name="numberOrEmail"
-              placeholder=" شماره همراه یا ایمیل خود را بنویسید "
+              label=" ایمیل "
+              name="gmail"
+              placeholder=" ایمیل خود را بنویسید "
             />
             <button
               type="submit"
+              disabled={isPending}
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              ادامه
+              {isPending ? "در حال ارسال..." : "ادامه"}
             </button>
           </Form>
         </Formik>

@@ -6,12 +6,33 @@ import rectangle5 from "../../../assets/icon/authentication/Rectangle-5.svg";
 import rectangle6 from "../../../assets/icon/authentication/Rectangle-6.svg";
 import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
+import { useLogin } from "../../../queries/useAuth";
 
 const RightSection = () => {
   const navigate = useNavigate();
 
+  const { mutate, isPending, isError, error } = useLogin({
+    onSuccess: (data) => {
+      console.log("لاگین موفق", data);
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+      }
+      navigate("/", {
+        state: {
+          phoneOrGmail: data.phoneOrGmail,
+        },
+      });
+    },
+    onError: (err) => {
+      console.error(
+        "خطا در مرحله اول لاگین ",
+        err.response?.data || err.message,
+      );
+    },
+  });
+
   const validationSchema = Yup.object({
-    numberOrEmail: Yup.string()
+    phoneOrGmail: Yup.string()
       .required(" شماره همراه یا ایمیل الزامی است ")
       .test(
         "email-or-phone",
@@ -29,9 +50,14 @@ const RightSection = () => {
   });
 
   const handleSubmit = (values) => {
-    console.log("values:", values);
-    navigate("/login/verify-code");
+    console.log(" در حال لاگین... ", values);
+    mutate({
+      phoneOrGmail: values.phoneOrGmail,
+      password: values.password,
+      rememberMe: values.rememberMe,
+    });
   };
+
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">
       {/* logo section */}
@@ -88,7 +114,7 @@ const RightSection = () => {
         {/* form */}
         <Formik
           initialValues={{
-            numberOrEmail: "",
+            phoneOrGmail: "",
             password: "",
             rememberMe: false,
           }}
@@ -102,7 +128,7 @@ const RightSection = () => {
             {/* form group */}
             <InputField
               label=" شماره همراه یا ایمیل "
-              name="numberOrEmail"
+              name="phoneOrGmail"
               placeholder=" شماره همراه یا ایمیل خود را بنویسید "
             />
             <InputField
@@ -111,6 +137,12 @@ const RightSection = () => {
               type="password"
               placeholder=" رمز عبور خود را بنویسید "
             />
+            {isError && (
+              <p className="text-error text-xs pr-2">
+                {error.response?.data?.message ||
+                  " ایمیل یا رمز عبور اشتباه است "}
+              </p>
+            )}
             <div className="flex justify-between h-7.5 mt-3.5">
               <InputField
                 className="flex-row-reverse text-sm items-center whitespace-nowrap h-auto"
@@ -129,13 +161,16 @@ const RightSection = () => {
               type="submit"
               className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
             >
-              ورود به حساب
+              {isPending ? " در حال ورود... " : " ورود به حساب "}
             </button>
           </Form>
         </Formik>
         <div className="flex justify-between items-center pt-4.5 lg:pt-2.5 h-9">
           <span className="text-default-black"> حساب کاربری ندارید؟ </span>
-          <Link to={"/register"} className="text-purple-primary cursor-pointer"> ایجاد حساب کاربری </Link>
+          <Link to={"/register"} className="text-purple-primary cursor-pointer">
+            {" "}
+            ایجاد حساب کاربری{" "}
+          </Link>
         </div>
         <div className="hidden lg:flex items-center justify-center pt-3">
           <button

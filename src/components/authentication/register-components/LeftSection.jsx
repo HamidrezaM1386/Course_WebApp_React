@@ -5,7 +5,7 @@ import deviceImage from "../../../assets/images/Other07-reg.webp";
 const LeftSection = () => {
   return (
     <>
-      <div className="hidden lg:block lg:w-[41.25%] shrink-0 relative bg-white">
+      <div className="hidden lg:block lg:w-[41.25%] shrink-0 relative">
         <div className="absolute top-0 left-0 aspect-[594/1024] h-[min(100%,71vw)] pointer-events-none">
           <img
             src={purpleDarkShape}

@@ -72,8 +72,9 @@ body {
   --color-medium-gray: var(--medium-gray);
   --color-dark-gray: var(--dark-gray);
   --color-left-section-authentication: var(--left-section-authentication);
+  --color-input-bg-normal: var(--input-bg-normal);
   --color-error: var(--error);
-  --shadow-3xl: 0 0 20px 5px rgba(0, 0, 0, 0.25);
+  --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
 }
 
 @keyframes wiggle {
