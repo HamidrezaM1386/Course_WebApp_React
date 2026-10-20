@@ -27,7 +27,7 @@ const router = createBrowserRouter([
       { path: "/login/verify-code", element: <VerifyCode /> },
       // Forgot Password
       { path: "/forgot-password", element: <ForgotPassword /> },
-      { path: "/forgot-password/reset-password", element: <ResetPassword /> },
+      { path: "/forgot-password/reset-password/:resetCode", element: <ResetPassword /> },
       // Register
       { path: "/register", element: <Register /> },
       { path: "/register/verify-code", element: <RegisterVerifyCode /> },
