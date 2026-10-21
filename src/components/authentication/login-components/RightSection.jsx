@@ -7,20 +7,22 @@ import rectangle6 from "../../../assets/icon/authentication/Rectangle-6.svg";
 import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 import { useLogin } from "../../../queries/useAuth";
+import { useAuth } from "../../../context/AuthContext";
 
 const RightSection = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const { mutate, isPending, isError, error } = useLogin({
     onSuccess: (data) => {
       console.log("لاگین موفق", data);
       if (data.token) {
-        localStorage.setItem("token", data.token);
+        login(data.token);
       }
       navigate("/", {
-        state: {
-          phoneOrGmail: data.phoneOrGmail,
-        },
+        // state: {
+        //   phoneOrGmail: data.phoneOrGmail,
+        // },
       });
     },
     onError: (err) => {
@@ -69,15 +71,13 @@ const RightSection = () => {
           </span>
         </div>
         {/* this button shows only in mobile and tablet size */}
-        <button
-          onClick={() => {
-            navigate("/");
-          }}
+        <Link
+          to={"/"}
           className="lg:hidden border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center shrink-0 font-[DanaNumberBold]"
         >
           <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
           صفحه اصلی
-        </button>
+        </Link>
       </div>
       {/* progress bar */}
       <div className="relative w-full max-w-md lg:w-100 pb-16 lg:pb-20 mb-8 lg:mb-10 mt-4.5">
@@ -173,15 +173,13 @@ const RightSection = () => {
           </Link>
         </div>
         <div className="hidden lg:flex items-center justify-center pt-3">
-          <button
-            onClick={() => {
-              navigate("/");
-            }}
+          <Link
+            to={"/"}
             className="border border-purple-primary text-purple-primary rounded-4xl text-sm cursor-pointer w-30 h-8 flex justify-around items-center font-[DanaNumberBold]"
           >
             <img src={homeStrokeRoundedSvg} alt="homeStrokeRoundedSvg" />
             صفحه اصلی
-          </button>
+          </Link>
         </div>
       </div>
       <div className="hidden lg:block absolute -bottom-4 -right-4 pointer-events-none w-75 h-50">

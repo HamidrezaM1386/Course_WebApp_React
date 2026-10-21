@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { navLinksMobile } from "./NavLinks";
+import { useAuth } from "../../context/AuthContext";
 
 const ResponsiveHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isLoggedIn } = useAuth();
 
   return (
     <>
@@ -20,9 +22,19 @@ const ResponsiveHeader = () => {
           </Link>
 
           <div className="flex items-center gap-3 px-2">
-            <button className="bg-purple-primary text-default-light text-xs font-medium px-4 py-2.5 rounded-full shadow-lg shadow-purple-primary/40 cursor-pointer">
-              ورود / ثبت نام
-            </button>
+            {isLoggedIn ? (
+              <Link to={"/dashboard"}>
+                <button className="bg-purple-primary text-default-light text-xs font-medium px-4 py-2.5 rounded-full shadow-lg shadow-purple-primary/40 cursor-pointer">
+                  حساب کاربری
+                </button>
+              </Link>
+            ) : (
+              <Link to={"/login"}>
+                <button className="bg-purple-primary text-default-light text-xs font-medium px-4 py-2.5 rounded-full shadow-lg shadow-purple-primary/40 cursor-pointer">
+                  ورود / ثبت نام
+                </button>
+              </Link>
+            )}
 
             <button
               onClick={() => setIsMenuOpen(true)}
