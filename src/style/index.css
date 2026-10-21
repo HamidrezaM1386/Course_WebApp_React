@@ -87,4 +87,12 @@ body {
   --color-success-bg: var(--success-bg);
   --color-purple-primary-bg: var(--purple-primary-bg);
   --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
+
+@keyframes wiggle {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(15px);
+  }
 }
