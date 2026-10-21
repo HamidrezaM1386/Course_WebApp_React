@@ -7,19 +7,24 @@ import rectangleLight from "../../../assets/icon/authentication/RegisterRightBot
 import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 import { useSendVerifyMessage } from "../../../queries/useAuth";
+import { toastSuccess, toastError } from "../../../utils/showToast";
 
 const RightSection = () => {
   const navigate = useNavigate();
 
-  const { mutate, isPending, isError, error } = useSendVerifyMessage({
+  const { mutate, isPending } = useSendVerifyMessage({
     onSuccess: (data, variables) => {
-      console.log("با موفقیت ارسال شد", data);
+      localStorage.setItem("registerEmail", variables.gmail);
+      toastSuccess(" کد تایید به ایمیل ارسال شد ");
       navigate("/register/verify-code", {
         state: { gmail: variables.gmail },
       });
     },
     onError: (err) => {
       console.error("خطا در ارسال", err.response?.data || err.message);
+      toastError(
+        err.response?.data?.message || " خطا در ارسال کد دوباره تلاش کنید ",
+      );
     },
   });
 

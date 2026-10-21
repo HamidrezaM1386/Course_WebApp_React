@@ -8,20 +8,31 @@ import purpleTick from "../../../../assets/icon/authentication/purple-tick.svg";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import * as Yup from "yup";
 import { useRegister } from "../../../../queries/useAuth";
+import { toastError, toastSuccess } from "../../../../utils/showToast";
 
 const RightSection = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const gmail = location.state?.gmail;
+  const gmail = location.state?.gmail || localStorage.getItem("registerEmail");
 
-  const { mutate, isPending, isError, error } = useRegister({
+  const { mutate, isPending } = useRegister({
     onSuccess: (data) => {
-      console.log("ثبت نام با موفقیت انجام شد", data);
-      navigate("/login");
+      if (data.success === true) {
+        console.log("ثبت نام با موفقیت انجام شد", data);
+        toastSuccess(" ثبت نام با موفقیت انجام شد ");
+        localStorage.removeItem("registerEmail");
+        navigate("/login");
+      } else {
+        console.error(" خطا از سمت سرور ", data.message);
+        toastError(data.message || " خطا در ثبت نام ");
+      }
     },
     onError: (err) => {
       console.error("خطا در ثبت نام", err.response?.data || err.message);
+      toastError(
+        err.response?.data?.message || " خطا در ثبت نام دوباره تلاش کنید ",
+      );
     },
   });
 
@@ -39,6 +50,13 @@ const RightSection = () => {
 
   const handleSubmit = (values) => {
     console.log("در حال ارسال به سرور", values);
+    console.log("gmail", gmail);
+
+    if (!gmail) {
+      toastError(" ایمیل یافت نشد از مرحله اول شروع کنید ");
+      return;
+    }
+
     mutate({
       gmail: gmail,
       phoneNumber: values.phoneNumber,
@@ -135,11 +153,6 @@ const RightSection = () => {
               type="password"
               placeholder=" تکرار رمزعبور را بنویسید "
             />
-            {isError && (
-              <p className="text-error text-xs pr-2">
-                {error.response?.data?.message || "خطا دوباره تلاش کنید"}
-              </p>
-            )}
             <button
               type="submit"
               disabled={isPending}

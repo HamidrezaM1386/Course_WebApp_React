@@ -5,11 +5,57 @@ import rectangle5 from "../../../../assets/icon/authentication/Rectangle-5.svg";
 import rectangle6 from "../../../../assets/icon/authentication/Rectangle-6.svg";
 import purpleTick from "../../../../assets/icon/authentication/purple-tick.svg";
 import arrowLeft from "../../../../assets/icon/authentication/arrow-left.svg";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import * as Yup from "yup";
+import { useResetPassword } from "../../../../queries/useAuth";
+import { toastSuccess, toastError } from "../../../../utils/showToast";
+import { useEffect, useState } from "react";
 
 const RightSection = () => {
   const navigate = useNavigate();
+  const { resetCode } = useParams();
+  const location = useLocation();
+
+  const email = location.state?.email || localStorage.getItem("resetEmail");
+
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  const { mutate, isPending } = useResetPassword({
+    onSuccess: (data) => {
+      console.log(" پاسخ از سرور دریافت شد ", data);
+
+      if (data.success === true) {
+        console.log(" رمز عبور با موفقیت تغییر کرد ", data);
+        toastSuccess(
+          " رمز عبور شما با موفقیت تغییر کرد لطفا دوباره وارد شوید ",
+        );
+        localStorage.removeItem("resetEmail");
+
+        console.log(" نمایش توست ");
+
+        setTimeout(() => {
+          console.log(" تایمز تمام شد ");
+          navigate("/login");
+        }, 1500);
+      } else {
+        console.error(" خطا از سمت سرور ", data.message);
+        toastError(data.message || " خطایی رخ داد ");
+      }
+    },
+    onError: (err) => {
+      console.error(" خطا در تغییر رمز ", err.response?.data || err.message);
+      toastError(
+        err.response?.data?.message || " خطا در تغییر رمز. دوباره تلاش کنید ",
+      );
+    },
+  });
+
+  useEffect(() => {
+    if (isSuccess) {
+      const timer = setTimeout(() => navigate("/login"), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [isSuccess, navigate]);
 
   const validationSchema = Yup.object({
     password: Yup.string()
@@ -21,9 +67,22 @@ const RightSection = () => {
   });
 
   const handleSubmit = (values) => {
-    console.log("values:", values);
-    navigate("/login");
+    console.log(" در حال تغییر رمز : ", values);
+    console.log("resetCode", resetCode);
+    console.log("email:", email);
+
+    if (!email) {
+      toastError(" ایمیل یافت نشد از مرحله اول شروع کنید ");
+      return;
+    }
+
+    mutate({
+      gmail: email,
+      newPassword: values.password,
+      resetValue: resetCode,
+    });
   };
+
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">
       {/* logo section */}
@@ -98,9 +157,10 @@ const RightSection = () => {
             />
             <button
               type="submit"
-              className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
+              disabled={isPending}
+              className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold] disabled:opacity-50"
             >
-              تغییر رمز عبور
+              {isPending ? " در حال تغییر " : " تغییر رمز عبور "}
             </button>
           </Form>
         </Formik>

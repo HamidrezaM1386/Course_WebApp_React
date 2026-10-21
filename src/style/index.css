@@ -43,6 +43,12 @@ body {
   --medium-gray: #BFBFBF;
   --dark-gray: #707070;
   --error: #E63E3E;
+  --error-bg: #fdecec;
+  --warning: #FBC756;
+  --warning-bg: #FFF9ee;
+  --success: #17C964;
+  --success-bg: #e8faef;
+  --purple-primary-bg: #efecfc;
   --left-section-authentication: #AFB3FF;
   --input-bg-normal: #DBD4FF2B;
   --purple-color: #4736A8;
@@ -74,8 +80,13 @@ body {
   --color-left-section-authentication: var(--left-section-authentication);
   --color-input-bg-normal: var(--input-bg-normal);
   --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-purple-primary-bg: var(--purple-primary-bg);
   --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
-}
 
 @keyframes wiggle {
   0%, 100% {

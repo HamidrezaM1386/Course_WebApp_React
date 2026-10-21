@@ -7,19 +7,22 @@ import rectangle6 from "../../../assets/icon/authentication/Rectangle-6.svg";
 import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 import { useForgetPassword } from "../../../queries/useAuth";
+import { toastSuccess, toastError } from "../../../utils/showToast";
 
 const RightSection = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
-  const { mutate, isPending, isError, error } = useForgetPassword({
+  const { mutate, isPending } = useForgetPassword({
     onSuccess: (data, variables) => {
       console.log(" لینک بازیابی ارسال شد ", data);
-      navigate("/forgot-password/reset-password", {
-        state: { email: variables.email },
-      });
+      localStorage.setItem("resetEmail", variables.email);
+      toastSuccess(" لینک بازیابی به ایمیل شما ارسال شد ");
     },
     onError: (err) => {
       console.error(" خطا در ارسال لینک ", err.response?.data || err.message);
+      toastError(
+        err.response?.data?.message || " خطا در ارسال لینک. دوباره تلاش کنید ",
+      );
     },
   });
 
@@ -105,15 +108,10 @@ const RightSection = () => {
               name="email"
               placeholder=" ایمیل خود را بنویسید "
             />
-            {isError && (
-              <p className="text-error text-xs pr-2">
-                {error.response?.data?.message || "خطا دوباره تلاش کنید"}
-              </p>
-            )}
             <button
               type="submit"
               disabled={isPending}
-              className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold]"
+              className="bg-purple-primary text-white mt-2 w-full h-12 rounded-3xl cursor-pointer font-[DanaNumberBold] disabled:opacity-50"
             >
               {isPending ? " در حال بررسی... " : " دریافت لینک بازیابی "}
             </button>
