@@ -81,7 +81,7 @@ const DashboardLayout = () => {
                   to={item.path}
                   end={item.path === "/dashboard"}
                   className={({ isActive }) =>
-                    `flex items-center gap-2 px-4 py-3 rounded-3xl transition-colors h-11 ${isActive ? "bg-purple-primary text-white" : "text-default-black hover:bg-purple-primary-bg hover:text-purple-primary"} `
+                    `flex items-center gap-2 px-4 py-3 rounded-3xl transition-colors h-11 select-none ${isActive ? "bg-purple-primary text-default-light" : "text-default-black hover:bg-purple-primary-bg hover:text-purple-primary"} `
                   }
                 >
                   <img src={item.icon} alt={item.title} />
@@ -94,7 +94,7 @@ const DashboardLayout = () => {
         {/* exit */}
         <button
           onClick={handleLogout}
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-3xl border-2 border-error text-error font-[DanaNumberBold] hover:bg-error hover:text-white transition-colors cursor-pointer"
+          className="flex items-center justify-center gap-2 w-full h-10.5 py-3 rounded-3xl border-2 border-error text-error font-[DanaNumberBold] hover:bg-error hover:text-default-light transition-colors cursor-pointer"
         >
           <span> خروج </span>
           <img src={logoutIcon} alt="logout" />
