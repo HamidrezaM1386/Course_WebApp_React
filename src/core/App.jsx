@@ -1,12 +1,13 @@
 import { RouterProvider } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import router from "./route";
+import { AuthProvider } from "../context/AuthContext";
 
 function App() {
   // document.documentElement.classList.add("dark")
 
   return (
-    <>
+    <AuthProvider>
       <RouterProvider router={router} />
 
       <Toaster
@@ -21,7 +22,7 @@ function App() {
       />
 
       <div></div>
-    </>
+    </AuthProvider>
   );
 }
 
