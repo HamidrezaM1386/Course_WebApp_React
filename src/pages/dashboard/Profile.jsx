@@ -60,7 +60,7 @@ const Profile = () => {
           <Form className="flex flex-col justify-center items-center gap-12 w-full">
             <div className="flex justify-around w-full">
               <div className="flex flex-col gap-5">
-                <div className="md:[calc(50%-12px)]">
+                <div>
                   <InputField
                     label={"نام"}
                     name={"firstName"}
@@ -68,7 +68,7 @@ const Profile = () => {
                     disabled={!isEditing}
                   />
                 </div>
-                <div className="md:[calc(50%-12px)]">
+                <div>
                   <InputField
                     label={"نام خانوادگی"}
                     name={"lastName"}
@@ -78,7 +78,7 @@ const Profile = () => {
                 </div>
               </div>
               <div className="flex flex-col gap-5">
-                <div className="md:[calc(50%-12px)]">
+                <div>
                   <InputField
                     label={"شماره همراه"}
                     name={"phoneNumber"}
@@ -86,7 +86,7 @@ const Profile = () => {
                     disabled={!isEditing}
                   />
                 </div>
-                <div className="md:[calc(50%-12px)]">
+                <div>
                   <InputField
                     label={"ایمیل"}
                     name={"email"}
