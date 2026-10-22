@@ -1,6 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import { MainLayout } from "../layout/MainLayout";
-import Landing from "../pages/home/Landing";
+import Landing from "../components/landing/Landing";
 import Login from "../components/authentication/Login";
 import VerifyCode from "../components/authentication/VerifyCode";
 import { NotFound } from "../pages/notFound";
@@ -18,12 +18,16 @@ import FavoriteCourses from "../pages/dashboard/FavoriteCourses";
 import FavoriteBlogs from "../pages/dashboard/FavoriteBlogs";
 import Profile from "../pages/dashboard/Profile";
 import Payments from "../pages/dashboard/Payments";
+import Course from "../pages/course/Course";
 
 const router = createBrowserRouter([
   // Pages who need Header & Footer
   {
     element: <MainLayout />,
-    children: [{ path: "/", element: <Landing /> }],
+    children: [
+      { path: "/", element: <Landing /> },
+      { path: "/courses", element: <Course/> },
+    ],
   },
 
   // Pages who do not need Header & Footer
