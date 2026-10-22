@@ -2,8 +2,14 @@ import React from "react";
 import greenTickIcon from "../../assets/icon/dashboard/greenCircleTick.svg";
 import redTickIcon from "../../assets/icon/dashboard/redCircleTick.svg";
 import purpleHeartIcon from "../../assets/icon/dashboard/purpleHeart.svg";
+import ProgressCircle from "../../components/dashboard/ProgressCircle";
 
 const DashboardHome = () => {
+  const progressItem = [
+    { label: "پروفایل", value: 50, colorClass: "text-success" },
+    { label: "اطلاعات شخصی", value: 50, colorClass: "text-error" },
+    { label: "پرداختی ها", value: 50, colorClass: "text-purple-primary-hover" },
+  ];
   return (
     <div className="flex flex-col lg:flex-row gap-6 w-full h-full">
       {/* righ section */}
@@ -23,29 +29,10 @@ const DashboardHome = () => {
           </div>
 
           {/* circles */}
-          <div className="flex justify-between w-full px-4 text-center">
-            <div className="flex flex-col items-center gap-6 font-[DanaNumberBold]">
-              <span className="text-[14px] text-purple-secondary">پروفایل</span>
-              <div className="w-25 h-25 rounded-full border-4 border-success flex items-center justify-center text-purple-primary">
-                50%
-              </div>
-            </div>
-            <div className="flex flex-col items-center gap-6 font-[DanaNumberBold]">
-              <span className="text-[14px] text-purple-secondary">
-                اطلاعات شخصی
-              </span>
-              <div className="w-25 h-25 rounded-full border-4 border-error flex items-center justify-center text-purple-primary">
-                50%
-              </div>
-            </div>
-            <div className="flex flex-col items-center gap-6 font-[DanaNumberBold]">
-              <span className="text-[14px] text-purple-secondary">
-                پرداختی ها
-              </span>
-              <div className="w-25 h-25 rounded-full border-4 border-purple-primary-hover flex items-center justify-center text-purple-primary">
-                50%
-              </div>
-            </div>
+          <div className="flex justify-around w-full pt-7.5">
+            {progressItem.map((item) => (
+              <ProgressCircle key={item.label} {...item} />
+            ))}
           </div>
 
           {/* activity */}
