@@ -96,11 +96,15 @@ body {
   --color-border-activity-box: var(--border-activity-box);
   --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
 
-@keyframes wiggle {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(15px);
+  @keyframes wiggle {
+
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+
+    50% {
+      transform: translateX(15px);
+    }
   }
 }
