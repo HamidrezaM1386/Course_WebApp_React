@@ -62,7 +62,7 @@ const DashboardLayout = () => {
   ];
 
   return (
-    <div className="min-h-screen flex p-4 gap-4" dir="rtl">
+    <div className="min-h-screen flex p-10 gap-12" dir="rtl">
       {/* right section */}
       <aside className="w-85.5 bg-dashboard-box-bg rounded-3xl shadow-sm flex flex-col justify-between p-6 shrink-0 h-[calc(100vh-2rem)] sticky top-4">
         <div className="w-57.5">
