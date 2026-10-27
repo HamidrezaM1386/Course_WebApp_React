@@ -1,10 +1,33 @@
 import { useQuery } from "@tanstack/react-query";
-import { getCourses } from "../service/Course";
+import { 
+  getTechnologies, 
+  getTeachers, 
+  getCoursesWithPagination 
+} from "../service/Course";
 
-export const useCourses = ({ pageIndex = 1, pageSize = 9, search = "", categoryId = null } = {}) => {
-    return useQuery({
-        queryKey: ["courses", pageIndex, pageSize, search, categoryId],
-        queryFn: ()=> getCourses({ pageIndex, pageSize, search, categoryId }),
-        keepPreviousData: true,
-    })
-}
+// get Category
+export const useTechnologies = () => {
+  return useQuery({
+    queryKey: ["technologies"],
+    queryFn: getTechnologies,
+    staleTime: 1000 * 60 * 15,
+  });
+};
+
+// get thecher
+export const useTeachers = () => {
+  return useQuery({
+    queryKey: ["teachers"],
+    queryFn: getTeachers,
+    staleTime: 1000 * 60 * 15,
+  });
+};
+
+// get fillter feture
+export const useCoursesWithPagination = (filters) => {
+  return useQuery({
+    queryKey: ["courses", filters],
+    queryFn: () => getCoursesWithPagination(filters),
+    keepPreviousData: true,
+  });
+};
