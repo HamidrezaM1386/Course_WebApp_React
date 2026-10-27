@@ -1,0 +1,188 @@
+import { useTopTeacher } from "../../queries/useTopTeacher";
+
+import { AlertCircle } from "lucide-react";
+
+const TeacherCart = () => {
+  const { data: teacher, isLoading, isError, error } = useTopTeacher();
+
+  // error handling persian language
+  const getPersianErrorMessage = (err) => {
+    if (!err) return "خطای ناشناخته‌ای رخ داده است.";
+
+    if (err.message === "Network Error" || err.code === "ERR_NETWORK") {
+      return "ارتباط با سرور برقرار نشد! لطفاً اتصال اینترنت یا فیلترشکن خود را بررسی کنید.";
+    }
+
+    if (err.code === "ECONNABORTED" || err.message?.includes("timeout")) {
+      return "پاسخی از سرور دریافت نشد؛ زمان درخواست به پایان رسید.";
+    }
+
+    const status = err.response?.status;
+    if (status) {
+      switch (status) {
+        case 400:
+          return "درخواست نامعتبر است؛ اطلاعات ارسالی صحیح نمی‌باشد.";
+        case 401:
+          return "برای مشاهده دوره‌ها دسترسی لازم وجود ندارد.";
+        case 403:
+          return "اجازه دسترسی به این بخش را ندارید.";
+        case 404:
+          return "اطلاعات دوره‌ها در سرور یافت نشد.";
+        case 500:
+        case 502:
+        case 503:
+          return "سرور موقتاً با مشکل مواجه شده است؛ لطفاً کمی بعد مجدداً تلاش کنید.";
+        default:
+          return `خطایی با کد ${status} در سرور رخ داده است.`;
+      }
+    }
+
+    return "مشکلی در برقراری ارتباط با سرور پیش آمده است.";
+  };
+
+  if (isLoading) {
+    return (
+      <div className="w-full max-w-7xl mx-auto px-4 py-16 flex justify-center items-center">
+        <div className="animate-pulse flex flex-col items-center gap-4">
+          <div className="w-12 h-12 rounded-full border-4 border-purple-primary border-t-transparent animate-spin"></div>
+          <p className="text-default-black font-medium text-sm">
+            در حال دریافت استاد های برتر...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="w-full max-w-7xl mx-auto px-4 py-10" dir="rtl">
+        <div className="bg-red-50/70 border border-red-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-500">
+            <AlertCircle size={26} />
+          </div>
+          <p className="font-bold text-red-600 text-base">
+            خطا در بارگذاری استاد های برتر
+          </p>
+          <p className="text-sm text-red-500 max-w-md">
+            {getPersianErrorMessage(error)}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {teacher?.map((teacher, index) => (
+        <div
+          key={teacher.id ?? index}
+          className="flex flex-col lg:flex-row items-center justify-center gap-20 lg:gap-15 w-full mt-30 mb-10  px-4"
+        >
+          <div className="relative flex flex-col items-center justify-center w-full max-w-[340px] lg:w-[340px] h-64 rounded-[40px] bg-default-light shadow-3xl">
+            <div className="absolute -top-16 w-30">
+              <img
+                src="src/assets/images/Theacher.svg"
+                alt={teacher.fullName}
+                className="w-full"
+              />
+            </div>
+
+            <div className="flex items-center justify-center gap-2 w-full h-13 mt-8">
+              <span className="fonte-KalamehNumberBold text-xl text-default-black">
+                4.6
+              </span>
+              <img
+                src="src/assets/icon/landing/medal-second-place.svg"
+                alt="رتبه دوم"
+                className="w-7 h-9"
+              />
+            </div>
+
+            <div className="flex items-center justify-center w-full px-3 h-10">
+              <span className="fonte-KalamehNumberBold text-base text-default-black">
+                {teacher.fullName}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-center w-full px-6">
+              <p className="font-KalamehNumberBold text-xs text-center text-md-gray leading-5">
+                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
+                استفاده از طراحان گرافیک است
+              </p>
+            </div>
+          </div>
+
+          <div className="relative flex flex-col items-center justify-center border border-purple-color w-full max-w-[380px] lg:w-[380px] h-64 lg:h-[295px] rounded-[40px] bg-default-light shadow-3xl">
+            <div className="absolute -top-16 lg:-top-20 w-32 lg:w-35">
+              <img
+                src="src/assets/images/Theacher.svg"
+                alt={teacher.fullName}
+                className="w-full"
+              />
+            </div>
+
+            <div className="flex items-center justify-center gap-2 w-full h-13 mt-8">
+              <span className="fonte-KalamehNumberBold text-xl text-default-black">
+                4.8
+              </span>
+              <img
+                src="src/assets/icon/landing/medal-first-place.svg"
+                alt="رتبه اول"
+                className="w-7 h-9"
+              />
+            </div>
+
+            <div className="flex items-center justify-center w-full px-3 h-10">
+              <span className="fonte-KalamehNumberBold text-base text-default-black">
+                {teacher.fullName}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-center w-full px-6">
+              <p className="font-KalamehNumberBold text-xs text-center text-md-gray leading-5">
+                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
+                استفاده از طراحان گرافیک است
+              </p>
+            </div>
+          </div>
+
+          <div className="relative flex flex-col items-center justify-center w-full max-w-[340px] lg:w-[340px] h-64 rounded-[40px] bg-default-light shadow-3xl">
+            <div className="absolute -top-16 w-30">
+              <img
+                src="src/assets/images/Theacher.svg"
+                alt={teacher.fullName}
+                className="w-full"
+              />
+            </div>
+
+            <div className="flex items-center justify-center gap-2 w-full h-13 mt-8">
+              <span className="fonte-KalamehNumberBold text-xl text-default-black">
+                4.5
+              </span>
+              <img
+                src="src/assets/icon/landing/medal-second-place (1).svg"
+                alt="رتبه سوم"
+                className="w-7 h-9"
+              />
+            </div>
+
+            <div className="flex items-center justify-center w-full px-3 h-10">
+              <span className="fonte-KalamehNumberBold text-base text-default-black">
+                {teacher.fullName}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-center w-full px-6">
+              <p className="font-KalamehNumberBold text-xs text-center text-md-gray leading-5">
+                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
+                استفاده از طراحان گرافیک است
+              </p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+};
+
+export default TeacherCart;
