@@ -1,13 +1,19 @@
-
 import { useEffect, useState } from "react";
 import { Filter, ChevronDown } from "lucide-react";
+import { useCourseContext } from "../../context/ContextCourse";
 
 const CourseFillter = ({ onFiltersChange }) => {
-  const [categories, setCategories] = useState(["فرانت اند"]);
-  const [teachers, setTeachers] = useState(["دکتر بحرالعلوم"]);
+  const {
+    technologies,
+    teachers: apiTeachers,
+    updateFilter,
+  } = useCourseContext();
 
-  const [minPrice, setMinPrice] = useState(150000);
-  const [maxPrice, setMaxPrice] = useState(1450000);
+  const [categories, setCategories] = useState([]);
+  const [teachers, setTeachers] = useState([]);
+
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(10000000);
   const [priceType, setPriceType] = useState("paid");
 
   const [categoryOpen, setCategoryOpen] = useState(true);
@@ -17,46 +23,29 @@ const CourseFillter = ({ onFiltersChange }) => {
   const [showCategories, setShowCategories] = useState(false);
   const [showTeachers, setShowTeachers] = useState(false);
 
-  const categoryList = [
-    "فرانت اند",
-    "بک اند",
-    "Ui Ux",
-    "هوش مصنوعی",
-    "طراحی سایت",
-    "امنیت",
-  ];
-
-  const teacherList = [
-    "دکتر بحرالعلوم",
-    "مسعود هشمتی",
-    "بهاره بزدانی",
-    "سالار حیدری",
-    "علی محمدی",
-    "رضا احمدی",
-  ];
+  const categoryList = technologies || [];
+  const teacherList = apiTeachers || [];
 
   const maxLimit = 10000000;
 
   const minPercent = (minPrice / maxLimit) * 100;
   const maxPercent = (maxPrice / maxLimit) * 100;
 
-  const formatPrice = (price) =>
-    new Intl.NumberFormat("fa-IR").format(price);
-    
+  const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 
-  const changeCategory = (item) => {
+  const changeCategory = (itemId) => {
     setCategories((prev) =>
-      prev.includes(item)
-        ? prev.filter((value) => value !== item)
-        : [...prev, item]
+      prev.includes(itemId)
+        ? prev.filter((value) => value !== itemId)
+        : [...prev, itemId],
     );
   };
 
-  const changeTeacher = (item) => {
+  const changeTeacher = (teacherId) => {
     setTeachers((prev) =>
-      prev.includes(item)
-        ? prev.filter((value) => value !== item)
-        : [...prev, item]
+      prev.includes(teacherId)
+        ? prev.filter((value) => value !== teacherId)
+        : [...prev, teacherId],
     );
   };
 
@@ -68,7 +57,26 @@ const CourseFillter = ({ onFiltersChange }) => {
       maxPrice,
       priceType,
     });
-  }, [categories, teachers, minPrice, maxPrice, priceType, onFiltersChange]);
+
+    updateFilter({
+      ListTech: categories.length > 0 ? categories : undefined,
+      TechCount: categories.length > 0 ? categories.length : undefined,
+
+      CostDown:
+        priceType === "free" ? 0 : priceType === "paid" ? minPrice : undefined,
+
+      CostUp:
+        priceType === "free" ? 0 : priceType === "paid" ? maxPrice : undefined,
+    });
+  }, [
+    categories,
+    teachers,
+    minPrice,
+    maxPrice,
+    priceType,
+    onFiltersChange,
+    updateFilter,
+  ]);
 
   return (
     <section className="w-[296px] max-w-[280px] overflow-hidden rounded-[24px] bg-default-light text-default-black shadow-3xl mx-8 absolute top-0 right-0">
@@ -96,23 +104,22 @@ const CourseFillter = ({ onFiltersChange }) => {
 
           {categoryOpen && (
             <div className="mt-3 space-y-3">
-              {(showCategories
-                ? categoryList
-                : categoryList.slice(0, 4)
-              ).map((item) => (
-                <label
-                  key={item}
-                  className="flex cursor-pointer items-center gap-2 text-sm text-dark-gray"
-                >
-                  <input
-                    type="checkbox"
-                    checked={categories.includes(item)}
-                    onChange={() => changeCategory(item)}
-                    className="size-[18px] accent-purple-primary cursor-pointer"
-                  />
-                  {item}
-                </label>
-              ))}
+              {(showCategories ? categoryList : categoryList.slice(0, 4)).map(
+                (item) => (
+                  <label
+                    key={item.id}
+                    className="flex cursor-pointer items-center gap-2 text-sm text-dark-gray"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={categories.includes(item.id)}
+                      onChange={() => changeCategory(item.id)}
+                      className="size-[18px] accent-purple-primary cursor-pointer"
+                    />
+                    {item.techName}
+                  </label>
+                ),
+              )}
 
               <button
                 type="button"
@@ -132,10 +139,7 @@ const CourseFillter = ({ onFiltersChange }) => {
             className="flex w-full items-center justify-between py-2 text-sm text-dark-gray cursor-pointer"
           >
             قیمت
-            <ChevronDown
-              size={17}
-              className={priceOpen ? "" : "rotate-90"}
-            />
+            <ChevronDown size={17} className={priceOpen ? "" : "rotate-90"} />
           </button>
 
           {priceOpen && (
@@ -164,9 +168,7 @@ const CourseFillter = ({ onFiltersChange }) => {
                   value={minPrice}
                   aria-label="حداقل قیمت"
                   onChange={(e) =>
-                    setMinPrice(
-                      Math.min(Number(e.target.value), maxPrice)
-                    )
+                    setMinPrice(Math.min(Number(e.target.value), maxPrice))
                   }
                   className="absolute inset-0 z-20 h-5 w-full cursor-pointer appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-[10px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-purple-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-[10px] [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-purple-primary"
                   dir="ltr"
@@ -180,9 +182,7 @@ const CourseFillter = ({ onFiltersChange }) => {
                   value={maxPrice}
                   aria-label="حداکثر قیمت"
                   onChange={(e) =>
-                    setMaxPrice(
-                      Math.max(Number(e.target.value), minPrice)
-                    )
+                    setMaxPrice(Math.max(Number(e.target.value), minPrice))
                   }
                   className="absolute inset-0 z-10 h-5 w-full cursor-pointer appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-purple-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-purple-primary"
                   style={{ direction: "ltr" }}
@@ -236,31 +236,27 @@ const CourseFillter = ({ onFiltersChange }) => {
           className="flex w-full items-center justify-between py-2 text-sm text-dark-gray cursor-pointer"
         >
           اساتید دوره
-          <ChevronDown
-            size={17}
-            className={teacherOpen ? "" : "rotate-90"}
-          />
+          <ChevronDown size={17} className={teacherOpen ? "" : "rotate-90"} />
         </button>
 
         {teacherOpen && (
           <div className="mt-3 space-y-3">
-            {(showTeachers
-              ? teacherList
-              : teacherList.slice(0, 4)
-            ).map((item) => (
-              <label
-                key={item}
-                className="flex cursor-pointer items-center gap-2 text-sm text-dark-gray"
-              >
-                <input
-                  type="checkbox"
-                  checked={teachers.includes(item)}
-                  onChange={() => changeTeacher(item)}
-                  className="size-[18px] accent-purple-primary"
-                />
-                {item}
-              </label>
-            ))}
+            {(showTeachers ? teacherList : teacherList.slice(0, 4)).map(
+              (item) => (
+                <label
+                  key={item.teacherId}
+                  className="flex cursor-pointer items-center gap-2 text-sm text-dark-gray"
+                >
+                  <input
+                    type="checkbox"
+                    checked={teachers.includes(item.teacherId)}
+                    onChange={() => changeTeacher(item.teacherId)}
+                    className="size-[18px] accent-purple-primary"
+                  />
+                  {item.fullName}
+                </label>
+              ),
+            )}
 
             <button
               type="button"
