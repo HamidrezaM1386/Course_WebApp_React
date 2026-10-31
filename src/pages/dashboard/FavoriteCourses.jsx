@@ -6,28 +6,22 @@ import eyeIcon from "../../assets/icon/dashboard/eye.svg";
 import cancelIcon from "../../assets/icon/dashboard/cancel.svg";
 import arrowRightIcon from "../../assets/icon/dashboard/arrowRight.svg";
 import arrowLeftIcon from "../../assets/icon/dashboard/arrowLeft.svg";
+import { useEffect, useState } from "react";
 
 const FavoriteCourses = () => {
-  const coursesData = [
-    {
-      id: 1,
-      name: " ری اکت جی اس ",
-      teacher: " محسن اسفندیاری ",
-      startDate: " 25 اردیبهشت 1403 ",
-      price: "1,800,000" + " تومان ",
-      level: "پیشرفته",
-      tag: "React",
-    },
-    {
-      id: 2,
-      name: " ری اکت جی اس ",
-      teacher: " محسن اسفندیاری ",
-      startDate: " 25 اردیبهشت 1403 ",
-      price: "1,800,000" + " تومان ",
-      level: "مقدماتی",
-      tag: "React",
-    },
-  ];
+  const [coursesData, setCoursesData] = useState([]);
+
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("favoriteCourses")) || [];
+    setCoursesData(saved);
+  }, []);
+
+  const handleRemoveFavorite = (courseTitle) => {
+    const updated = coursesData.filter((c) => c.title !== courseTitle);
+    setCoursesData(updated);
+    localStorage.setItem("favoriteCourses", JSON.stringify(updated));
+  };
+
   return (
     <div className="flex flex-col gap-6 w-full p-4">
       {/* filter */}
@@ -71,51 +65,70 @@ const FavoriteCourses = () => {
 
             {/* body */}
             <tbody className="divide-y divide-gray-gray100">
-              {coursesData.map((course) => (
-                <tr
-                  key={course.id}
-                  className="hover:bg-gray-gray100 transition-colors"
-                >
-                  <td className="py-4 px-2 flex justify-center">
-                    <img src={reactCourseIcon} alt="reactCourseIcon" />
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black">
-                    {course.name}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black text-sm">
-                    {course.teacher}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black text-sm">
-                    {course.startDate}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black">
-                    {course.price}
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex justify-center">
-                      <span
-                        className={`w-22.5 h-7 py-0.5 rounded-xl text-sm font-[DanaNumberBold] border-2 whitespace-nowrap text-center ${course.level === "پیشرفته" ? "border-purple-secondary text-purple-secondary" : "border-purple-secondary text-purple-secondary opacity-50"}`}
-                      >
-                        {course.level}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex items-center justify-center gap-4">
-                      <button className="hover:bg-gray-gray100 rounded-full transition-colors cursor-pointer w-5 h-5">
-                        <img
-                          src={cancelIcon}
-                          alt="cancelIcon"
-                          className="w-full h-full"
-                        />
-                      </button>
-                      <button className="hover:bg-gray-gray100 rounded-full transition-colors cursor-pointer">
-                        <img src={eyeIcon} alt="eyeIcon" className="pt-2" />
-                      </button>
-                    </div>
+              {coursesData.length > 0 ? (
+                coursesData.map((course) => (
+                  <tr
+                    key={course.id}
+                    className="hover:bg-gray-gray100 transition-colors"
+                  >
+                    <td className="py-4 px-2 flex justify-center">
+                      <img
+                        src={course.imageAddress || course.tumbImageAddress}
+                        alt={course.title}
+                        className="w-10 h-10 object-contain"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = reactCourseIcon;
+                        }}
+                      />
+                    </td>
+                    <td className="py-4 px-2 text-secondary-black">
+                      {course.title}
+                    </td>
+                    <td className="py-4 px-2 text-secondary-black text-sm">
+                      {course.teacherName}
+                    </td>
+                    <td className="py-4 px-2 text-secondary-black text-sm">
+                      25 اردیبهشت 1403
+                    </td>
+                    <td className="py-4 px-2 text-secondary-black">
+                      {course.price || "4,500,000"}
+                    </td>
+                    <td className="py-4 px-2">
+                      <div className="flex justify-center">
+                        <span
+                          className={`w-22.5 h-7 py-0.5 rounded-xl text-sm font-[DanaNumberBold] border-2 whitespace-nowrap text-center ${course.level === "پیشرفته" ? "border-purple-secondary text-purple-secondary" : "border-purple-secondary text-purple-secondary opacity-50"}`}
+                        >
+                          {course.levelName || "سطح"}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-4 px-2">
+                      <div className="flex items-center justify-center gap-4">
+                        <button
+                          onClick={() => handleRemoveFavorite(course.title)}
+                          className="hover:bg-gray-gray100 rounded-full transition-colors cursor-pointer w-5 h-5"
+                        >
+                          <img
+                            src={cancelIcon}
+                            alt="cancelIcon"
+                            className="w-full h-full"
+                          />
+                        </button>
+                        <button className="hover:bg-gray-gray100 rounded-full transition-colors cursor-pointer">
+                          <img src={eyeIcon} alt="eyeIcon" className="pt-2" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="7" className="py-10 text-center">
+                    شما هنوز هیچ دوره ای را به علاقه مندی ها اضافه نکردید
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
