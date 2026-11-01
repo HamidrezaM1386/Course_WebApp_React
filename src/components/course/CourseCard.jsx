@@ -14,7 +14,7 @@ const CourseCard = ({ course }) => {
   const cost = course?.cost ?? 0;
 
   return (
-    <div className="w-full max-w-[370px] min-w-0 overflow-hidden rounded-[24px] bg-default-light p-3 shadow-3xl transition hover:-translate-y-1">
+    <div className="w-full max-w-[370px] overflow-hidden rounded-[24px] bg-default-light p-3 shadow-3xl transition hover:-translate-y-1">
       <div className="flex h-[115px] items-center justify-center">
         <img
           src={imageUrl || coursePlaceholder}

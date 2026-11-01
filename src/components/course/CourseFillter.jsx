@@ -22,6 +22,7 @@ const CourseFillter = ({ onFiltersChange }) => {
 
   const [showCategories, setShowCategories] = useState(false);
   const [showTeachers, setShowTeachers] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const categoryList = technologies || [];
   const teacherList = apiTeachers || [];
@@ -79,17 +80,26 @@ const CourseFillter = ({ onFiltersChange }) => {
   ]);
 
   return (
-    <section className="w-[296px] max-w-[280px] overflow-hidden rounded-[24px] bg-default-light text-default-black shadow-3xl mx-8 absolute top-0 right-0">
-      <div className="p-3">
+    <section className="relative z-20 w-full min-w-0 overflow-hidden rounded-[20px] bg-default-light text-default-black shadow-3xl lg:absolute lg:right-0 lg:top-0 lg:mx-8 lg:w-[296px] lg:max-w-[280px] lg:rounded-[24px]">
+      <div className="p-3 pb-0 lg:p-3">
         <button
           type="button"
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-light-gray text-sm text-purple-primary shadow-sm cursor-pointer"
+          onClick={() => setMobileOpen((previous) => !previous)}
+          aria-expanded={mobileOpen}
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-light-gray text-sm text-purple-primary shadow-sm cursor-pointer lg:h-10"
         >
           فیلتر
           <Filter size={17} />
+          <ChevronDown
+            size={16}
+            className={`transition-transform lg:hidden ${mobileOpen ? "rotate-180" : ""}`}
+          />
         </button>
+      </div>
 
-        <section className="mt-6 px-2">
+      <div className={`${mobileOpen ? "block" : "hidden"} lg:block`}>
+        <div className="px-3 pb-3 lg:p-3">
+        <section className="mt-3 px-2 lg:mt-6">
           <button
             type="button"
             onClick={() => setCategoryOpen(!categoryOpen)}
@@ -267,6 +277,7 @@ const CourseFillter = ({ onFiltersChange }) => {
             </button>
           </div>
         )}
+        </div>
       </div>
     </section>
   );

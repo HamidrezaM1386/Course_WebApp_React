@@ -5,18 +5,16 @@ import MainCourseComponents from "../../components/course/MainCourseComponents";
 
 const Course = () => {
   return (
-    <>
-      <CourseProvider>
-        <div className="w-full min-h-350 mb-5">
-          <HeroSection />
+    <CourseProvider>
+      <div className="mb-5 min-h-350 w-full">
+        <HeroSection />
 
-          <div className="w-full flex items-start justify-center flex-row relative px-4 gap-6">
-            <CourseFillter />
-            <MainCourseComponents />
-          </div>
+        <div className="relative flex w-full flex-col items-stretch gap-5 px-3 sm:px-4 lg:flex-row lg:items-start lg:justify-center lg:gap-6">
+          <CourseFillter />
+          <MainCourseComponents />
         </div>
-      </CourseProvider>
-    </>
+      </div>
+    </CourseProvider>
   );
 };
 
