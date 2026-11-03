@@ -1,7 +1,10 @@
 import { Clock3, Users } from "lucide-react";
 import coursePlaceholder from "../../assets/images/Rectangle.svg";
+import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const CourseCard = ({ course }) => {
+  const navigate = useNavigate();
   const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 
   const rawImage = course?.tumbImageAddress || course?.imageAddress;
@@ -12,9 +15,12 @@ const CourseCard = ({ course }) => {
       : coursePlaceholder;
 
   const cost = course?.cost ?? 0;
-
+  // console.log("COURSE DATA:",course);
   return (
-    <div className="w-full max-w-[370px] min-w-0 overflow-hidden rounded-[24px] bg-default-light p-3 shadow-3xl transition hover:-translate-y-1">
+    <Link
+      to={`/courses/${course.courseId}`}
+      className="w-full max-w-[370px] min-w-0 overflow-hidden rounded-[24px] bg-default-light p-3 shadow-3xl transition hover:-translate-y-1"
+    >
       <div className="flex h-[115px] items-center justify-center">
         <img
           src={imageUrl || coursePlaceholder}
@@ -94,7 +100,7 @@ const CourseCard = ({ course }) => {
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
 

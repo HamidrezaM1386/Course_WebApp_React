@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import {
   useCoursesWithPagination,
   useTechnologies,
@@ -33,7 +33,7 @@ export const CourseProvider = ({ children }) => {
   const { data: technologies } = useTechnologies();
   const { data: teachers } = useTeachers();
 
-  const updateFilter = (keyOrUpdates, value) => {
+  const updateFilter = useCallback((keyOrUpdates, value) => {
     const updates =
       typeof keyOrUpdates === "string"
         ? { [keyOrUpdates]: value }
@@ -55,7 +55,7 @@ export const CourseProvider = ({ children }) => {
           : 1,
       };
     });
-  };
+  }, []);
 
   const resetFilters = () => {
     setFilters({
