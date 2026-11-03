@@ -1,3 +1,6 @@
+import { useState, useEffect } from "react";
+import { toast } from "react-hot-toast";
+
 import coursePlaceholder from "../../assets/images/react.svg";
 
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -12,6 +15,31 @@ import { useTopCourses } from "../../queries/useTopCourses";
 
 const CourseSliderCart = () => {
   const { data: course, isLoading, isError, error } = useTopCourses();
+
+  const [favorites, setFavorites] = useState([]);
+
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("favoriteCourses")) || [];
+    setFavorites(saved);
+  }, []);
+
+  const handleAddOrRemoveFavorite = (courseItem) => {
+    const isAlreadyFavorite = favorites.some(
+      (item) => item.title === courseItem.title,
+    );
+    let updated;
+
+    if (isAlreadyFavorite) {
+      updated = favorites.filter((item) => item.title !== courseItem.title);
+      toast.error("دوره از علاقه مندی ها حذف شد");
+    } else {
+      updated = [...favorites, courseItem];
+      toast.success("دوره به علاقه مندی ها اضافه شد");
+    }
+
+    setFavorites(updated);
+    localStorage.setItem("favoriteCourses", JSON.stringify(updated));
+  };
 
   // error handling persian language
   const getPersianErrorMessage = (err) => {
@@ -155,20 +183,27 @@ const CourseSliderCart = () => {
                     4،500،000
                   </p>
                   <div className="flex items-center justify-center gap-2">
-                    <botton className="w-9 h-9 bg-default-light border-2 border-purple-primary flex items-center justify-center rounded-md cursor-pointer">
+                    <button
+                      onClick={() => handleAddOrRemoveFavorite(course)}
+                      className={`w-9 h-9 flex items-center justify-center rounded-md cursor-pointer border-purple-primary border-2 transition-colors ${
+                        favorites.some((item) => item.title === course.title)
+                          ? "bg-purple-primary"
+                          : "bg-default-light"
+                      }`}
+                    >
                       <img
                         src="src/assets/icon/landing/favourite.svg"
                         alt="علاقه مندی"
                         className="w-5 h-5"
                       />
-                    </botton>
-                    <botton className="w-9 h-9 bg-purple-primary flex items-center justify-center rounded-md cursor-pointer">
+                    </button>
+                    <button className="w-9 h-9 bg-purple-primary flex items-center justify-center rounded-md cursor-pointer">
                       <img
                         src="src/assets/icon/landing/shopping basket.svg"
                         alt="سبد خرید"
                         className="w-5 h-5"
                       />
-                    </botton>
+                    </button>
                   </div>
                 </div>
               </div>
