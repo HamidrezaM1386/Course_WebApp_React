@@ -19,7 +19,7 @@ const CourseCard = ({ course }) => {
   return (
     <Link
       to={`/courses/${course.courseId}`}
-      className="w-full max-w-[370px] min-w-0 overflow-hidden rounded-[24px] bg-default-light p-3 shadow-3xl transition hover:-translate-y-1"
+      className="block w-full max-w-[370px] min-w-0 overflow-hidden rounded-[24px] bg-default-light p-3 shadow-3xl transition hover:-translate-y-1"
     >
       <div className="flex h-[115px] items-center justify-center">
         <img
