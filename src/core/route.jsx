@@ -19,6 +19,7 @@ import FavoriteBlogs from "../pages/dashboard/FavoriteBlogs";
 import Profile from "../pages/dashboard/Profile";
 import Payments from "../pages/dashboard/Payments";
 import Course from "../pages/course/Course";
+import Blog from "../pages/blog/Blog";
 
 const router = createBrowserRouter([
   // Pages who need Header & Footer
@@ -26,7 +27,8 @@ const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { path: "/", element: <Landing /> },
-      { path: "/courses", element: <Course/> },
+      { path: "/courses", element: <Course /> },
+      { path: "/blogs", element: <Blog /> },
     ],
   },
 
