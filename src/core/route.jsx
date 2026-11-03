@@ -11,6 +11,7 @@ import Register from "../components/authentication/Register";
 import RegisterVerifyCode from "../components/authentication/register-components/RegisterVerifyCode";
 import PersonalInfo from "../components/authentication/register-components/PersonalInfo";
 import Course from "../pages/course/Course";
+import Blog from "../pages/blog/Blog";
 
 const router = createBrowserRouter([
   // Pages who need Header & Footer
@@ -18,7 +19,8 @@ const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { path: "/", element: <Landing /> },
-      { path: "/courses", element: <Course/> },
+      { path: "/courses", element: <Course /> },
+      { path: "/blogs", element: <Blog /> },
     ],
   },
 
