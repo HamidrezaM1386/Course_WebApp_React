@@ -41,7 +41,7 @@ function ObjectivesCard({ goal }) {
   const { title, text, img }= goal;
 
   return (
-    <li className="relative flex h-[230px] w-[230px] max-w-full flex-col rounded-[45px] border border-purple-primary bg-default-light p-6 shadow-[0_6px_24px_rgba(91,69,214,0.12)] lg:h-auto lg:w-full lg:aspect-square lg:max-w-[230px] lg:flex-1  lg:p-4">
+    <div className="relative flex h-[230px] w-full max-w-full flex-col rounded-[45px] border border-purple-primary bg-default-light p-6 shadow-[0_6px_24px_rgba(91,69,214,0.12)] lg:h-auto lg:w-full lg:aspect-square lg:max-w-[230px] lg:flex-1  lg:p-4">
       <h3 className="mb-2 text-center text-base font-bold text-purple-primary">
         {title}
       </h3>
@@ -57,7 +57,7 @@ function ObjectivesCard({ goal }) {
         />
       )}
 
-    </li>
+    </div>
   );
 }
 
@@ -96,7 +96,7 @@ export default function Objectives() {
             className=" absolute -left-10 top-full hidden w-8 lg:block"
           />
         </div>
-        <ul className=" relative  flex flex-col items-center gap-16 lg:flex-row lg:items-stretch lg:gap-7 ">
+        <div className=" relative  flex flex-col items-center gap-16 lg:flex-row lg:items-stretch lg:gap-7 ">
           <img 
           src={Vector}
           alt=""
@@ -105,7 +105,7 @@ export default function Objectives() {
           {goals.map((goal) => (
             <ObjectivesCard key={goal.id} goal={goal}  />
           ))}
-        </ul>
+        </div>
       </section>
     </div>
   );

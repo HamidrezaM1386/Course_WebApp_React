@@ -419,17 +419,13 @@ const CourseDetail = () => {
       <section className="mt-12 w-full" dir="rtl">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            <h2 className="text-xl font-bold text-default-black text-default-light">
               نظرات کاربران
             </h2>
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            <p className="mt-2 text-sm text-light-gray">
               نظراتت رو درباره این دوره با بقیه به اشتراک بذار
             </p>
           </div>
-
-          <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-            ۰ نظر
-          </span>
         </div>
 
         {/* Comment Input */}
@@ -453,18 +449,18 @@ const CourseDetail = () => {
             mutate(formData);
           }}
         >
-          <Form className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+          <Form className="rounded-2xl border border-gray-200 bg-default-light p-5">
             <Field
               name="Title"
               type="text"
               placeholder="عنوان نظر..."
-              className="mb-4 w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="mb-4 w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-default-black outline-none transition placeholder:text-light-gray focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
             <Field
               name="Describe"
               placeholder="نظر خودت رو درباره این دوره بنویس..."
               rows={4}
-              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-default-black outline-none transition placeholder:text-gray-400 focus:border-blue-500"
             />
 
             <div className="mt-4 flex items-center justify-between">
@@ -483,16 +479,13 @@ const CourseDetail = () => {
         </Formik>
 
         {/* Empty Comments */}
-        <div className="mt-6 rounded-2xl border border-dashed border-gray-300 py-12 text-center dark:border-gray-700">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-            <span className="text-2xl">💬</span>
-          </div>
+        <div className="mt-6 rounded-2xl border border-dashed border-light-gray py-12 text-center dark:border-default-black">
 
-          <h3 className="font-semibold text-gray-800 dark:text-white">
+          <h3 className="font-semibold text-default-black">
             هنوز نظری ثبت نشده!
           </h3>
 
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-2 text-sm text-light-gray">
             اولین نفری باش که درباره این دوره نظر می‌ده.
           </p>
         </div>
