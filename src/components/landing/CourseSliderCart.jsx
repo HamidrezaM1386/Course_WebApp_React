@@ -1,4 +1,5 @@
 import coursePlaceholder from "../../assets/images/react.svg";
+import FavoriteCourseButton from "../common/FavoriteCourseButton";
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
@@ -155,20 +156,19 @@ const CourseSliderCart = () => {
                     4،500،000
                   </p>
                   <div className="flex items-center justify-center gap-2">
-                    <botton className="w-9 h-9 bg-default-light border-2 border-purple-primary flex items-center justify-center rounded-md cursor-pointer">
-                      <img
-                        src="src/assets/icon/landing/favourite.svg"
-                        alt="علاقه مندی"
-                        className="w-5 h-5"
-                      />
-                    </botton>
-                    <botton className="w-9 h-9 bg-purple-primary flex items-center justify-center rounded-md cursor-pointer">
+                    <FavoriteCourseButton
+                      courseId={course.courseId || course.id}
+                      iconSrc="src/assets/icon/landing/favourite.svg"
+                      iconClassName="w-5 h-5"
+                      className="w-9 h-9 bg-default-light border-2 border-purple-primary flex items-center justify-center rounded-md cursor-pointer"
+                    />
+                    <button type="button" aria-label="افزودن به سبد خرید" className="w-9 h-9 bg-purple-primary flex items-center justify-center rounded-md cursor-pointer">
                       <img
                         src="src/assets/icon/landing/shopping basket.svg"
                         alt="سبد خرید"
                         className="w-5 h-5"
                       />
-                    </botton>
+                    </button>
                   </div>
                 </div>
               </div>
