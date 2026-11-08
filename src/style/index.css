@@ -35,18 +35,29 @@ body {
   --purple-primary: #6246df;
   --purple-secondary: #4736A8;
   --pink-primary: #4736A8B0;
+  --purple-primary-hover: #917DE9;
   --default-black: #2F2F2F;
   --default-light: #ffffff;
   --background-default: #f3f4f6;
   --light-gray: #eaeaea;
   --gray-gray100: #F6F6F6;
+  --gray-gray400: #9CA3AF;
   --medium-gray: #BFBFBF;
   --dark-gray: #707070;
   --error: #E63E3E;
+  --error-bg: #fdecec;
+  --warning: #FBC756;
+  --warning-bg: #FFF9ee;
+  --success: #17C964;
+  --success-bg: #e8faef;
+  --purple-primary-bg: #efecfc;
   --left-section-authentication: #AFB3FF;
   --input-bg-normal: #DBD4FF2B;
   --purple-color: #4736A8;
   --md-gray: #707070;
+  --dashboard-box-bg: #FCFCFC;
+  --secondary-black: #272727;
+  --border-activity-box: #AC9E9E;
 }
 
 .dark {
@@ -62,6 +73,7 @@ body {
   --color-md-gray: var(--md-gray);
   --color-purple-secondary: var(--purple-secondary);
   --color-pink-primary: var(--pink-primary);
+  --color-purple-primary-hover: var(--purple-primary-hover);
   --color-min-gray: var(--min-gray);
   --color-dark-red: var(--dark-red);
   --color-default-black: var(--default-black);
@@ -69,18 +81,31 @@ body {
   --color-background-default: var(--background-default);
   --color-light-gray: var(--light-gray);
   --color-gray-gray100: var(--gray-gray100);
+  --color-gray-gray400: var(--gray-gray400);
   --color-medium-gray: var(--medium-gray);
   --color-dark-gray: var(--dark-gray);
   --color-left-section-authentication: var(--left-section-authentication);
   --color-input-bg-normal: var(--input-bg-normal);
   --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-purple-primary-bg: var(--purple-primary-bg);
+  --color-dashboard-box-bg: var(--dashboard-box-bg);
+  --color-secondary-black: var(--secondary-black);
+  --color-border-activity-box: var(--border-activity-box);
   --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
 }
 
 @keyframes wiggle {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateX(0);
   }
+
   50% {
     transform: translateX(15px);
   }

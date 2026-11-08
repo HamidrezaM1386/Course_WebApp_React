@@ -1,16 +1,29 @@
-import { RouterProvider } from "react-router-dom"
-import router from "./route"
-
+import { RouterProvider } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import router from "./route";
+import { AuthProvider } from "../context/AuthContext";
 
 function App() {
   // document.documentElement.classList.add("dark")
 
   return (
-    <>
-      <RouterProvider router={router}/>
+    <AuthProvider>
+      <RouterProvider router={router} />
+
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          style: {
+            fontFamily: "DanaNumber",
+            direction: "rtl",
+            borderRadius: "8px",
+          },
+        }}
+      />
+
       <div></div>
-    </>
-  )
+    </AuthProvider>
+  );
 }
 
-export default App
+export default App;

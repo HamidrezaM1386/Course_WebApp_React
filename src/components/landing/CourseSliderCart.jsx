@@ -1,3 +1,6 @@
+import { useState, useEffect } from "react";
+import { toast } from "react-hot-toast";
+
 import coursePlaceholder from "../../assets/images/react.svg";
 import FavoriteCourseButton from "../common/FavoriteCourseButton";
 
@@ -13,6 +16,31 @@ import { useTopCourses } from "../../queries/useTopCourses";
 
 const CourseSliderCart = () => {
   const { data: course, isLoading, isError, error } = useTopCourses();
+
+  const [favorites, setFavorites] = useState([]);
+
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("favoriteCourses")) || [];
+    setFavorites(saved);
+  }, []);
+
+  const handleAddOrRemoveFavorite = (courseItem) => {
+    const isAlreadyFavorite = favorites.some(
+      (item) => item.title === courseItem.title,
+    );
+    let updated;
+
+    if (isAlreadyFavorite) {
+      updated = favorites.filter((item) => item.title !== courseItem.title);
+      toast.error("دوره از علاقه مندی ها حذف شد");
+    } else {
+      updated = [...favorites, courseItem];
+      toast.success("دوره به علاقه مندی ها اضافه شد");
+    }
+
+    setFavorites(updated);
+    localStorage.setItem("favoriteCourses", JSON.stringify(updated));
+  };
 
   // error handling persian language
   const getPersianErrorMessage = (err) => {

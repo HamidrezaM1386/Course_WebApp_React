@@ -7,25 +7,81 @@ import arrowLeft from "../../../../assets/icon/authentication/arrow-left.svg";
 import purpleTick from "../../../../assets/icon/authentication/purple-tick.svg";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import * as Yup from "yup";
-import { useVerifyMessage } from "../../../../queries/useAuth";
+import {
+  useVerifyMessage,
+  useSendVerifyMessage,
+} from "../../../../queries/useAuth";
+import { toastSuccess, toastError } from "../../../../utils/showToast";
+import { useState, useEffect } from "react";
 
 const RightSection = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const gmail = location.state?.gmail;
+  const gmail = location.state?.gmail || localStorage.getItem("registerEmail");
 
-  const { mutate, isPending, isError, error } = useVerifyMessage({
+  const [timeLeft, setTimeLeft] = useState(60);
+  const [isTimerActive, setIsTimerActive] = useState(true);
+
+  useEffect(() => {
+    if (!isTimerActive) return;
+
+    if (timeLeft === 0) {
+      setIsTimerActive(false);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [timeLeft, isTimerActive]);
+
+  const formatTime = (seconds) => {
+    const m = Math.floor(seconds / 60)
+      .toString()
+      .padStart(2, "0");
+    const s = (seconds % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
+  const { mutate, isPending } = useVerifyMessage({
     onSuccess: (data) => {
-      console.log("کد تایید شد");
-      navigate("/register/verify-code/personal-info", {
-        state: { gmail: gmail },
-      });
+      if (data.success === true) {
+        toastSuccess("کد با موفقیت تایید شد");
+        localStorage.removeItem("registerEmail");
+        navigate("/register/verify-code/personal-info", {
+          state: { gmail: gmail },
+        });
+      } else {
+        toastError(data.message || "کد وارد شده نادرست است");
+      }
+    },
+    onError: (err) => {
+      toastError(err.response?.data?.message || " خطا در تایید کد ");
+    },
+  });
+
+  const { mutate: resendCode, isPending: isResending } = useSendVerifyMessage({
+    onSuccess: () => {
+      toastSuccess(" کد تایید مجددا به ایمیل شما ارسال شد  ");
+      setTimeLeft(60);
+      setIsTimerActive(true);
     },
     onError: (err) => {
       console.error("خطا در تایید کد", err.response?.data || err.message);
+      toastError(err.response?.data?.message || " خطا در ارسال مجدد کد ");
     },
   });
+
+  const handleResend = () => {
+    if (!gmail) {
+      toastError(" ایمیل یافت نشد ");
+      return;
+    }
+    resendCode({ gmail: gmail });
+  };
 
   const validationSchema = Yup.object({
     verifyCode: Yup.string()
@@ -35,13 +91,17 @@ const RightSection = () => {
   });
 
   const handleSubmit = (values) => {
-    console.log("در حال ارسال:", values);
+    if (!gmail) {
+      toastError(" ایمیل یافت نشد از مرحله اول شروع کنید ");
+      return;
+    }
     mutate({
       gmail: gmail,
       phoneNumber: "",
       verifyCode: values.verifyCode,
     });
   };
+
   return (
     <div className="relative w-full lg:w-[58.75%] flex flex-col justify-center items-center font-[DanaNumber] overflow-hidden px-6 py-10 lg:py-20 lg:px-0">
       {/* logo section */}
@@ -122,17 +182,25 @@ const RightSection = () => {
               maxLength={6}
               inputMode="numeric"
             />
-            {isError && (
-              <p className="text-error text-xs pr-2">
-                {error.response?.data?.message || "کد وارد شده معتبر نیست "}
-              </p>
-            )}
-            <div
-              className="flex justify-center items-center w-57.5 h-9 bg-gray-gray100 font-[DanaNumberBold] rounded-3xl text-purple-primary"
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={isTimerActive || isResending}
+              className={`flex justify-center items-center w-57.5 h-9 font-[DanaNumberBold] rounded-3xl mx-auto transition-colors
+                ${
+                  isTimerActive || isResending
+                    ? "bg-gray-gray100 text-purple-primary cursor-not-allowed"
+                    : "bg-purple-primary text-white cursor-pointer hover:bg-purple-primary/90"
+                }
+                `}
               dir="rtl"
             >
-              <span> ارسال مجدد کد تایید 01:00 </span>
-            </div>
+              {isResending
+                ? " در حال ارسال... "
+                : isTimerActive
+                  ? `ارسال مجدد کد تایید ${formatTime(timeLeft)}`
+                  : " ارسال مجدد کد تایید  "}
+            </button>
             <button
               type="submit"
               disabled={isPending}

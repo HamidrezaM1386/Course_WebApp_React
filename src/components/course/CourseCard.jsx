@@ -3,6 +3,7 @@ import coursePlaceholder from "../../assets/images/Rectangle.svg";
 import FavoriteCourseButton from "../common/FavoriteCourseButton";
 
 const CourseCard = ({ course }) => {
+  const navigate = useNavigate();
   const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 
   const rawImage = course?.tumbImageAddress || course?.imageAddress;
@@ -13,7 +14,7 @@ const CourseCard = ({ course }) => {
       : coursePlaceholder;
 
   const cost = course?.cost ?? 0;
-
+  // console.log("COURSE DATA:",course);
   return (
     <div className="w-full max-w-[370px] min-w-0 overflow-hidden rounded-[24px] bg-default-light p-3 shadow-3xl transition hover:-translate-y-1">
       <div className="flex h-[115px] items-center justify-center">
@@ -90,7 +91,7 @@ const CourseCard = ({ course }) => {
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
 

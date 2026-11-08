@@ -2,12 +2,14 @@ import { Link } from "react-router-dom";
 import LinkNav from "./LinkNav";
 import navLinks from "./NavLinks";
 import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 
 const Navbar = () => {
   const [darkMode, setDarkMode] = useState(
     localStorage.getItem("theme") === "dark",
   );
   const [showSearch, setShowSearch] = useState();
+  const { isLoggedIn } = useAuth();
 
   useEffect(() => {
     if (darkMode) {
@@ -93,12 +95,19 @@ const Navbar = () => {
               </div>
             </div>
           )}
-
-          <Link to={'/Login'}>
-            <button className="bg-purple-primary text-white px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
-              ورود / ثبت نام
-            </button>
-          </Link>
+          {isLoggedIn ? (
+            <Link to={"/dashboard"}>
+              <button className="bg-purple-primary text-white px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
+                حساب کاربری
+              </button>
+            </Link>
+          ) : (
+            <Link to={"/login"}>
+              <button className="bg-purple-primary text-white px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
+                ورود / ثبت نام
+              </button>
+            </Link>
+          )}
         </div>
       </div>
     </nav>

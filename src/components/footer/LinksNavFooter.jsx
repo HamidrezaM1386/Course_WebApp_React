@@ -5,7 +5,7 @@ const LinksNavFooter = ({ title, path }) => {
     <li>
       <NavLink
         to={path}
-        className="text-md text-default-light hover:text-default-black transition-colors duration-200 "
+        className="text-md text-white hover:text-default-black transition-colors duration-200 "
       >
         {title}
       </NavLink>

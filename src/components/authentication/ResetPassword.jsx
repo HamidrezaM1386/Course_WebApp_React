@@ -1,5 +1,5 @@
 import LeftSection from "./common/LeftSection";
-import RightSection from "./reset-password-components/RightSection";
+import RightSection from "../authentication/forgot-password-components/reset-password-components/RightSection";
 import forgotPasswordLaptopImage from "../../assets/images/forgotPasswordLaptopImage.webp";
 
 const ResetPassword = () => {

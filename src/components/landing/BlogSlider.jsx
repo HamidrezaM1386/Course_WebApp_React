@@ -1,5 +1,6 @@
 import React from "react";
 import BlogSliderCart from "./BlogSliderCart";
+import { Link } from "react-router-dom";
 
 const BlogSlider = () => {
   return (
@@ -29,12 +30,14 @@ const BlogSlider = () => {
         <BlogSliderCart />
 
         <div className="flex justify-center mb-5">
-          <button
-            type="button"
-            className="px-8 py-2.5 bg-purple-primary text-default-light font-bold rounded-2xl shadow-3xl transition-all active:scale-95 text-sm cursor-pointer"
-          >
-            مشاهده بیشتر
-          </button>
+          <Link to={"/blogs"}>
+            <button
+              type="button"
+              className="px-8 py-2.5 bg-purple-primary text-default-light font-bold rounded-2xl shadow-3xl transition-all active:scale-95 text-sm cursor-pointer"
+            >
+              مشاهده بیشتر
+            </button>
+          </Link>
         </div>
       </div>
     </>
