@@ -4,6 +4,7 @@ import FavoriteCourseButton from "../common/FavoriteCourseButton";
 
 const CourseCard = ({ course }) => {
   const navigate = useNavigate();
+  // const navigate = useNavigate();
   const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 
   const rawImage = course?.tumbImageAddress || course?.imageAddress;
@@ -91,7 +92,7 @@ const CourseCard = ({ course }) => {
           </div>
         </div>
       </div>
-      </div>
+    </div>
   );
 };
 

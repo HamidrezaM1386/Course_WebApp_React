@@ -3,9 +3,13 @@ import api from "./api";
 // Simple Login
 export const loginSimple = async (data) => {
   const response = await api.post("/Sign/Login", data);
+
+  if (response.data.success && response.data.token) {
+    localStorage.setItem("token", response.data.token);
+  }
+
   return response.data;
 };
-
 // Send Verify Code (Register Step One)
 export const sendVerifyMessage = async (data) => {
   const response = await api.post("/Sign/SendVerifyMessage", data);
@@ -19,8 +23,18 @@ export const verifyMessage = async (data) => {
 };
 
 // Final Register (Register Step Three)
+// export const register = async (data) => {
+//   const response = await api.post("/Sign/Register", data);
+//   return response.data;
+// };
+// Final Register (Register Step Three)
 export const register = async (data) => {
   const response = await api.post("/Sign/Register", data);
+
+  if (response.data.success && response.data.token) {
+    localStorage.setItem("token", response.data.token);
+  }
+
   return response.data;
 };
 
