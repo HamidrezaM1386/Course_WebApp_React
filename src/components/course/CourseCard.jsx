@@ -1,6 +1,7 @@
 import { Clock3, Users } from "lucide-react";
 import coursePlaceholder from "../../assets/images/Rectangle.svg";
 import FavoriteCourseButton from "../common/FavoriteCourseButton";
+import ReserveCourseButton from "../common/ReserveCourseButton";
 
 const CourseCard = ({ course }) => {
   // const navigate = useNavigate();
@@ -65,16 +66,11 @@ const CourseCard = ({ course }) => {
 
       <div dir="ltr" className="mt-3 px-2 flex items-center justify-between">
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-label="افزودن به سبد خرید"
+          <ReserveCourseButton
+            courseId={course.courseId || course.id}
+            iconSrc="src/assets/icon/courses/shopping basket.svg"
             className="flex size-8 items-center justify-center rounded-md bg-purple-primary cursor-pointer"
-          >
-            <img
-              src="src/assets/icon/courses/shopping basket.svg"
-              alt="افزودن به سبد خرید"
-            />
-          </button>
+          />
           <FavoriteCourseButton
             courseId={course.courseId || course.id}
             iconSrc="src/assets/icon/courses/favourite.svg"
