@@ -1,124 +1,120 @@
-import React from "react";
-import arrowDownIcon from "../../assets/icon/dashboard/arrowDown.svg";
-import filterIcon from "../../assets/icon/dashboard/filter.svg";
-import reactCourseIcon from "../../assets/icon/dashboard/reactCourse.svg";
-import eyeIcon from "../../assets/icon/dashboard/eye.svg";
-import purpleHeartIcon from "../../assets/icon/dashboard/purpleHeart.svg";
+import { useQuery } from "@tanstack/react-query";
+import {
+  getMyCourseReservations,
+  MY_RESERVATIONS_QUERY_KEY,
+} from "../../service/courseReserve";
+
+const DEFAULT_COURSE = {
+  teacher: "محمدرضا سعادتی",
+  startDate: "۲۵ اردیبهشت ۱۴۰۳",
+};
+
+const RESERVATION_COLUMNS = ["#", "نام دوره", "استاد دوره", "تاریخ شروع دوره", "قیمت دوره", "وضعیت تأیید رزرو"];
+const ROW_GRID = "grid grid-cols-[3rem_minmax(0,2fr)_minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] items-center text-center";
+
+const dateLabel = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString("fa-IR");
+};
+
+const priceLabel = (value) => {
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  if (typeof value === "string" && !value.trim()) return null;
+  const price = Number(value);
+  if (!Number.isFinite(price) || price < 0) return null;
+  return price === 0 ? "رایگان" : `${price.toLocaleString("fa-IR")} تومان`;
+};
+
+const getApproval = (reservation) => {
+  const accepted = reservation.accept ?? reservation.isAccepted ?? reservation.isApproved;
+  if (accepted === true) return { label: "تأیید شده", color: "border-success text-success" };
+  if (accepted === false) return { label: "تأیید نشده", color: "border-gray-gray100 text-[#fff] bg-red-400" };
+  return { label: "نامشخص", color: "border-gray-gray100 text-secondary-black" };
+};
 
 const Reservations = () => {
-  const coursesData = [
-    {
-      id: 1,
-      name: " ری اکت جی اس ",
-      teacher: " محسن اسفندیاری ",
-      startDate: " 25 اردیبهشت 1403 ",
-      price: "1,800,000" + " تومان ",
-      paymentStatus: "تایید شده",
-      tag: "React",
-    },
-    {
-      id: 2,
-      name: " ری اکت جی اس ",
-      teacher: " محسن اسفندیاری ",
-      startDate: " 25 اردیبهشت 1403 ",
-      price: "1,800,000" + " تومان ",
-      paymentStatus: "تایید نشده",
-      tag: "React",
-    },
-  ];
+  const { data: reservations = [], isPending, isFetching, isError, error, refetch } = useQuery({
+    queryKey: MY_RESERVATIONS_QUERY_KEY,
+    queryFn: getMyCourseReservations,
+    retry: false,
+  });
+
+  const errorMessage = error?.response?.status === 401
+    ? "سرور دسترسی به فهرست رزروها را تأیید نکرد (401)."
+    : !error?.response && !error?.code && error?.message
+      ? error.message
+      : "دریافت فهرست رزروها انجام نشد. دوباره تلاش کنید.";
+
+  const status = isPending
+    ? "در حال دریافت رزروها…"
+    : isError
+      ? errorMessage
+      : !reservations.length
+        ? "هنوز دوره‌ای رزرو نکرده‌اید."
+        : "";
+
   return (
-    <div className="flex flex-col gap-6 w-full p-4">
-      {/* filter */}
-      <div className="h-17.5 bg-default-light rounded-[10px] px-6 py-4 shadow-sm flex flex-col lg:flex-row justify-start items-center gap-12 border border-gray-gray100">
-        {/* menu */}
-        <button className="p-2 hover:bg-gray-gray100 rounded-lg transition-colors cursor-pointer">
-          <img src={filterIcon} alt="filterIcon" />
+    <section dir="rtl" aria-labelledby="reservations-heading" className="flex w-full flex-col gap-6 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-gray-gray100 bg-default-light px-6 py-4 shadow-sm">
+        <h2 id="reservations-heading" className="font-[KalamehNumberBold] text-lg text-default-black">رزروهای من</h2>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="cursor-pointer rounded-lg border border-purple-primary px-4 py-2 text-sm text-purple-primary disabled:opacity-50"
+        >
+          {isFetching ? "در حال دریافت…" : "به‌روزرسانی"}
         </button>
-        <div className="flex items-center gap-9 text-purple-secondary">
-          <button className="flex items-center gap-3 hover:opacity-80 transition-colors cursor-pointer">
-            <img src={arrowDownIcon} alt="arrowDownIcon" /> فیلتر
-          </button>
-          <button className="flex items-center gap-3 hover:opacity-80 transition-colors cursor-pointer">
-            <img src={arrowDownIcon} alt="arrowDownIcon" /> مورد علاقه ها
-          </button>
-          <button className="flex items-center gap-3 hover:opacity-80 transition-colors cursor-pointer">
-            <img src={arrowDownIcon} alt="arrowDownIcon" /> تایید شده ها
-          </button>
-          <button className="flex items-center gap-3 hover:opacity-80 transition-colors cursor-pointer">
-            <img src={arrowDownIcon} alt="arrowDownIcon" /> تاریخ رزرو
-          </button>
-        </div>
       </div>
 
-      {/* courses table */}
-      <div className="bg-default-light rounded-2xl shadow-sm border border-gray-gray100 overflow-hidden w-full">
-        <div className="w-full overflow-x-auto">
-          <table className="w-full text-center">
-            {/* header */}
-            <thead className="bg-gray-gray100 text-default-black text-sm">
-              <tr className="font-medium">
-                <th className="py-4 px-2">#</th>
-                <th className="py-4 px-2"> نام دوره </th>
-                <th className="py-4 px-2"> استاد دوره </th>
-                <th className="py-4 px-2"> شروع دوره </th>
-                <th className="py-4 px-2"> قیمت دوره </th>
-                <th className="py-4 px-2"> وضعیت پرداختی </th>
-                <th className="py-4 px-2"></th>
-              </tr>
-            </thead>
+      <div className="w-full overflow-x-auto rounded-2xl border border-gray-gray100 bg-default-light shadow-sm" aria-busy={isFetching}>
+        <div className="min-w-[720px]">
+          <div aria-hidden="true" className={`${ROW_GRID} bg-gray-gray100 text-sm font-bold text-default-black`}>
+            {RESERVATION_COLUMNS.map((label) => (
+              <div key={label} className="whitespace-nowrap px-2 py-4">{label}</div>
+            ))}
+          </div>
 
-            {/* body */}
-            <tbody className="divide-y divide-gray-gray100">
-              {coursesData.map((course) => (
-                <tr
-                  key={course.id}
-                  className="hover:bg-gray-gray100 transition-colors"
-                >
-                  <td className="py-4 px-2 flex justify-center">
-                    <img src={reactCourseIcon} alt="reactCourseIcon" />
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black">
-                    {course.name}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black text-sm">
-                    {course.teacher}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black text-sm">
-                    {course.startDate}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black">
-                    {course.price}
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex justify-center">
-                      <span
-                        className={`w-22.5 h-7 py-0.5 rounded-xl text-sm font-[DanaNumberBold] border-2 whitespace-nowrap text-center ${course.paymentStatus === "تایید شده" ? "border-success text-success hover:bg-success-bg transition-colors" : "border-error text-error hover:bg-error-bg transition-colors"}`}
-                      >
-                        {course.paymentStatus}
-                      </span>
+          {status && (
+            <div role={isError ? "alert" : "status"} className="border-b border-gray-gray100 px-2 py-6 text-center text-secondary-black">
+              {status}
+            </div>
+          )}
+
+          <ul className="m-0 list-none divide-y divide-gray-gray100 p-0 text-secondary-black">
+            {reservations.map((reservation, index) => {
+              const course = reservation.course;
+              const price = [reservation.cost, reservation.price, course?.cost, course?.price]
+                .map(priceLabel)
+                .find((label) => label !== null);
+              const approval = getApproval(reservation);
+              const values = [
+                (index + 1).toLocaleString("fa-IR"),
+                reservation.courseName ?? reservation.courseTitle ?? course?.title ?? reservation.title ?? "—",
+                reservation.teacherName?.trim() || course?.teacherName?.trim() || DEFAULT_COURSE.teacher,
+                dateLabel(reservation.startDate ?? course?.startDate) ?? DEFAULT_COURSE.startDate,
+                price ?? "—",
+                <span className={`inline-block whitespace-nowrap rounded-xl border px-3 py-1 text-sm ${approval.color}`}>
+                  {approval.label}
+                </span>,
+              ];
+
+              return (
+                <li key={reservation.reserveId ?? reservation.id ?? reservation.courseId ?? index} className={`${ROW_GRID} transition-colors hover:bg-gray-gray100`}>
+                  {values.map((value, columnIndex) => (
+                    <div key={RESERVATION_COLUMNS[columnIndex]} className="break-words px-2 py-4">
+                      <span className="sr-only">{RESERVATION_COLUMNS[columnIndex]}: </span>
+                      {value}
                     </div>
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex items-center justify-center gap-4">
-                      <button className="hover:bg-gray-gray100 rounded-full transition-colors cursor-pointer w-5.5 h-5.5">
-                        <img
-                          src={purpleHeartIcon}
-                          alt="purpleHeartIcon"
-                          className="w-full h-full"
-                        />
-                      </button>
-                      <button className="hover:bg-gray-gray100 rounded-full transition-colors cursor-pointer">
-                        <img src={eyeIcon} alt="eyeIcon" className="pt-2" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  ))}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

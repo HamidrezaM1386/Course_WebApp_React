@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { toast } from "react-hot-toast";
+import ReserveCourseButton from "../common/ReserveCourseButton";
 
 import coursePlaceholder from "../../assets/images/react.svg";
 import FavoriteCourseButton from "../common/FavoriteCourseButton";
@@ -16,33 +15,13 @@ import { useTopCourses } from "../../queries/useTopCourses";
 import { useNavigate } from "react-router-dom";
 const CourseSliderCart = () => {
   const { data: course, isLoading, isError, error } = useTopCourses();
+<<<<<<< HEAD
   const navigate = useNavigate();
   const [favorites, setFavorites] = useState([]);
+=======
 
-  useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("favoriteCourses")) || [];
-    setFavorites(saved);
-  }, []);
+>>>>>>> 612484d2bd9b57a792d9abed1c4e4b2d3462dc17
 
-  const handleAddOrRemoveFavorite = (courseItem) => {
-    const isAlreadyFavorite = favorites.some(
-      (item) => item.title === courseItem.title,
-    );
-    let updated;
-
-    if (isAlreadyFavorite) {
-      updated = favorites.filter((item) => item.title !== courseItem.title);
-      toast.error("دوره از علاقه مندی ها حذف شد");
-    } else {
-      updated = [...favorites, courseItem];
-      toast.success("دوره به علاقه مندی ها اضافه شد");
-    }
-
-    setFavorites(updated);
-    localStorage.setItem("favoriteCourses", JSON.stringify(updated));
-  };
-
-  // error handling persian language
   const getPersianErrorMessage = (err) => {
     if (!err) return "خطای ناشناخته‌ای رخ داده است.";
 
@@ -195,6 +174,7 @@ const CourseSliderCart = () => {
                       iconClassName="w-5 h-5"
                       className="w-9 h-9 bg-default-light border-2 border-purple-primary flex items-center justify-center rounded-md cursor-pointer"
                     />
+<<<<<<< HEAD
                     <button
                       type="button"
                       aria-label="افزودن به سبد خرید"
@@ -206,6 +186,14 @@ const CourseSliderCart = () => {
                         className="w-5 h-5"
                       />
                     </button>
+=======
+                    <ReserveCourseButton
+                      courseId={course.courseId || course.id}
+                      iconSrc="src/assets/icon/landing/shopping basket.svg"
+                      iconClassName="w-5 h-5"
+                      className="w-9 h-9 bg-purple-primary flex items-center justify-center rounded-md cursor-pointer"
+                    />
+>>>>>>> 612484d2bd9b57a792d9abed1c4e4b2d3462dc17
                   </div>
                 </div>
               </div>
