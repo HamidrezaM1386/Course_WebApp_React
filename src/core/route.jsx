@@ -22,6 +22,7 @@ import Course from "../pages/course/Course";
 import CourseDetail from "../pages/CourseDetail/CourseDetail";
 import Blog from "../pages/blog/Blog";
 import AboutUs from "../pages/AboutUs";
+import BlogDetail from "../pages/BlogDetail/BlogDetail";
 
 const router = createBrowserRouter([
   // Pages who need Header & Footer
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
       { path: "/", element: <Landing /> },
       { path: "/courses", element: <Course/> },
       { path:"/courses/:id", element: <CourseDetail/> },
+       { path:"/blog-detail/:id", element: <BlogDetail/> },
       { path: "/blogs", element: <Blog /> },
       { path: "/about", element: <AboutUs/> },
     ],

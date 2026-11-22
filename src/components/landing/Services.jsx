@@ -11,7 +11,7 @@ const Services = () => {
     <section
       dir="rtl"
       className=" w-full relative h-auto 
-        overflow-x-clip pt-24 md:pt-28 lg:pt-32 translate-y-50 "
+        overflow-x-clip pt-24 md:pt-28 lg:pt-32 translate-y-100 "
     >
       <div
         className=" relative bottom-200 mx-auto w-full flex max-w-7xl  px-10 py-10 items-center justify-center

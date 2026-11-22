@@ -13,13 +13,12 @@ import DissLike from "../../assets/icon/course detail/DissLike.png";
 import ManPC from "../../assets/images/ManPC.png";
 import GrayStar from "../../assets/icon/course detail/GrayStar.png";
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import api from "../../service/api";
 import { useParams, Link } from "react-router-dom";
 import CourseDetailSlider from "./CourseDetailSlider";
-import { Field, Form, Formik } from "formik";
-import * as yup from "yup";
-import toast from "react-hot-toast";
+import CourseComment from "../../pages/Comment/CourseComment"
+
 
 const course = {
   title: "دوره تخصصی ری‌اکت جی اس",
@@ -41,51 +40,32 @@ const course = {
     "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از  طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و  سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه  درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با  نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان  خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید  داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی دستاوردهای اصلی، و جوابگوی سوالات  پیوسته اهل دنیای موجود طراحی اساسا مورد استفاده قرار گیرد.",
 };
 
-const getStarSrc = (n, rating) => {
+const formatRating = (rating) => {
   const value = Number(rating);
+
+  if (!Number.isFinite(value)) return "0.0";
+
+  return value.toFixed(1);
+};
+
+const getStarSrc = (n, rating) => {
+  const value = Math.round(Number(rating) * 2) / 2;
+
   if (value >= n) return Star;
   if (value === n - 0.5) return HalfStar;
+
   return GrayStar;
 };
 
-const validationSchema = yup.object({
-  Title: yup.string().required(""),
-  Describe: yup.string().required(""),
-});
-
 const CourseDetail = () => {
-  const { mutate } = useMutation({
-    mutationKey: ["CommentAdding"],
-    mutationFn: async (data) => {
-      const response = await api.post("/Course/AddCommentCourse", data, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+ 
 
-      return response.data;
-    },
-    onSuccess: (data) => {
-      if (data.success === false) {
-        toast.error(data.message)
-      }
-      toast.success("کامنت شما بعد از تایید توسط ادمین نمایش داده خواهد شد");
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-  localStorage.setItem(
-    "token",
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50cyI6W3sicGhvbmUiOiIwOTExNTg4MjQ1OSIsImlkIjoyNTQsImlzVXNlIjp0cnVlfV0sImlhdCI6MTc5MzYyNjYzNywiZXhwIjoxNzkzNjYyNjM3fQ.iYWKmf4fLzz3J6-lf_7KMchjQbRHR3LMffietmpdErQ",
-  );
+  // States
   const [reaction, setReaction] = useState(null);
-
   const [likes, setLikes] = useState(0);
   const [dislikes, setDislikes] = useState(0);
-  const [commentTitle, setCommentTitle] = useState("");
-  const [commentDescribe, setCommentDescribe] = useState("");
-
+ 
+  // Reaction
   const handleReaction = (type) => {
     if (reaction === type) {
       setReaction(null);
@@ -110,10 +90,12 @@ const CourseDetail = () => {
     }
   };
 
+  // Course ID
   const { id } = useParams();
 
   console.log("COURSE ID:", id);
-  console.log("TOKEN:", localStorage.getItem("token"));
+
+  // Get Course Details
   const {
     data: courseData,
     isLoading: loading,
@@ -122,14 +104,9 @@ const CourseDetail = () => {
     queryKey: ["courseDetails", id],
 
     queryFn: async () => {
-      const token = localStorage.getItem("token");
-
       const response = await api.get("/Home/GetCourseDetails", {
         params: {
           CourseId: id,
-        },
-        headers: {
-          Authorization: `Bearer ${token}`,
         },
       });
 
@@ -138,6 +115,8 @@ const CourseDetail = () => {
 
     enabled: !!id,
   });
+
+  // Loading
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -146,6 +125,7 @@ const CourseDetail = () => {
     );
   }
 
+  // Error
   if (queryError) {
     return (
       <p>
@@ -158,6 +138,7 @@ const CourseDetail = () => {
     return <p>اطلاعات دوره پیدا نشد.</p>;
   }
 
+  // Course Information
   const details = [
     {
       icon: Group,
@@ -173,7 +154,7 @@ const CourseDetail = () => {
     {
       icon: Date,
       label: "تاریخ شروع و پایان دوره",
-      value: `${courseData.startTime?.slice(0, 10)}تا ${courseData.endTime?.slice(0, 10)}`,
+      value: `${courseData.startTime?.slice(0, 10)} تا ${courseData.endTime?.slice(0, 10)}`,
     },
     {
       icon: Flag,
@@ -187,6 +168,8 @@ const CourseDetail = () => {
       value: `${courseData.cost?.toLocaleString("fa-IR")} تومان`,
     },
   ];
+
+  // بقیه کدهای قبلی صفحه و return اصلی JSX را اینجا نگه دار
 
   return (
     <main
@@ -223,12 +206,26 @@ const CourseDetail = () => {
               </p>
             </header>
 
-            <div className=" aspect-[1.35/1] w-full overflow-hidden rounded-2xl bg-purple-primary-bg sm:aspect-[1.55/1] lg:aspect-[1.65/1]">
-              <img
-                src={courseData.imageAddress}
-                alt={courseData.title}
-                className="h-full w-full object-cover"
-              />
+            <div className="aspect-[1.35/1] w-full overflow-hidden rounded-2xl bg-purple-primary-bg sm:aspect-[1.55/1] lg:aspect-[1.65/1]">
+              {courseData.imageAddress ? (
+                <img
+                  src={courseData.imageAddress}
+                  alt={courseData.title}
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                    e.currentTarget.nextElementSibling.style.display = "flex";
+                  }}
+                  className="h-full w-full object-cover"
+                />
+              ) : null}
+
+              <div
+                className={`${
+                  courseData.imageAddress ? "hidden" : "flex"
+                } h-full w-full items-center justify-center bg-purple-primary-bg text-2xl font-bold text-violet-700`}
+              >
+                تصویر موجود نیست
+              </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4 ">
               <div className="flex flex-wrap items-center gap-2">
@@ -394,7 +391,7 @@ const CourseDetail = () => {
                   </span>
 
                   <p className="text-xs text-dark-gray sm:text-sm">
-                    {courseData.courseRate} امتیاز
+                    {formatRating(courseData.courseRate)} امتیاز{" "}
                   </p>
                 </div>
               </div>
@@ -415,82 +412,7 @@ const CourseDetail = () => {
         </div>
       </div>
 
-      {/* Comments Section */}
-      <section className="mt-12 w-full" dir="rtl">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-default-black text-default-light">
-              نظرات کاربران
-            </h2>
-            <p className="mt-2 text-sm text-light-gray">
-              نظراتت رو درباره این دوره با بقیه به اشتراک بذار
-            </p>
-          </div>
-        </div>
-
-        {/* Comment Input */}
-        <Formik
-          initialValues={{
-            Title: "",
-            Describe: "",
-          }}
-          validationSchema={validationSchema}
-          onSubmit={(data) => {
-            const formData = new FormData();
-
-            formData.append("CourseId", id);
-            formData.append("Title", data.Title);
-            formData.append("Describe", data.Describe);
-
-            for (const [key, value] of formData.entries()) {
-              console.log(key, value);
-            }
-
-            mutate(formData);
-          }}
-        >
-          <Form className="rounded-2xl border border-gray-200 bg-default-light p-5">
-            <Field
-              name="Title"
-              type="text"
-              placeholder="عنوان نظر..."
-              className="mb-4 w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-default-black outline-none transition placeholder:text-light-gray focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-            />
-            <Field
-              name="Describe"
-              placeholder="نظر خودت رو درباره این دوره بنویس..."
-              rows={4}
-              className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-default-black outline-none transition placeholder:text-gray-400 focus:border-blue-500"
-            />
-
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs text-gray-400">
-                نظرت رو با بقیه به اشتراک بذار
-              </span>
-
-              <button
-                type="submit"
-                className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-              >
-                ارسال نظر
-              </button>
-            </div>
-          </Form>
-        </Formik>
-
-        {/* Empty Comments */}
-        <div className="mt-6 rounded-2xl border border-dashed border-light-gray py-12 text-center dark:border-default-black">
-
-          <h3 className="font-semibold text-default-black">
-            هنوز نظری ثبت نشده!
-          </h3>
-
-          <p className="mt-2 text-sm text-light-gray">
-            اولین نفری باش که درباره این دوره نظر می‌ده.
-          </p>
-        </div>
-      </section>
-
+     <CourseComment/>
       <CourseDetailSlider />
     </main>
   );

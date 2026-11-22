@@ -13,18 +13,18 @@ const Landing = () => {
         <Section>
           <Hero />
         </Section>
-        <Section className="mt-80">
+        <Section className="mt-80 min-h-[300px]">
           <MiniInformation />
         </Section>
         <Section>
           <Services />
         </Section>
-        <Section>
+        <Section className="">
           <Objectives />
         </Section>
-        <Section>
+        <section className="w-full flex items-center justify-center !mt-0 !pt-0">
           <CourseSlider />
-        </Section>
+        </section>
         <Section>
           <BlogSlider />
         </Section>

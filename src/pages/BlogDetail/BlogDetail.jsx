@@ -1,0 +1,459 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "react-router-dom";
+
+import Home from "../../assets/icon/course detail/Home.png";
+import Group from "../../assets/icon/course detail/Group.png";
+import DasteBandi from "../../assets/icon/course detail/DasteBandi.png";
+import DateIcon from "../../assets/icon/course detail/Date.png";
+import Flag from "../../assets/icon/course detail/Flag.png";
+import Ostad from "../../assets/icon/course detail/Ostad.png";
+import Hat from "../../assets/icon/course detail/Hat.png";
+import Star from "../../assets/icon/course detail/Star.png";
+import HalfStar from "../../assets/icon/course detail/HalfStar.png";
+import Like from "../../assets/icon/course detail/Like.png";
+import DissLike from "../../assets/icon/course detail/DissLike.png";
+import GrayStar from "../../assets/icon/course detail/GrayStar.png";
+import eye from "../../assets/icon/course detail/eye.png";
+import api from "../../service/api";
+import favorite from "../../assets/icon/course detail/favourite.png";
+import CourseComment from "../Comment/CourseComment";
+import BlogDetailSlider from "../BlogDetail/BlogDetailSlider";
+
+// تبدیل امتیاز به عدد با یک رقم اعشار
+const formatRating = (rating) => {
+  const value = Number(rating);
+  return Number.isFinite(value) ? value.toFixed(1) : "0.0";
+};
+
+// تعیین تصویر ستاره بر اساس امتیاز
+const getStarSrc = (number, rating) => {
+  const value = Number(rating);
+
+  if (!Number.isFinite(value)) return GrayStar;
+  if (value >= number) return Star;
+  if (value >= number - 0.5) return HalfStar;
+
+  return GrayStar;
+};
+
+// تبدیل تاریخ به تاریخ فارسی
+const formatDate = (date) => {
+  if (!date) return "نامشخص";
+
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) return "نامشخص";
+
+  return parsedDate.toLocaleDateString("fa-IR");
+};
+
+const BlogDetail = () => {
+  const { id } = useParams();
+
+  const [reaction, setReaction] = useState(null);
+
+  const {
+    data: blogResponse,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["blogDetails", id],
+
+    queryFn: async () => {
+      const response = await api.get(`/News/${id}`);
+      return response.data;
+    },
+
+    enabled: Boolean(id),
+  });
+
+  const blogData = blogResponse?.detailsNewsDto;
+
+  const comments = Array.isArray(blogResponse?.commentDtos)
+    ? blogResponse.commentDtos
+    : [];
+
+  if (!id) {
+    return <p className="p-5 text-center">شناسه بلاگ معتبر نیست.</p>;
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-lg font-bold">در حال دریافت اطلاعات بلاگ...</p>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <p className="p-5 text-center">
+        {error?.response?.data?.message || "دریافت اطلاعات بلاگ ناموفق بود"}
+      </p>
+    );
+  }
+
+  if (!blogData) {
+    return <p className="p-5 text-center">اطلاعات بلاگ پیدا نشد.</p>;
+  }
+
+  const initialReaction = blogData.currentUserIsLike
+    ? "like"
+    : blogData.currentUserIsDissLike
+      ? "dislike"
+      : null;
+
+  const currentReaction = reaction === null ? initialReaction : reaction;
+
+  const likeDelta =
+    currentReaction === initialReaction
+      ? 0
+      : currentReaction === "like"
+        ? 1
+        : initialReaction === "like"
+          ? -1
+          : 0;
+
+  const dislikeDelta =
+    currentReaction === initialReaction
+      ? 0
+      : currentReaction === "dislike"
+        ? 1
+        : initialReaction === "dislike"
+          ? -1
+          : 0;
+
+  const handleReaction = (type) => {
+    setReaction((previous) => {
+      const active = previous === null ? initialReaction : previous;
+
+      return active === type ? null : type;
+    });
+  };
+
+  const tags =
+    typeof blogData.keyword === "string"
+      ? blogData.keyword
+          .split(/[،,]/)
+          .map((tag) => tag.trim())
+          .filter(Boolean)
+      : [];
+
+  const details = [
+    {
+      icon: DasteBandi,
+      label: "دسته بندی",
+      value: blogData.newsCatregoryName || "نامشخص",
+      pill: true,
+    },
+    {
+      icon: DateIcon,
+      label: "تاریخ انتشار",
+      value: formatDate(blogData.insertDate),
+    },
+    {
+      icon: eye,
+      label: "بازدیدکنندگان",
+      value: Number(blogData.currentView || 0).toLocaleString("fa-IR"),
+    },
+    {
+      icon: favorite,
+      label: "تعداد نظرات",
+      value: Number(blogData.commentsCount ?? comments.length).toLocaleString(
+        "fa-IR",
+      ),
+    },
+  ];
+
+  const imageAddress = blogData.currentImageAddress;
+
+  return (
+    <main
+      dir="rtl"
+      className="mt-20 min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-background-default-bg px-4 py-6 text-default-black sm:px-6 lg:px-10 lg:py-10"
+    >
+      <div className="mx-auto w-full min-w-0 max-w-[1440px]">
+        {/* مسیر صفحه */}
+        <nav
+          aria-label="مسیر صفحه"
+          className="mb-6 flex w-full min-w-0 flex-wrap items-center justify-center gap-2 text-xs text-dark-gray sm:mb-8"
+        >
+          <img src={Home} alt="" className="relative -top-1 h-5 w-5 shrink-0" />
+
+          <Link to="/" className="text-base">
+            خانه
+          </Link>
+
+          <span className="text-base">&gt;</span>
+
+          <Link to="/blogs" className="text-base">
+            بلاگ‌ها
+          </Link>
+
+          <span className="text-base">&gt;</span>
+
+          <span className="text-base font-semibold text-purple-primary">
+            جزئیات بلاگ
+          </span>
+        </nav>
+
+        <div className="grid grid-cols-1 items-start gap-6 md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.58fr)] xl:gap-10">
+          {/* بخش اصلی بلاگ */}
+          <section className="min-w-0">
+            <header className="mb-5 sm:mb-7">
+              <h1 className="text-xl font-bold leading-relaxed sm:text-2xl lg:text-[clamp(22px,2vw,32px)]">
+                <span className="text-purple-color">{blogData.title}</span>
+              </h1>
+
+              {blogData.miniDescribe && (
+                <p className="mt-2 text-justify text-xs leading-6 text-dark-gray sm:text-sm sm:leading-7">
+                  {blogData.miniDescribe}
+                </p>
+              )}
+            </header>
+
+            {/* تصویر بلاگ */}
+            <div className="flex aspect-[1.35/1] w-full items-center justify-center overflow-hidden rounded-2xl bg-purple-primary-bg text-violet-700 sm:aspect-[1.55/1] lg:aspect-[1.65/1]">
+              {imageAddress ? (
+                <img
+                  src={imageAddress}
+                  alt={blogData.title || "تصویر بلاگ"}
+                  onError={(event) => {
+                    event.currentTarget.style.display = "none";
+
+                    const fallback =
+                      event.currentTarget.parentElement?.querySelector(
+                        "[data-image-fallback]",
+                      );
+
+                    if (fallback) {
+                      fallback.classList.remove("hidden");
+                    }
+                  }}
+                  className="h-full w-full object-cover"
+                />
+              ) : null}
+
+              <span
+                data-image-fallback
+                className={`${
+                  imageAddress ? "hidden" : "flex"
+                } h-full w-full items-center justify-center text-2xl font-bold`}
+              >
+                تصویر موجود نیست
+              </span>
+            </div>
+
+            {/* تگ‌ها و لایک */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {tags.map((tag, index) => (
+                  <span
+                    key={`${tag}-${index}`}
+                    className="rounded-full border border-purple-secondary px-3 py-1 text-xs text-purple-color sm:px-4"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-4 text-xs text-dark-gray">
+                {/* لایک */}
+                <button
+                  type="button"
+                  onClick={() => handleReaction("like")}
+                  aria-label="پسندیدن بلاگ"
+                  aria-pressed={currentReaction === "like"}
+                  className={`flex items-center gap-1 transition ${
+                    currentReaction === "like"
+                      ? "text-green-500"
+                      : "hover:text-green-500"
+                  }`}
+                >
+                  <img
+                    src={Like}
+                    alt=""
+                    className={`h-5 w-5 object-contain transition ${
+                      currentReaction === "like"
+                        ? "[filter:brightness(0)_saturate(100%)_invert(48%)_sepia(79%)_saturate(500%)_hue-rotate(85deg)]"
+                        : ""
+                    }`}
+                  />
+
+                  <span>
+                    {Math.max(
+                      0,
+                      Number(blogData.currentLikeCount || 0) + likeDelta,
+                    )}
+                  </span>
+                </button>
+
+                {/* دیسلایک */}
+                <button
+                  type="button"
+                  onClick={() => handleReaction("dislike")}
+                  aria-label="نپسندیدن بلاگ"
+                  aria-pressed={currentReaction === "dislike"}
+                  className={`flex items-center gap-1 transition ${
+                    currentReaction === "dislike"
+                      ? "text-red-500"
+                      : "hover:text-red-500"
+                  }`}
+                >
+                  <img
+                    src={DissLike}
+                    alt=""
+                    className={`h-5 w-5 object-contain transition ${
+                      currentReaction === "dislike"
+                        ? "[filter:brightness(0)_saturate(100%)_invert(18%)_sepia(90%)_saturate(4000%)_hue-rotate(345deg)]"
+                        : ""
+                    }`}
+                  />
+
+                  <span>
+                    {Math.max(
+                      0,
+                      Number(blogData.currentDissLikeCount || 0) + dislikeDelta,
+                    )}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* مشخصات بلاگ */}
+          <aside className="flex min-w-0 flex-col gap-5 sm:gap-6">
+            {/* مشخصات بلاگ */}
+            <section className="w-full min-w-0 rounded-3xl border border-purple-primary-bg bg-default-light p-4 shadow-[0_8px_25px_rgba(98,70,223,0.12)] sm:px-7 sm:py-6 lg:px-8 lg:py-10">
+              <h2 className="mb-5 text-base font-bold text-purple-color sm:mb-6 sm:text-lg">
+                مشخصات بلاگ
+              </h2>
+
+              <div className="space-y-5 sm:space-y-6">
+                {details.map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-center justify-between gap-3"
+                  >
+                    <span className="flex min-w-0 items-center gap-2 text-xs text-purple-color sm:gap-2.5 sm:text-sm">
+                      <img
+                        src={item.icon}
+                        alt=""
+                        className="h-5 w-5 shrink-0 object-contain sm:h-6 sm:w-6"
+                      />
+
+                      <span>{item.label}</span>
+                    </span>
+
+                    <span className="shrink-0 text-[11px] font-medium text-default-black sm:text-sm">
+                      {item.pill ? (
+                        <span className="inline-flex rounded-full bg-purple-secondary px-3 py-1 text-white">
+                          {item.value}
+                        </span>
+                      ) : (
+                        item.value
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <button className="mt-6 w-full h-[40px] rounded-full bg-purple-primary text-white text-sm font-bold flex items-center justify-center shadow-[0_4px_12px_rgba(98,70,229,0.15)] hover:bg-purple-secondary transition-colors duration-200 sm:mt-7">
+                اضافه به مورد علاقه‌ها
+              </button>
+
+              {/* نویسنده بلاگ */}
+              <div className="mt-4 flex items-center gap-3 rounded-full border border-light-gray bg-default-light p-2 shadow-[0_8px_25px_rgba(98,70,223,0.12)] sm:mt-5 sm:gap-4">
+                <img
+                  src={blogData.addUserProfileImage || Ostad}
+                  alt="نویسنده بلاگ"
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = Ostad;
+                  }}
+                  className="h-10 w-10 shrink-0 rounded-full object-cover sm:h-12 sm:w-12"
+                />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1">
+                    <img
+                      src={Hat}
+                      alt=""
+                      className="h-4 w-4 shrink-0 object-contain"
+                    />
+
+                    <p className="truncate text-[11px] font-bold text-purple-color sm:text-xs">
+                      {blogData.addUserFullName || "نویسنده بلاگ"}
+                    </p>
+                  </div>
+
+                  <p className="mt-1 line-clamp-2 text-[9px] leading-4 text-dark-gray sm:text-[10px]">
+                    نویسنده مقاله
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* امتیاز کاربران */}
+            <section
+              dir="rtl"
+              className="w-full min-w-0 rounded-3xl border border-purple-primary-bg bg-default-light p-4 shadow-[0_0_20px_rgba(98,70,223,0.12)] sm:p-5"
+            >
+              <div className="grid grid-cols-2 items-start gap-2">
+                <div className="flex min-w-0 flex-col items-start gap-8">
+                  <h2 className="text-sm font-bold leading-7 text-purple-color sm:text-base">
+                    امتیاز کاربران از بلاگ
+                  </h2>
+
+                  <div dir="ltr" className="flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((number) => (
+                      <img
+                        key={number}
+                        src={getStarSrc(number, blogData.newsRate?.avg)}
+                        alt=""
+                        className="h-5 w-5 object-contain sm:h-6 sm:w-6"
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex min-w-0 flex-col items-end gap-8">
+                  <span className="text-sm font-medium text-purple-color sm:text-base">
+                    امتیاز کاربران
+                  </span>
+
+                  <p className="text-xs text-dark-gray sm:text-sm">
+                    {formatRating(blogData.newsRate?.avg)} امتیاز
+                    <span className="mr-1">
+                      ({blogData.newsRate?.count || 0} نفر)
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </section>
+          </aside>
+
+          {/* متن اصلی مقاله */}
+          <section className="min-w-0 rounded-3xl bg-default-light px-4 py-6 shadow-[0_0_24px_rgba(98,70,223,0.06)] sm:px-7 sm:py-8 lg:col-span-2 lg:px-8 lg:py-10">
+            <h2 className="mb-5 text-xl font-bold text-purple-color sm:mb-6 sm:text-2xl lg:text-3xl">
+              توضیحات
+            </h2>
+
+            <p className="whitespace-pre-line text-justify text-sm leading-8 text-dark-gray sm:text-base sm:leading-9">
+              {blogData.describe || "توضیحاتی برای این بلاگ ثبت نشده است."}
+            </p>
+          </section>
+        </div>
+      </div>
+
+      {/* کامنت‌های بلاگ */}
+      <CourseComment newsId={id} comments={comments} />
+
+      {/* اسلایدر پایین صفحه */}
+      <BlogDetailSlider />
+    </main>
+  );
+};
+
+export default BlogDetail;
