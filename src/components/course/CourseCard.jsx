@@ -1,14 +1,11 @@
 import { Clock3, Link, Users } from "lucide-react";
 import coursePlaceholder from "../../assets/images/Rectangle.svg";
 import FavoriteCourseButton from "../common/FavoriteCourseButton";
-<<<<<<< HEAD
 import { useNavigate } from "react-router-dom";
-=======
 import ReserveCourseButton from "../common/ReserveCourseButton";
->>>>>>> 612484d2bd9b57a792d9abed1c4e4b2d3462dc17
 
 const CourseCard = ({ course }) => {
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 
   const rawImage = course?.tumbImageAddress || course?.imageAddress;
@@ -76,7 +73,6 @@ const CourseCard = ({ course }) => {
 
       <div dir="ltr" className="mt-3 px-2 flex items-center justify-between">
         <div className="flex items-center gap-1">
-<<<<<<< HEAD
           <div
             type="button"
             aria-label="افزودن به سبد خرید"
@@ -89,13 +85,11 @@ const CourseCard = ({ course }) => {
             />
           </div>
 
-=======
           <ReserveCourseButton
             courseId={course.courseId || course.id}
             iconSrc="src/assets/icon/courses/shopping basket.svg"
             className="flex size-8 items-center justify-center rounded-md bg-purple-primary cursor-pointer"
           />
->>>>>>> 612484d2bd9b57a792d9abed1c4e4b2d3462dc17
           <FavoriteCourseButton
             courseId={course.courseId || course.id}
             iconSrc="src/assets/icon/courses/favourite.svg"

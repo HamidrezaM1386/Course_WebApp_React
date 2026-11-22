@@ -15,12 +15,8 @@ import { useTopCourses } from "../../queries/useTopCourses";
 import { useNavigate } from "react-router-dom";
 const CourseSliderCart = () => {
   const { data: course, isLoading, isError, error } = useTopCourses();
-<<<<<<< HEAD
   const navigate = useNavigate();
-  const [favorites, setFavorites] = useState([]);
-=======
 
->>>>>>> 612484d2bd9b57a792d9abed1c4e4b2d3462dc17
 
   const getPersianErrorMessage = (err) => {
     if (!err) return "خطای ناشناخته‌ای رخ داده است.";
@@ -174,26 +170,12 @@ const CourseSliderCart = () => {
                       iconClassName="w-5 h-5"
                       className="w-9 h-9 bg-default-light border-2 border-purple-primary flex items-center justify-center rounded-md cursor-pointer"
                     />
-<<<<<<< HEAD
-                    <button
-                      type="button"
-                      aria-label="افزودن به سبد خرید"
-                      className="w-9 h-9 bg-purple-primary flex items-center justify-center rounded-md cursor-pointer"
-                    >
-                      <img
-                        src="src/assets/icon/landing/shopping basket.svg"
-                        alt="سبد خرید"
-                        className="w-5 h-5"
-                      />
-                    </button>
-=======
                     <ReserveCourseButton
                       courseId={course.courseId || course.id}
                       iconSrc="src/assets/icon/landing/shopping basket.svg"
                       iconClassName="w-5 h-5"
                       className="w-9 h-9 bg-purple-primary flex items-center justify-center rounded-md cursor-pointer"
                     />
->>>>>>> 612484d2bd9b57a792d9abed1c4e4b2d3462dc17
                   </div>
                 </div>
               </div>

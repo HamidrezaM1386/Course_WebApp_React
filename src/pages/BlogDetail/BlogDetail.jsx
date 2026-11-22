@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
 import Home from "../../assets/icon/course detail/Home.png";
@@ -16,6 +16,7 @@ import DissLike from "../../assets/icon/course detail/DissLike.png";
 import GrayStar from "../../assets/icon/course detail/GrayStar.png";
 import eye from "../../assets/icon/course detail/eye.png";
 import api from "../../service/api";
+import { addFavoriteNews, MY_FAVORITE_NEWS_QUERY_KEY } from "../../service/myFavoriteNews";
 import favorite from "../../assets/icon/course detail/favourite.png";
 import CourseComment from "../Comment/CourseComment";
 import BlogDetailSlider from "../BlogDetail/BlogDetailSlider";
@@ -45,6 +46,44 @@ const formatDate = (date) => {
   if (Number.isNaN(parsedDate.getTime())) return "نامشخص";
 
   return parsedDate.toLocaleDateString("fa-IR");
+};
+
+const FavoriteBlogButton = ({ newsId }) => {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, isSuccess, isError, error } = useMutation({
+    mutationFn: addFavoriteNews,
+    retry: false,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: MY_FAVORITE_NEWS_QUERY_KEY });
+    },
+  });
+
+  const serverMessage = error?.response?.data?.message;
+  const errorMessage = error?.response?.status === 401
+    ? "سرور دسترسی را تأیید نکرد. لطفاً دوباره وارد حساب شوید."
+    : error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT"
+      ? "پاسخی از سرور نرسید. قبل از تلاش دوباره، فهرست علاقه‌مندی‌ها را بررسی کنید."
+      : typeof serverMessage === "string" && serverMessage.trim()
+        ? serverMessage
+        : !error?.response && !error?.code && error?.message
+          ? error.message
+          : "افزودن بلاگ به علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.";
+
+  return (
+    <div className="mt-6 sm:mt-7">
+      <button
+        type="button"
+        onClick={() => mutate(newsId)}
+        disabled={isPending || isSuccess}
+        aria-busy={isPending}
+        className="flex h-[40px] w-full items-center justify-center rounded-full bg-purple-primary text-sm font-bold text-white shadow-[0_4px_12px_rgba(98,70,229,0.15)] transition-colors duration-200 hover:bg-purple-secondary disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        {isPending ? "در حال افزودن…" : isSuccess ? "به علاقه‌مندی‌ها اضافه شد" : "اضافه به علاقه‌مندی‌ها"}
+      </button>
+      {isError && <p role="alert" className="mt-2 text-sm text-red-600">{errorMessage}</p>}
+      <span role="status" className="sr-only">{isSuccess ? "بلاگ به علاقه‌مندی‌ها اضافه شد." : ""}</span>
+    </div>
+  );
 };
 
 const BlogDetail = () => {
@@ -359,9 +398,7 @@ const BlogDetail = () => {
                 ))}
               </div>
 
-              <button className="mt-6 w-full h-[40px] rounded-full bg-purple-primary text-white text-sm font-bold flex items-center justify-center shadow-[0_4px_12px_rgba(98,70,229,0.15)] hover:bg-purple-secondary transition-colors duration-200 sm:mt-7">
-                اضافه به مورد علاقه‌ها
-              </button>
+              <FavoriteBlogButton key={id} newsId={id} />
 
               {/* نویسنده بلاگ */}
               <div className="mt-4 flex items-center gap-3 rounded-full border border-light-gray bg-default-light p-2 shadow-[0_8px_25px_rgba(98,70,223,0.12)] sm:mt-5 sm:gap-4">

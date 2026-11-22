@@ -19,7 +19,7 @@ const BlogCard = ({ course }) => {
   return (
     <div
       onClick={() => navigate(`/blog-detail/${course?.id}`)}
-      className="w-full max-w-[450px] rounded-[32px] bg-default-light p-4 shadow-[0_0_25px_rgba(124,58,237,0.12)] transition duration-300 hover:-translate-y-1 cursor-pointer"
+      className="w-full max-w-[400px] rounded-[32px] bg-default-light p-4 shadow-[0_0_25px_rgba(124,58,237,0.12)] transition duration-300 hover:-translate-y-1 cursor-pointer"
     >
       <div className="flex h-[200px] items-center justify-center">
         <img

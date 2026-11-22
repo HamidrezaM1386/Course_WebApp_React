@@ -1,161 +1,138 @@
-import React from "react";
-import arrowDownIcon from "../../assets/icon/dashboard/arrowDown.svg";
-import filterIcon from "../../assets/icon/dashboard/filter.svg";
-import reactCourseIcon from "../../assets/icon/dashboard/reactCourse.svg";
-import eyeIcon from "../../assets/icon/dashboard/eye.svg";
-import cancelIcon from "../../assets/icon/dashboard/cancel.svg";
-import arrowRightIcon from "../../assets/icon/dashboard/arrowRight.svg";
-import arrowLeftIcon from "../../assets/icon/dashboard/arrowLeft.svg";
+import { useQuery } from "@tanstack/react-query";
+import { getReservationToken } from "../../service/courseReserve";
+import {
+  getMyFavoriteNews,
+  MY_FAVORITE_NEWS_QUERY_KEY,
+} from "../../service/myFavoriteNews";
+
+const columns = ["ردیف", "عنوان بلاگ", "نویسنده", "تاریخ انتشار", "دسته‌بندی"];
+const rowClass = "grid grid-cols-[3.5rem_minmax(0,2fr)_repeat(3,minmax(0,1fr))] items-center text-center";
+
+let lastToken;
+let sessionVersion = 0;
+const getSessionVersion = (token) => {
+  if (token !== lastToken) {
+    lastToken = token;
+    sessionVersion += 1;
+  }
+  return sessionVersion;
+};
+
+const listKeys = [
+  "favoriteNewsDto", "favoriteNewsDtos", "favoriteNews", "favoriteNewsList",
+  "myFavoriteNews", "myFavoriteNewsDto", "myFavoriteNewsDtos",
+  "newsFavoriteDto", "newsFavoriteDtos", "newsFavorites",
+  "news", "newsList", "items",
+];
+
+const selectFavoriteBlogs = (response) => {
+  const rows = [response, response?.data].flatMap((container) => [
+    container,
+    ...listKeys.map((key) => container?.[key]),
+  ]).find(Array.isArray);
+
+  if (!rows || rows.some((row) => !row || typeof row !== "object" || Array.isArray(row))) {
+    throw new Error("قالب پاسخ فهرست بلاگ‌های موردعلاقه قابل خواندن نیست.");
+  }
+
+  return rows.map((row) => {
+    const news = row.news ?? row.newsDto ?? row.detailsNewsDto ?? row;
+    return {
+      id: row.favoriteId ?? row.favoriteNewsId ?? row.id ?? row.newsId ?? news.newsId ?? news.id,
+      title: news.title || news.newsTitle || row.newsTitle || row.title || "—",
+      author: news.addUserFullName || news.authorName || row.addUserFullName || row.authorName || "—",
+      date: news.insertDate ?? news.publishDate ?? row.insertDate ?? row.publishDate,
+      category: news.newsCatregoryName || news.newsCategoryName || news.categoryName || row.newsCatregoryName || row.newsCategoryName || "—",
+    };
+  });
+};
+
+const formatDate = (value) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("fa-IR");
+};
+
+const describeError = (error) => {
+  const status = error?.response?.status;
+  if (status === 401) return "سرور توکن ورود را نپذیرفت (401). دوباره وارد حساب شوید.";
+  if (status === 403) return "حساب شما اجازهٔ دریافت این فهرست را ندارد (403).";
+  if (status) return `دریافت فهرست ناموفق بود (HTTP ${status}).`;
+  if (["ECONNABORTED", "ETIMEDOUT"].includes(error?.code)) {
+    return "پاسخ سرور به‌موقع نرسید. دوباره تلاش کنید.";
+  }
+  if (error?.code === "ERR_NETWORK") {
+    return "مرورگر پاسخی از سرور دریافت نکرد. اتصال شبکه و خطاهای CORS را در Network بررسی کنید.";
+  }
+  return error?.message || "دریافت بلاگ‌های موردعلاقه انجام نشد.";
+};
+
 const FavoriteBlogs = () => {
-  const coursesData = [
-    {
-      id: 1,
-      name: " ری اکت جی اس ",
-      teacher: " محسن اسفندیاری ",
-      startDate: " 25 اردیبهشت 1403 ",
-      price: "1,800,000" + " تومان ",
-      level: "پیشرفته",
-      tag: "React",
-    },
-    {
-      id: 2,
-      name: " ری اکت جی اس ",
-      teacher: " محسن اسفندیاری ",
-      startDate: " 25 اردیبهشت 1403 ",
-      price: "1,800,000" + " تومان ",
-      level: "مقدماتی",
-      tag: "React",
-    },
-  ];
+  const token = getReservationToken();
+  const { data: blogs = [], isPending, isFetching, isError, error, refetch } = useQuery({
+    queryKey: [...MY_FAVORITE_NEWS_QUERY_KEY, getSessionVersion(token)],
+    queryFn: getMyFavoriteNews,
+    select: selectFavoriteBlogs,
+    enabled: Boolean(token),
+    refetchOnMount: "always",
+    gcTime: 0,
+    retry: false,
+  });
+
+  const status = !token ? "توکن ورود پیدا نشد؛ درخواست فهرست ارسال نشده است."
+    : isPending ? "در حال دریافت بلاگ‌های موردعلاقه…"
+      : isError ? describeError(error)
+        : !blogs.length ? "هنوز بلاگی به علاقه‌مندی‌ها اضافه نکرده‌اید."
+          : "";
+
   return (
-    <div className="flex flex-col gap-6 w-full p-4">
-      {/* filter */}
-      <div className="h-17.5 bg-default-light rounded-[10px] px-6 py-4 shadow-sm flex flex-col lg:flex-row justify-start items-center gap-12 border border-gray-gray100">
-        {/* menu */}
-        <button className="p-2 hover:bg-gray-gray100 rounded-lg transition-colors cursor-pointer">
-          <img src={filterIcon} alt="filterIcon" />
-        </button>
-        <div className="flex items-center gap-9 text-purple-secondary">
-          <button className="flex items-center gap-3 hover:opacity-80 transition-colors cursor-pointer">
-            <img src={arrowDownIcon} alt="arrowDownIcon" /> فیلتر
-          </button>
-          <button className="flex items-center gap-3 hover:opacity-80 transition-colors cursor-pointer">
-            <img src={arrowDownIcon} alt="arrowDownIcon" /> مورد علاقه ها
-          </button>
-          <button className="flex items-center gap-3 hover:opacity-80 transition-colors cursor-pointer">
-            <img src={arrowDownIcon} alt="arrowDownIcon" /> تایید شده ها
-          </button>
-          <button className="flex items-center gap-3 hover:opacity-80 transition-colors cursor-pointer">
-            <img src={arrowDownIcon} alt="arrowDownIcon" /> سطح
-          </button>
+    <section dir="rtl" aria-labelledby="favorite-blogs-heading" className="flex w-full flex-col gap-6 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-gray-gray100 bg-default-light px-6 py-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <h2 id="favorite-blogs-heading" className="font-[KalamehNumberBold] text-lg text-default-black">بلاگ‌های موردعلاقه</h2>
+          {token && !isPending && !isError && (
+            <span className="rounded-lg bg-purple-primary/10 px-2 py-1 text-xs text-purple-primary">
+              {blogs.length.toLocaleString("fa-IR")} بلاگ
+            </span>
+          )}
         </div>
+        {token && (
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="cursor-pointer rounded-lg border border-purple-primary px-4 py-2 text-sm text-purple-primary disabled:cursor-wait disabled:opacity-50"
+          >
+            {isFetching ? "در حال دریافت…" : "به‌روزرسانی"}
+          </button>
+        )}
       </div>
 
-      {/* courses table */}
-      <div className="bg-default-light rounded-2xl shadow-sm border border-gray-gray100 overflow-hidden w-full">
-        <div className="w-full overflow-x-auto">
-          <table className="w-full text-center">
-            {/* header */}
-            <thead className="bg-gray-gray100 text-default-black text-sm">
-              <tr className="font-medium">
-                <th className="py-4 px-2">#</th>
-                <th className="py-4 px-2"> نام دوره </th>
-                <th className="py-4 px-2"> استاد دوره </th>
-                <th className="py-4 px-2"> شروع دوره </th>
-                <th className="py-4 px-2"> قیمت دوره </th>
-                <th className="py-4 px-2"> سطح </th>
-                <th className="py-4 px-2"></th>
-              </tr>
-            </thead>
-
-            {/* body */}
-            <tbody className="divide-y divide-gray-gray100">
-              {coursesData.map((course) => (
-                <tr
-                  key={course.id}
-                  className="hover:bg-gray-gray100 transition-colors"
-                >
-                  <td className="py-4 px-2 flex justify-center">
-                    <img src={reactCourseIcon} alt="reactCourseIcon" />
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black">
-                    {course.name}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black text-sm">
-                    {course.teacher}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black text-sm">
-                    {course.startDate}
-                  </td>
-                  <td className="py-4 px-2 text-secondary-black">
-                    {course.price}
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex justify-center">
-                      <span
-                        className={`w-22.5 h-7 py-0.5 rounded-xl text-sm font-[DanaNumberBold] border-2 whitespace-nowrap text-center ${course.level === "پیشرفته" ? "border-purple-secondary text-purple-secondary" : "border-purple-secondary text-purple-secondary opacity-50"}`}
-                      >
-                        {course.level}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-4 px-2">
-                    <div className="flex items-center justify-center gap-4">
-                      <button className="hover:bg-gray-gray100 rounded-full transition-colors cursor-pointer w-5 h-5">
-                        <img
-                          src={cancelIcon}
-                          alt="cancelIcon"
-                          className="w-full h-full"
-                        />
-                      </button>
-                      <button className="hover:bg-gray-gray100 rounded-full transition-colors cursor-pointer">
-                        <img src={eyeIcon} alt="eyeIcon" className="pt-2" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-        <div className="flex items-center justify-center gap-2 py-6 font-[DanaNumberBold]">
-          <button className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-gray400 cursor-pointer">
-            {arrowRightIcon ? (
-              <img src={arrowRightIcon} alt="prev" />
-            ) : (
-              <span>&lt;</span>
-            )}
-          </button>
-          <button className="w-10 h-10 flex items-center justify-center rounded-lg bg-purple-primary text-white">
-            1
-          </button>
-          <button className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-gray400">
-            2
-          </button>
-          <button className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-gray400">
-            3
-          </button>
-          <button className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-gray400">
-            4
-          </button>
-          <button className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-gray400">
-            5
-          </button>
-          <button className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-gray400">
-            6
-          </button>
-          <button className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-gray400 cursor-pointer">
-            {arrowLeftIcon ? (
-              <img src={arrowLeftIcon} alt="next" />
-            ) : (
-              <span>&lt;</span>
-            )}
-          </button>
-        </div>
+      <div className="w-full overflow-hidden rounded-2xl border border-gray-gray100 bg-default-light shadow-sm" aria-busy={Boolean(token) && isFetching}>
+        {status ? (
+          <p role={token && isError ? "alert" : "status"} className="px-4 py-12 text-center text-sm text-secondary-black">{status}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <div className="min-w-[580px]">
+              <div aria-hidden="true" className={`${rowClass} bg-gray-gray100 text-sm font-bold text-default-black`}>
+                {columns.map((label) => <div key={label} className="px-3 py-4">{label}</div>)}
+              </div>
+              <ul role="list" className="m-0 list-none divide-y divide-gray-gray100 p-0 text-sm text-secondary-black">
+                {blogs.map((blog, index) => (
+                  <li key={blog.id ?? index} className={`${rowClass} transition-colors hover:bg-gray-gray100`}>
+                    {[(index + 1).toLocaleString("fa-IR"), blog.title, blog.author, formatDate(blog.date), blog.category].map((value, column) => (
+                      <div key={columns[column]} className="break-words px-3 py-4">
+                        <span className="sr-only">{columns[column]}: </span>{value}
+                      </div>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 };
 
