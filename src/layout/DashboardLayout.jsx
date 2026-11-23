@@ -11,8 +11,10 @@ import logoutIcon from "../assets/icon/dashboard/logout.svg";
 import notificationIcon from "../assets/icon/dashboard/notification.svg";
 import peppeProfileIcon from "../assets/icon/dashboard/peppeProfile.svg";
 import logoIcon from "../assets/images/Logo.svg";
+import { useState } from "react";
 
 const DashboardLayout = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { logout } = useAuth();
 
@@ -62,9 +64,12 @@ const DashboardLayout = () => {
   ];
 
   return (
-    <div className="min-h-screen flex p-10 gap-12" dir="rtl">
+    <div
+      className="min-h-screen flex flex-col lg:flex-row p-4 lg:p-10 gap-4 lg:gap-12 relative"
+      dir="rtl"
+    >
       {/* right section */}
-      <aside className="w-85.5 bg-dashboard-box-bg rounded-3xl shadow-sm flex flex-col justify-between p-6 shrink-0 sticky top-4">
+      <aside className="hidden lg:flex lg:w-[260px] xl:w-85.5 bg-dashboard-box-bg rounded-3xl shadow-sm flex-col justify-between p-6 shrink-0 sticky top-4">
         <div className="w-57.5">
           {/* logo section */}
           <div className="flex items-center gap-3 mb-10 px-2">
@@ -104,11 +109,31 @@ const DashboardLayout = () => {
       </aside>
 
       <main className="flex-1 flex flex-col gap-4">
-        <header className="bg-dashboard-box-bg rounded-3xl shadow-sm h-21 px-6 flex flex-row-reverse items-center justify-between">
-          <button className="w-14 h-14 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:text-purple-primary transition-colors">
-            <img src={notificationIcon} alt="notification" />
-          </button>
+        <header className="bg-dashboard-box-bg rounded-3xl shadow-sm h-21 px-4 md:px-6 py-2 flex flex-row-reverse items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button className="w-14 h-14 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:text-purple-primary transition-colors">
+              <img src={notificationIcon} alt="notification" />
+            </button>
 
+            <button
+              onClick={() => setIsMenuOpen(true)}
+              className="lg:hidden text-default-black w-14 h-14 rounded-full border border-gray-200 flex items-center justify-center hover:text-purple-primary transition-colors"
+            >
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                ></path>
+              </svg>
+            </button>
+          </div>
           <div className="flex flex-row-reverse items-center gap-3">
             <div className="text-right text-default-black">
               <p className="">باقر</p>
@@ -127,6 +152,60 @@ const DashboardLayout = () => {
           <Outlet />
         </div>
       </main>
+
+      {isMenuOpen && (
+        <div
+          onClick={() => setIsMenuOpen(false)}
+          className="fixed inset-0 bg-default-black/40 backdrop-blur-xs z-40 transition-opacity duration-300 lg:hidden"
+        ></div>
+      )}
+
+      <div
+        className={`fixed bottom-0 inset-x-0 bg-default-light rounded-t-4xl shadow-2xl z-50 px-5 pb-6 flex flex-col max-h-[85vh] transition-transform duration-300 ease-in-out lg:hidden ${
+          isMenuOpen ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <div className="pt-3 pb-2 flex justify-center items-center shrink-0">
+          <div
+            onClick={() => setIsMenuOpen(false)}
+            className="w-12 h-1.5 bg-gray-300 rounded-full cursor-pointer hover:bg-gray-400 transition-colors"
+          ></div>
+        </div>
+
+        <ul className="flex flex-col overflow-y-auto scrollbar-none flex-1 divide-y divide-gray-50/60 my-1">
+          {menuItems.map((item) => (
+            <li key={item.id}>
+              <NavLink
+                to={item.path}
+                onClick={() => setIsMenuOpen(false)}
+                end={item.path === "/dashboard"}
+                className={({ isActive }) =>
+                  `flex items-center gap-4 py-3.5 transition-colors ${
+                    isActive
+                      ? "text-purple-primary font-[DanaNumberBold]"
+                      : "text-default-black hover:text-purple-primary"
+                  }`
+                }
+              >
+                <img src={item.icon} alt="" className="w-6 h-6 shrink-0" />
+                <div className="flex flex-col">
+                  <span className="text-sm">{item.title}</span>
+                </div>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+
+        <div className="pt-4 mt-2 border-t border-gray-gray100 shrink-0">
+          <button
+            onClick={handleLogout}
+            className="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-error/10 text-error font-[DanaNumberBold] transition-colors cursor-pointer"
+          >
+            <span> خروج </span>
+            <img src={logoutIcon} alt="logout" className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
