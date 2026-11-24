@@ -58,7 +58,7 @@ const Profile = () => {
       >
         {({ values }) => (
           <Form className="flex flex-col justify-center items-center gap-12 w-full">
-            <div className="flex justify-around gap-46.5 w-full">
+            <div className="flex justify-around min-[768px]:gap-46.5 gap-6 w-full max-[768px]:flex-wrap">
               <div className="flex flex-col gap-5 w-75 max-[1380px]:w-auto">
                 <div>
                   <InputField
