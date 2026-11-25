@@ -2,6 +2,7 @@ import TopMainBlog from "./TopMainBlog";
 import BlogCard from "./BlogCart";
 import { useBlogContext } from "../../context/ContextBlog";
 import { AlertCircle } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 const normalizeText = (value = "") => {
   return String(value)
@@ -57,7 +58,9 @@ const prepareBlog = (courses, searchText, sortBy) => {
   }
 };
 
+const pageNumberFormatter = new Intl.NumberFormat("fa-IR");
 const MainBlogComponents = () => {
+  const paginationRef = useRef(null);
   const {
     blogData,
     isBlogLoading,
@@ -118,8 +121,22 @@ const MainBlogComponents = () => {
   const totalPages = Math.ceil(totalCount / rowsPerPage);
   const currentPage = Number(filters?.PageNumber || 1);
 
+  useEffect(() => {
+    const track = paginationRef.current;
+    if (!track || track.scrollWidth <= track.clientWidth) return;
+
+    const active = track.querySelector('[aria-current="page"]');
+    if (!active) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    track.scrollBy({
+      left: activeRect.left + activeRect.width / 2 - (trackRect.left + trackRect.width / 2),
+    });
+  }, [currentPage, totalPages, isBlogLoading, isBlogError]);
+
   const handlePageChange = (page) => {
-    updateFilter("PageNumber", page);
+    if (page >= 1 && page <= totalPages) updateFilter("PageNumber", page);
   };
 
   return (
@@ -157,12 +174,9 @@ const MainBlogComponents = () => {
         )}
 
         {!isBlogLoading && !isBlogError && visibleBlog.length > 0 && (
-          <div className="mt-4 flex w-full flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3 sm:gap-y-4">
+          <div className="mt-4 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visibleBlog.map((course) => (
-              <div
-                key={course.id}
-                className="w-full min-w-0 sm:w-[calc(40%-6px)]"
-              >
+              <div key={course.id} className="flex min-w-0 justify-center">
                 <BlogCard course={course} />
               </div>
             ))}
@@ -178,30 +192,36 @@ const MainBlogComponents = () => {
 
       {!isBlogLoading && !isBlogError && totalPages > 1 && (
         <nav
-          aria-label="صفحه‌بندی دوره‌ها"
-          className="mt-6 flex flex-wrap items-center justify-center gap-2 py-5"
+          aria-label="صفحه‌بندی مقالات"
+          className="mt-6 py-5"
           dir="rtl"
         >
-          {Array.from({ length: totalPages }, (_, index) => {
-            const pageNum = index + 1;
-            const isActive = pageNum === currentPage;
+          <div
+            ref={paginationRef}
+            className="flex w-full min-w-0 snap-x snap-proximity items-center gap-2 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center sm:overflow-visible"
+          >
+            {Array.from({ length: totalPages }, (_, index) => {
+              const pageNum = index + 1;
+              const isActive = pageNum === currentPage;
 
-            return (
-              <button
-                key={pageNum}
-                type="button"
-                onClick={() => handlePageChange(pageNum)}
-                aria-current={isActive ? "page" : undefined}
-                className={`flex size-9 items-center justify-center rounded-xl text-sm font-medium transition-all sm:size-10 cursor-pointer ${
-                  isActive
-                    ? "bg-purple-primary text-default-light shadow-md"
-                    : "border border-light-gray bg-default-light text-default-black hover:bg-medium-gray/20"
-                }`}
-              >
-                {new Intl.NumberFormat("fa-IR").format(pageNum)}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => handlePageChange(pageNum)}
+                  aria-current={isActive ? "page" : undefined}
+                  aria-label={`صفحهٔ ${pageNumberFormatter.format(pageNum)}`}
+                  className={`flex size-11 shrink-0 cursor-pointer snap-center items-center justify-center rounded-xl text-sm font-medium transition-all sm:size-10 ${
+                    isActive
+                      ? "bg-purple-primary text-default-light shadow-md"
+                      : "border border-light-gray bg-default-light text-default-black hover:bg-medium-gray/20"
+                  }`}
+                >
+                  {pageNumberFormatter.format(pageNum)}
+                </button>
+              );
+            })}
+          </div>
         </nav>
       )}
     </main>

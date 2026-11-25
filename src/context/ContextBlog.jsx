@@ -29,7 +29,7 @@ export const BlogProvider = ({ children }) => {
     const mediaQuery = window.matchMedia("(max-width: 767px)");
 
     const updateRowsPerPage = () => {
-      const rowsPerPage = mediaQuery.matches ? 4 : 6;
+      const rowsPerPage = mediaQuery.matches ? 4 : 9;
 
       setFilters((previousFilters) => {
         if (previousFilters.RowsOfPage === rowsPerPage) {

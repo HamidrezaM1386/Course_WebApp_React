@@ -5,14 +5,14 @@ import { Navigation } from "swiper/modules";
 
 import "swiper/css";
 import "swiper/css/navigation";
-
+import { useNavigate } from "react-router-dom";
 import { ChevronRight, ChevronLeft, AlertCircle } from "lucide-react";
-
+import BlogDetail from "../../pages/BlogDetail/BlogDetail";
 import { useTopBlog } from "../../queries/useTopBlog";
 
 const BlogSliderCart = () => {
   const { data: blogs, isLoading, isError, error } = useTopBlog();
-
+  const navigate = useNavigate();
   // error handling persian language
   const getPersianErrorMessage = (err) => {
     if (!err) return "خطای ناشناخته‌ای رخ داده است.";
@@ -115,7 +115,10 @@ const BlogSliderCart = () => {
           {(Array.isArray(blogs) ? blogs : blogs?.news)?.map((blog) => (
             <SwiperSlide key={blog.id} className="w-[330px] max-w-full py-5">
               <div className="w-[330px] max-w-full bg-default-light rounded-[32px] p-3 shadow-3xl flex flex-col justify-center gap-5 min-h-[305px] transition-transform duration-300 hover:-translate-y-1 m-auto cursor-pointer">
-                <div className="my-6 flex justify-center items-center">
+                <div
+                  onClick={() => navigate(`/blog-detail/${blog.id}`)}
+                  className="my-6 flex justify-center items-center cursor-pointer"
+                >
                   <div className="w-30 h-30 flex items-center justify-center drop-shadow-[0_8px_16px_rgba(56,189,248,0.35)]">
                     <img
                       src={

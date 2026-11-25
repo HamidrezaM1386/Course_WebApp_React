@@ -1,10 +1,11 @@
-import { Clock3, Users } from "lucide-react";
+import { Clock3, Link, Users } from "lucide-react";
 import coursePlaceholder from "../../assets/images/Rectangle.svg";
 import FavoriteCourseButton from "../common/FavoriteCourseButton";
+import { useNavigate } from "react-router-dom";
 import ReserveCourseButton from "../common/ReserveCourseButton";
 
 const CourseCard = ({ course }) => {
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 
   const rawImage = course?.tumbImageAddress || course?.imageAddress;
@@ -19,15 +20,21 @@ const CourseCard = ({ course }) => {
   return (
     <div className="w-full max-w-[370px] min-w-0 overflow-hidden rounded-[24px] bg-default-light p-3 shadow-3xl transition hover:-translate-y-1">
       <div className="flex h-[115px] items-center justify-center">
-        <img
-          src={imageUrl || coursePlaceholder}
-          alt={course.title}
-          className="h-[94px] w-[120px] object-contain"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = coursePlaceholder;
-          }}
-        />
+        <button
+          type="button"
+          onClick={() => navigate(`/courses/${course.courseId || course.id}`)}
+          className="cursor-pointer"
+        >
+          <img
+            src={imageUrl || coursePlaceholder}
+            alt={course.title}
+            className="h-[94px] w-[120px] object-contain"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = coursePlaceholder;
+            }}
+          />
+        </button>
       </div>
 
       <div className="px-5 flex items-center justify-between flex-row">
@@ -66,6 +73,18 @@ const CourseCard = ({ course }) => {
 
       <div dir="ltr" className="mt-3 px-2 flex items-center justify-between">
         <div className="flex items-center gap-1">
+          <div
+            type="button"
+            aria-label="افزودن به سبد خرید"
+            className="flex size-8 items-center justify-center rounded-md bg-purple-primary cursor-pointer"
+          >
+            <img
+              src="src/assets/icon/courses/shopping basket.svg"
+              alt="افزودن به سبد خرید"
+              className="cursor-pointer"
+            />
+          </div>
+
           <ReserveCourseButton
             courseId={course.courseId || course.id}
             iconSrc="src/assets/icon/courses/shopping basket.svg"

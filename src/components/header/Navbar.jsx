@@ -2,14 +2,60 @@ import { Link } from "react-router-dom";
 import LinkNav from "./LinkNav";
 import navLinks from "./NavLinks";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
+import { getCoursesWithPagination } from "../../service/Course";
+
+const normalize = (text = "") =>
+  text.toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\s\u200c]+/g, " ").trim();
+
+const searchCourses = async (query) => {
+  const courses = [];
+
+  for (let page = 1; ; page += 1) {
+    const { courseFilterDtos, totalCount } = await getCoursesWithPagination({
+      PageNumber: page,
+      RowsOfPage: 100,
+      Query: query,
+    });
+
+    courses.push(...courseFilterDtos);
+    if (!courseFilterDtos.length || courses.length >= totalCount) break;
+  }
+
+  return courses.filter(({ title, technologyList }) =>
+    normalize(`${title ?? ""} ${technologyList ?? ""}`).includes(query),
+  );
+};
 
 const Navbar = () => {
   const [darkMode, setDarkMode] = useState(
     localStorage.getItem("theme") === "dark",
   );
-  const [showSearch, setShowSearch] = useState();
+  const [showSearch, setShowSearch] = useState(false);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const { isLoggedIn } = useAuth();
+  const query = normalize(search);
+  const isTyping = query !== debouncedSearch;
+
+  useEffect(() => {
+    if (!showSearch || !query) return;
+    const timeout = setTimeout(() => setDebouncedSearch(query), 300);
+    return () => clearTimeout(timeout);
+  }, [showSearch, query]);
+
+  const { data: results = [], isLoading, isError } = useQuery({
+    queryKey: ["navbar-search-courses", debouncedSearch],
+    queryFn: () => searchCourses(debouncedSearch),
+    enabled: showSearch && Boolean(query) && !isTyping,
+  });
+
+  const closeSearch = () => {
+    setShowSearch(false);
+    setSearch("");
+    setDebouncedSearch("");
+  };
 
   useEffect(() => {
     if (darkMode) {
@@ -79,7 +125,7 @@ const Navbar = () => {
 
           {showSearch && (
             <div
-              onClick={() => setShowSearch(false)}
+              onClick={closeSearch}
               className="fixed inset-0 z-50 bg-default-black/20 backdrop-blur-sm flex items-center justify-center px-4"
             >
               <div
@@ -87,11 +133,45 @@ const Navbar = () => {
                 className="w-full max-w-xl bg-default-light rounded-2xl p-4 shadow-3xl"
               >
                 <input
-                  type="text"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") closeSearch();
+                  }}
+                  aria-label="جست‌وجوی دوره‌ها"
                   placeholder="چی می‌خوای پیدا کنی؟"
                   autoFocus
                   className="w-full px-5 py-4 rounded-xl outline-none border border-light-gray text-default-black bg-default-light"
                 />
+                {query && (
+                  <div className="mt-3 text-sm text-default-black" dir="rtl" aria-live="polite">
+                    {isTyping || isLoading ? (
+                      <p>در حال دریافت دوره‌ها...</p>
+                    ) : isError ? (
+                      <p>دریافت دوره‌ها ناموفق بود.</p>
+                    ) : results.length ? (
+                      <ul className="max-h-64 overflow-y-auto divide-y divide-light-gray">
+                        {results.map((course) => (
+                          <li key={course.courseId}>
+                            <Link
+                              to={`/courses/${course.courseId}`}
+                              onClick={closeSearch}
+                              className="block rounded-lg px-3 py-2 hover:bg-light-gray/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-primary"
+                            >
+                              <p className="font-medium">{course.title}</p>
+                              {course.teacherName && (
+                                <p className="mt-1 text-xs text-medium-gray">{course.teacherName}</p>
+                              )}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>دوره‌ای پیدا نشد.</p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           )}

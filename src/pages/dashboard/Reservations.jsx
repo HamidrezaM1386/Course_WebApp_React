@@ -9,6 +9,9 @@ const DEFAULT_COURSE = {
   startDate: "۲۵ اردیبهشت ۱۴۰۳",
 };
 
+const RESERVATION_COLUMNS = ["#", "نام دوره", "استاد دوره", "تاریخ شروع دوره", "قیمت دوره", "وضعیت تأیید رزرو"];
+const ROW_GRID = "grid grid-cols-[3rem_minmax(0,2fr)_minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] items-center text-center";
+
 const dateLabel = (value) => {
   if (!value) return null;
   const date = new Date(value);
@@ -26,7 +29,7 @@ const priceLabel = (value) => {
 const getApproval = (reservation) => {
   const accepted = reservation.accept ?? reservation.isAccepted ?? reservation.isApproved;
   if (accepted === true) return { label: "تأیید شده", color: "border-success text-success" };
-  if (accepted === false) return { label: "تأیید نشده", color: "border-gray-gray100 text-secondary-black" };
+  if (accepted === false) return { label: "تأیید نشده", color: "border-gray-gray100 text-[#fff] bg-red-400" };
   return { label: "نامشخص", color: "border-gray-gray100 text-secondary-black" };
 };
 
@@ -52,9 +55,9 @@ const Reservations = () => {
         : "";
 
   return (
-    <div dir="rtl" className="flex w-full flex-col gap-6 p-4">
+    <section dir="rtl" aria-labelledby="reservations-heading" className="flex w-full flex-col gap-6 p-4">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-gray-gray100 bg-default-light px-6 py-4 shadow-sm">
-        <h2 className="font-[KalamehNumberBold] text-lg text-default-black">رزروهای من</h2>
+        <h2 id="reservations-heading" className="font-[KalamehNumberBold] text-lg text-default-black">رزروهای من</h2>
         <button
           type="button"
           onClick={() => refetch()}
@@ -66,47 +69,52 @@ const Reservations = () => {
       </div>
 
       <div className="w-full overflow-x-auto rounded-2xl border border-gray-gray100 bg-default-light shadow-sm" aria-busy={isFetching}>
-        <table className="w-full text-center">
-          <thead className="bg-gray-gray100 text-sm text-default-black">
-            <tr>
-              {["#", "نام دوره", "استاد دوره", "تاریخ شروع دوره", "قیمت دوره", "وضعیت تأیید رزرو"].map((label) => (
-                <th key={label} scope="col" className="whitespace-nowrap px-2 py-4">{label}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-gray100 text-secondary-black">
-            {status && (
-              <tr>
-                <td colSpan={6} className="px-2 py-6">
-                  <span role={isError ? "alert" : "status"}>{status}</span>
-                </td>
-              </tr>
-            )}
+        <div className="min-w-[720px]">
+          <div aria-hidden="true" className={`${ROW_GRID} bg-gray-gray100 text-sm font-bold text-default-black`}>
+            {RESERVATION_COLUMNS.map((label) => (
+              <div key={label} className="whitespace-nowrap px-2 py-4">{label}</div>
+            ))}
+          </div>
+
+          {status && (
+            <div role={isError ? "alert" : "status"} className="border-b border-gray-gray100 px-2 py-6 text-center text-secondary-black">
+              {status}
+            </div>
+          )}
+
+          <ul className="m-0 list-none divide-y divide-gray-gray100 p-0 text-secondary-black">
             {reservations.map((reservation, index) => {
               const course = reservation.course;
               const price = [reservation.cost, reservation.price, course?.cost, course?.price]
                 .map(priceLabel)
                 .find((label) => label !== null);
               const approval = getApproval(reservation);
+              const values = [
+                (index + 1).toLocaleString("fa-IR"),
+                reservation.courseName ?? reservation.courseTitle ?? course?.title ?? reservation.title ?? "—",
+                reservation.teacherName?.trim() || course?.teacherName?.trim() || DEFAULT_COURSE.teacher,
+                dateLabel(reservation.startDate ?? course?.startDate) ?? DEFAULT_COURSE.startDate,
+                price ?? "—",
+                <span className={`inline-block whitespace-nowrap rounded-xl border px-3 py-1 text-sm ${approval.color}`}>
+                  {approval.label}
+                </span>,
+              ];
+
               return (
-                <tr key={reservation.reserveId ?? reservation.id ?? reservation.courseId ?? index} className="transition-colors hover:bg-gray-gray100">
-                  <td className="px-2 py-4">{(index + 1).toLocaleString("fa-IR")}</td>
-                  <td className="px-2 py-4">{reservation.courseName ?? reservation.courseTitle ?? course?.title ?? reservation.title ?? "—"}</td>
-                  <td className="px-2 py-4">{reservation.teacherName?.trim() || course?.teacherName?.trim() || DEFAULT_COURSE.teacher}</td>
-                  <td className="px-2 py-4">{dateLabel(reservation.startDate ?? course?.startDate) ?? DEFAULT_COURSE.startDate}</td>
-                  <td className="px-2 py-4">{price ?? "—"}</td>
-                  <td className="px-2 py-4">
-                    <span className={`inline-block whitespace-nowrap rounded-xl border px-3 py-1 text-sm ${approval.color}`}>
-                      {approval.label}
-                    </span>
-                  </td>
-                </tr>
+                <li key={reservation.reserveId ?? reservation.id ?? reservation.courseId ?? index} className={`${ROW_GRID} transition-colors hover:bg-gray-gray100`}>
+                  {values.map((value, columnIndex) => (
+                    <div key={RESERVATION_COLUMNS[columnIndex]} className="break-words px-2 py-4">
+                      <span className="sr-only">{RESERVATION_COLUMNS[columnIndex]}: </span>
+                      {value}
+                    </div>
+                  ))}
+                </li>
               );
             })}
-          </tbody>
-        </table>
+          </ul>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

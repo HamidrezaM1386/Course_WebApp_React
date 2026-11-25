@@ -12,9 +12,10 @@ import "swiper/css/navigation";
 import { ChevronRight, ChevronLeft, AlertCircle } from "lucide-react";
 
 import { useTopCourses } from "../../queries/useTopCourses";
-
+import { useNavigate } from "react-router-dom";
 const CourseSliderCart = () => {
   const { data: course, isLoading, isError, error } = useTopCourses();
+  const navigate = useNavigate();
 
 
   const getPersianErrorMessage = (err) => {
@@ -127,7 +128,12 @@ const CourseSliderCart = () => {
                   </span>
                 </div>
 
-                <div className="my-6 flex justify-center items-center">
+                <div
+                  onClick={() =>
+                    navigate(`/courses/${course.courseId || course.id}`)
+                  }
+                  className="my-6 flex justify-center items-center cursor-pointer"
+                >
                   <div className="w-40 h-30 flex items-center justify-center drop-shadow-[0_8px_16px_rgba(56,189,248,0.35)]">
                     <img
                       src={course.imageAddress || course.tumbImageAddress}

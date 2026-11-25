@@ -1,130 +1,241 @@
-import { useRef } from "react";
-import Right from "../../assets/icon/course detail/Right.png";
-import Left from "../../assets/icon/course detail/Left.png";
-import eye2 from "../../assets/icon/course detail/eye2.png";
-import Date2 from "../../assets/icon/course detail/Date2.png";
-import { useQuery } from "@tanstack/react-query";
-import api from "../../service/api";
+import { useState } from "react";
+import {
+  AlertCircle,
+  ChevronRight,
+  ChevronLeft,
+  CalendarDays,
+} from "lucide-react";
 
-const fetchSliderBlogs = async () => {
-  const response = await api.get("/News", {
-    params: {
-      PageNumber: 1,
-      RowsOfPage: 10,
-    },
-  });
+import coursePlaceholder from "../../assets/images/react.svg";
+import FavoriteCourseButton from "../../components/common/FavoriteCourseButton";
+import favourite from "../../assets/icon/courses/favourite.svg";
 
-  return (response.data.news || []).filter(
-    (blog) => blog.active && blog.isSlider,
-  );
-};
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation } from "swiper/modules";
+import { useNavigate } from "react-router-dom";
+import "swiper/css";
+import "swiper/css/navigation";
 
-const CourseDetailSlider = () => {
-  const track = useRef(null);
-  const {
-    data: sliderBlogs = [],
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["sliderBlogs"],
-    queryFn: fetchSliderBlogs,
-  });
-  // هر کلیک به اندازه‌ی عرض یک کارت اسکرول می‌کنه
-  const slide = (dir) => {
-    const el = track.current;
-    const card = el?.firstElementChild;
-    if (!card) return;
-    el.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: "smooth" });
-  };
+import { useTopCourses } from "../../queries/useTopCourses";
 
-  const btn =
-    "absolute top-1/2 z-10 h-8 w-8 -translate-y-1/2 rounded-lg bg-violet-600 text-lg text-white hover:bg-violet-700";
+const CourseSliderCart = () => {
+  const { data: course, isLoading, isError, error } = useTopCourses();
 
-  {
-    isLoading && (
-      <p className="py-10 text-center">در حال دریافت اطلاعات بلاگ‌ها...</p>
+  const [swiper, setSwiper] = useState(null);
+  const navigate = useNavigate();
+  if (isLoading) {
+    return (
+      <div className="w-full py-16 flex justify-center items-center">
+        <div className="animate-pulse flex flex-col items-center gap-4">
+          <div className="w-12 h-12 rounded-full border-4 border-purple-primary border-t-transparent animate-spin" />
+          <p className="text-default-black font-medium text-sm">
+            در حال دریافت اطلاعات مرتبط با دوره.....
+          </p>
+        </div>
+      </div>
     );
   }
 
-  {
-    isError && (
-      <p className="py-10 text-center text-red-500">
-        دریافت اطلاعات بلاگ‌ها با خطا مواجه شد.
-      </p>
+  if (isError) {
+    return (
+      <div className="w-full py-10" dir="rtl">
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-6 flex flex-col items-center gap-3">
+          <AlertCircle size={26} className="text-red-500" />
+          <p className="font-bold text-red-600">خطا در بارگذاری دوره‌ها</p>
+          <p className="text-sm text-red-500">
+            {error?.message || "مشکلی در دریافت اطلاعات رخ داده است."}
+          </p>
+        </div>
+      </div>
     );
   }
+
   return (
-    <section dir="rtl" className="mx-auto max-w-8xl px-4 py-10">
-      <h2 className="text-center text-2xl font-black sm:text-3xl">
-        بلاگ های برتر
-      </h2>
-      <div className="mx-auto mt-3 h-1 w-30 rounded-full bg-violet-600" />
+    <section className="w-full max-w-[1440px] mx-auto py-10 px-5" dir="rtl">
+      {/* عنوان بخش */}
+      <div className="flex flex-col items-center justify-center gap-4 mb-10">
+        <h2 className="text-2xl font-bold text-default-black">
+          دوره‌های مرتبط
+        </h2>
 
-      {!isLoading && !isError && sliderBlogs.length > 0 && (
-        <div className="relative mt-10 px-10">
-          <button onClick={() => slide(1)} className={`${btn} right-0`}>
-            <img src={Right} className="m-auto" />
-          </button>
-          <button onClick={() => slide(-1)} className={`${btn} left-0`}>
-            <img src={Left} className="m-auto" />
-          </button>
+        <div className="w-24 h-1 bg-purple-primary rounded-full" />
+      </div>
 
-          <div
-            ref={track}
-            className="flex snap-x snap-mandatory gap-6 overflow-x-auto py-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {sliderBlogs.map((b) => (
-              <a
-                key={b.id}
-                href={b.href}
-                className="flex shrink-0 text-default-black basis-[85%] snap-start flex-col items-center rounded-[2.5rem] bg-neutral-50 px-4 pb-8 pt-10 shadow-[0_0_30px_rgba(108,77,230,0.25)] sm:basis-[calc(50%-12px)] lg:basis-[calc(33.333%-16px)]"
-              >
-                <div className="relative">
-                  <div className="relative">
+      {/* اسلایدر دوره‌ها */}
+      <div className="relative w-full overflow-visible">
+        {/* فلش قبلی */}
+        <button
+          type="button"
+          onClick={() => swiper?.slidePrev()}
+          className="course-prev absolute right-0 top-1/2 -translate-y-1/2 z-10
+          w-10 h-10 bg-purple-primary rounded-xl flex items-center justify-center
+          text-white cursor-pointer"
+        >
+          <ChevronRight size={22} />
+        </button>
+
+        {/* فلش بعدی */}
+        <button
+          type="button"
+          onClick={() => swiper?.slideNext()}
+          className="course-next absolute left-0 top-1/2 -translate-y-1/2 z-10
+          w-10 h-10 bg-purple-primary rounded-xl flex items-center justify-center
+          text-white cursor-pointer"
+        >
+          <ChevronLeft size={22} />
+        </button>
+
+        <Swiper
+          modules={[Navigation]}
+          onSwiper={setSwiper}
+          navigation={{
+            prevEl: ".course-prev",
+            nextEl: ".course-next",
+          }}
+          spaceBetween={20}
+          slidesPerView={1}
+          breakpoints={{
+            640: {
+              slidesPerView: 2,
+              spaceBetween: 15,
+            },
+            1024: {
+              slidesPerView: 3,
+              spaceBetween: 20,
+            },
+          }}
+          className="!px-0 !py-8 "
+        >
+          {course?.map((item) => {
+            console.log("Course Data:", item);
+
+            return (
+              <SwiperSlide key={item.id} className="h-auto">
+                {/* کارت دوره */}
+                <div
+                  className="w-full min-h-[440px] bg-default-light
+        rounded-[32px] p-6 shadow-3xl flex flex-col
+        justify-between transition-transform duration-300
+        hover:-translate-y-1"
+                >
+                  {/* برچسب‌ها */}
+                  <div className="flex items-center justify-start gap-2">
+                    <span
+                      className="min-w-[80px] px-3 h-[30px]
+            bg-purple-primary text-xs text-white rounded-full
+            flex items-center justify-center"
+                    >
+                      {item.statusName}
+                    </span>
+
+                    <span
+                      className="min-w-[80px] px-3 h-[30px]
+            bg-purple-primary text-xs text-white rounded-full
+            flex items-center justify-center"
+                    >
+                      {item.levelName}
+                    </span>
+                  </div>
+
+                  {/* تصویر دوره */}
+                  <div
+                    onClick={() =>
+                      navigate(`/courses/${item.courseId || item.id}`)
+                    }
+                    className="w-full h-[145px] flex items-center
+          justify-center my-4 cursor-pointer"
+                  >
                     <img
-                      src={b.currentImageAddressTumb || b.currentImageAddress}
-                      alt={b.title}
+                      src={
+                        item.imageAddress ||
+                        item.tumbImageAddress ||
+                        coursePlaceholder
+                      }
+                      alt={item.title}
+                      className="w-36 h-36 object-contain
+            drop-shadow-[0_8px_16px_rgba(56,189,248,0.35)]"
                       onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        e.currentTarget.nextElementSibling.style.display =
-                          "flex";
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = coursePlaceholder;
                       }}
-                      className="h-36 w-36 object-contain"
                     />
+                  </div>
 
-                    <div className="hidden h-36 w-36 items-center justify-center rounded-2xl bg-violet-100 text-sm font-bold text-violet-700">
-                      تصویر موجود نیست
+                  {/* عنوان دوره */}
+                  <div className="relative flex flex-col items-end gap-4 px-1 pb-3">
+                    <h3
+                      className="w-full text-right font-bold
+            text-xl lg:text-[23px] text-default-black
+            line-clamp-1"
+                    >
+                      {item.title}
+                    </h3>
+
+                    <div className="w-26 h-1 bg-purple-primary rounded-full" />
+                  </div>
+
+                  {/* نام مدرس */}
+                  <div className="w-full flex justify-end px-1">
+                    <span className="text-xs text-gray-500">
+                      {item.teacherName}
+                    </span>
+                  </div>
+
+                  {/* قیمت و دکمه‌ها */}
+                  <div className="flex items-center justify-between gap-2 mt-4">
+                    <div className="flex items-center gap-2">
+                      {/* تقویم */}
+                      <button
+                        type="button"
+                        aria-label="مشاهده زمان دوره"
+                        className="w-10 h-10 bg-purple-primary
+              rounded-xl flex items-center justify-center
+              text-white cursor-pointer"
+                      >
+                        <CalendarDays size={21} />
+                      </button>
+
+                      {/* علاقه‌مندی */}
+                      <FavoriteCourseButton
+                        courseId={item.courseId || item.id}
+                        iconSrc={favourite}
+                        iconClassName="w-5 h-5"
+                        className="w-10 h-10 bg-default-light
+              border-2 border-purple-primary
+              flex items-center justify-center
+              rounded-xl cursor-pointer"
+                      />
                     </div>
+
+                    {/* قیمت */}
+                    <p
+                      className="text-purple-primary text-xl
+            lg:text-[23px] font-bold whitespace-nowrap"
+                    >
+                      ۴،۵۰۰،۰۰۰
+                    </p>
                   </div>
                 </div>
+              </SwiperSlide>
+            );
+          })}
+        </Swiper>
+      </div>
 
-                <h3 className="mt-8 text-center text-black  font-extrabold">
-                  {b.title}
-                </h3>
-                <p className="mt-4 flex flex-wrap justify-center gap-x-4 text-xs text-neutral-600">
-                  <span>{b.addUserFullNAme}</span>
-
-                  <span className="flex items-center gap-1.5">
-                    {new Date(b.insertDate).toLocaleDateString("fa-IR")}
-                    <img src={Date2} alt="" className="h-4 w-4" />
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    {b.currentView} بازدید
-                    <img src={eye2} alt="" className="h-3 w-4" />
-                  </span>
-                </p>
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-      {!isLoading && !isError && sliderBlogs.length === 0 && (
-        <p className="py-10 text-center text-gray-500">
-          در حال حاضر بلاگی برای نمایش وجود ندارد.
-        </p>
-      )}
+      {/* مشاهده بیشتر */}
+      <div className="flex justify-center mt-10">
+        <button
+          type="button"
+          onClick={() => navigate("/courses")}
+          className="bg-purple-primary text-white
+          px-9 py-3 rounded-full shadow-lg
+          hover:opacity-90 transition cursor-pointer"
+        >
+          مشاهده بیشتر
+        </button>
+      </div>
     </section>
   );
 };
 
-export default CourseDetailSlider;
+export default CourseSliderCart;
