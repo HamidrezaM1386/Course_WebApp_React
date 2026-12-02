@@ -3,10 +3,17 @@ import greenTickIcon from "../../assets/icon/dashboard/greenCircleTick.svg";
 import redTickIcon from "../../assets/icon/dashboard/redCircleTick.svg";
 import purpleHeartIcon from "../../assets/icon/dashboard/purpleHeart.svg";
 import ProgressCircle from "../../components/dashboard/ProgressCircle";
+import { useProfileInfo } from "../../queries/useProfile";
 
 const DashboardHome = () => {
+  const { data: profile } = useProfileInfo();
+
   const progressItem = [
-    { label: "پروفایل", value: 50, colorClass: "text-success" },
+    {
+      label: "پروفایل",
+      value: profile?.profileCompletionPercentage,
+      colorClass: "text-success",
+    },
     { label: "اطلاعات شخصی", value: 50, colorClass: "text-error" },
     { label: "پرداختی ها", value: 50, colorClass: "text-purple-primary-hover" },
   ];
@@ -20,16 +27,24 @@ const DashboardHome = () => {
             <div className="w-27.5 h-27.5 rounded-full bg-warning overflow-hidden border-10 border-purple-primary shadow-lg">
               {/* profile picture */}
               <div className="w-full h-full bg-warning flex items-center justify-center text-default-light font-[DanaNumberBold] text-2xl">
-                ب
+                {profile?.userPicture?.at(-1)?.puctureAddress ? (
+                  <img
+                    src={profile?.userPicture?.at(-1)?.puctureAddress}
+                    alt="profilePicture"
+                    className="rounded-full bg-purple-primary/20"
+                  />
+                ) : (
+                  "ب"
+                )}
               </div>
             </div>
             <h2 className="text-xl font-[DanaNumberBold] text-default-black mb-6">
-              باقر
+              {profile?.fName} {profile?.lName}
             </h2>
           </div>
 
           {/* circles */}
-          <div className="flex justify-around w-full pt-7.5">
+          <div className="flex justify-around w-full pt-7.5 gap-4 max-w-md:gap-2">
             {progressItem.map((item) => (
               <ProgressCircle key={item.label} {...item} />
             ))}
