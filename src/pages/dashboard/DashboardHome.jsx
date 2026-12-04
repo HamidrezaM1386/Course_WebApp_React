@@ -51,7 +51,7 @@ const DashboardHome = () => {
           </div>
 
           {/* activity */}
-          <div className="flex flex-col gap-4 w-full mt-auto pt-14">
+          <div className="flex flex-col gap-4 w-full mt-auto pt-14 text-default-black">
             <div className="flex justify-between items-center font-[DanaNumberBold]">
               <h3>فعالیت های شما</h3>
               <span className="text-xs text-purple-secondary cursor-pointer">
@@ -96,7 +96,7 @@ const DashboardHome = () => {
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between p-2">
               <div className="text-right flex items-center gap-4">
-                <div className="w-39 h-17.5 bg-gray-300 rounded-lg"></div>
+                <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray100 rounded-lg"></div>
                 <div className="flex flex-col gap-1">
                   <p className="text-purple-secondary font-[DanaNumberBold]">
                     فیگما
@@ -113,7 +113,7 @@ const DashboardHome = () => {
             </div>
             <div className="flex items-center justify-between p-2">
               <div className="text-right flex items-center gap-4">
-                <div className="w-39 h-17.5 bg-gray-300 rounded-lg"></div>
+                <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray100 rounded-lg"></div>
                 <div className="flex flex-col gap-1">
                   <p className="text-purple-secondary font-[DanaNumberBold]">
                     فیگما
@@ -139,7 +139,7 @@ const DashboardHome = () => {
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between p-2">
               <div className="text-right flex items-center gap-4">
-                <div className="w-39 h-17.5 bg-gray-300 rounded-lg"></div>
+                <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray100 rounded-lg"></div>
                 <div className="flex flex-col gap-1">
                   <p className="text-purple-secondary font-[DanaNumberBold]">
                     فیگما
@@ -156,7 +156,7 @@ const DashboardHome = () => {
             </div>
             <div className="flex items-center justify-between p-2">
               <div className="text-right flex items-center gap-4">
-                <div className="w-39 h-17.5 bg-gray-300 rounded-lg"></div>
+                <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray100 rounded-lg"></div>
                 <div className="flex flex-col gap-1">
                   <p className="text-purple-secondary font-[DanaNumberBold]">
                     فیگما

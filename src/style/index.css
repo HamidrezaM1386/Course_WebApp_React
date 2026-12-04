@@ -65,6 +65,13 @@ body {
   --default-light: #2e2e2e;
   --background-default: #111111;
   --light-gray: #454545;
+  --secondary-black: #e5e7eb;
+  --gray-gray100: #374151;
+  --dashboard-box-bg: #1E1E1E;
+  --border-activity-box: #4b5563;
+  --md-gray: #a3a3a3;
+  --purple-secondary: #a78bfa;
+  --purple-primary-bg: #3b2d6b;
 }
 
 @theme inline {

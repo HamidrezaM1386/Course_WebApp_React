@@ -67,7 +67,7 @@ const DashboardLayout = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col lg:flex-row p-4 lg:p-10 gap-4 lg:gap-12 relative"
+      className="min-h-screen flex flex-col lg:flex-row p-4 lg:p-10 gap-4 lg:gap-12 relative bg-background-default"
       dir="rtl"
     >
       {/* right section */}
@@ -166,7 +166,7 @@ const DashboardLayout = () => {
       {isMenuOpen && (
         <div
           onClick={() => setIsMenuOpen(false)}
-          className="fixed inset-0 bg-default-black/40 backdrop-blur-xs z-40 transition-opacity duration-300 lg:hidden"
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 transition-opacity duration-300 lg:hidden"
         ></div>
       )}
 
