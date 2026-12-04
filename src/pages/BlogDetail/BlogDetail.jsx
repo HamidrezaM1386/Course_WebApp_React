@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
@@ -16,11 +16,14 @@ import DissLike from "../../assets/icon/course detail/DissLike.png";
 import GrayStar from "../../assets/icon/course detail/GrayStar.png";
 import eye from "../../assets/icon/course detail/eye.png";
 import api from "../../service/api";
-import { addFavoriteNews, MY_FAVORITE_NEWS_QUERY_KEY } from "../../service/myFavoriteNews";
+import {
+  addFavoriteNews,
+  MY_FAVORITE_NEWS_QUERY_KEY,
+} from "../../service/myFavoriteNews";
 import favorite from "../../assets/icon/course detail/favourite.png";
-import CourseComment from "../Comment/CourseComment";
 import BlogDetailSlider from "../BlogDetail/BlogDetailSlider";
-
+import toast from "react-hot-toast";
+import BlogComment from "../BlogComment/BlogComment";
 // تبدیل امتیاز به عدد با یک رقم اعشار
 const formatRating = (rating) => {
   const value = Number(rating);
@@ -32,8 +35,10 @@ const getStarSrc = (number, rating) => {
   const value = Number(rating);
 
   if (!Number.isFinite(value)) return GrayStar;
+
   if (value >= number) return Star;
-  if (value >= number - 0.5) return HalfStar;
+
+  if (value > number - 1) return HalfStar;
 
   return GrayStar;
 };
@@ -54,20 +59,23 @@ const FavoriteBlogButton = ({ newsId }) => {
     mutationFn: addFavoriteNews,
     retry: false,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: MY_FAVORITE_NEWS_QUERY_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: MY_FAVORITE_NEWS_QUERY_KEY,
+      });
     },
   });
 
   const serverMessage = error?.response?.data?.message;
-  const errorMessage = error?.response?.status === 401
-    ? "سرور دسترسی را تأیید نکرد. لطفاً دوباره وارد حساب شوید."
-    : error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT"
-      ? "پاسخی از سرور نرسید. قبل از تلاش دوباره، فهرست علاقه‌مندی‌ها را بررسی کنید."
-      : typeof serverMessage === "string" && serverMessage.trim()
-        ? serverMessage
-        : !error?.response && !error?.code && error?.message
-          ? error.message
-          : "افزودن بلاگ به علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.";
+  const errorMessage =
+    error?.response?.status === 401
+      ? "سرور دسترسی را تأیید نکرد. لطفاً دوباره وارد حساب شوید."
+      : error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT"
+        ? "پاسخی از سرور نرسید. قبل از تلاش دوباره، فهرست علاقه‌مندی‌ها را بررسی کنید."
+        : typeof serverMessage === "string" && serverMessage.trim()
+          ? serverMessage
+          : !error?.response && !error?.code && error?.message
+            ? error.message
+            : "افزودن بلاگ به علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.";
 
   return (
     <div className="mt-6 sm:mt-7">
@@ -78,18 +86,56 @@ const FavoriteBlogButton = ({ newsId }) => {
         aria-busy={isPending}
         className="flex h-[40px] w-full items-center justify-center rounded-full bg-purple-primary text-sm font-bold text-white shadow-[0_4px_12px_rgba(98,70,229,0.15)] transition-colors duration-200 hover:bg-purple-secondary disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {isPending ? "در حال افزودن…" : isSuccess ? "به علاقه‌مندی‌ها اضافه شد" : "اضافه به علاقه‌مندی‌ها"}
+        {isPending
+          ? "در حال افزودن…"
+          : isSuccess
+            ? "به علاقه‌مندی‌ها اضافه شد"
+            : "اضافه به علاقه‌مندی‌ها"}
       </button>
-      {isError && <p role="alert" className="mt-2 text-sm text-red-600">{errorMessage}</p>}
-      <span role="status" className="sr-only">{isSuccess ? "بلاگ به علاقه‌مندی‌ها اضافه شد." : ""}</span>
+      {isError && (
+        <p role="alert" className="mt-2 text-sm text-red-600">
+          {errorMessage}
+        </p>
+      )}
+      <span role="status" className="sr-only">
+        {isSuccess ? "بلاگ به علاقه‌مندی‌ها اضافه شد." : ""}
+      </span>
     </div>
   );
 };
 
+const setNewsRating = (newsId, rateNumber) => {
+  return api.post("/News/NewsRate", undefined, {
+    params: {
+      NewsId: newsId,
+      RateNumber: rateNumber,
+    },
+    transformRequest: [(data) => data],
+  });
+};
+
+const addNewsLike = (newsId) => {
+  return api.post(`/News/NewsLike/${newsId}`, undefined, {
+    transformRequest: [(data) => data],
+  });
+};
+
+const addNewsDislike = (newsId) => {
+  return api.post(`/News/NewsDissLike/${newsId}`, undefined, {
+    transformRequest: [(data) => data],
+  });
+};
 const BlogDetail = () => {
   const { id } = useParams();
-
+  console.log("1. BlogDetail ID:", id);
   const [reaction, setReaction] = useState(null);
+  const [selectedRating, setSelectedRating] = useState(0);
+  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [likes, setLikes] = useState(0);
+  const [dislikes, setDislikes] = useState(0);
+  const [isReactionSubmitting, setIsReactionSubmitting] = useState(false);
+  const queryClient = useQueryClient();
 
   const {
     data: blogResponse,
@@ -108,7 +154,61 @@ const BlogDetail = () => {
   });
 
   const blogData = blogResponse?.detailsNewsDto;
+  useEffect(() => {
+    if (!blogData) return;
 
+    if (blogData.currentUserIsLike) {
+      setReaction("like");
+    } else if (blogData.currentUserIsDissLike) {
+      setReaction("dislike");
+    } else {
+      setReaction(null);
+    }
+  }, [blogData]);
+
+  const handleRating = async (rating) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      toast.error("برای ثبت امتیاز ابتدا وارد حساب کاربری شوید");
+      setIsRatingModalOpen(false);
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await setNewsRating(id, rating);
+
+      if (response.data.success) {
+        setIsRatingModalOpen(false);
+        setSelectedRating(0);
+
+        toast.success(response.data.message || "امتیاز شما با موفقیت ثبت شد");
+
+        await queryClient.invalidateQueries({
+          queryKey: ["blogDetails", id],
+        });
+      } else {
+        toast.error(response.data.message || "ثبت امتیاز ناموفق بود");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "ثبت امتیاز ناموفق بود");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  const { data: newsCommentsResponse } = useQuery({
+    queryKey: ["NewsComments", id],
+    queryFn: async () => {
+      const response = await api.get(`/News/GetNewsComments?NewsId=${id}`);
+
+      return response.data;
+    },
+    enabled: Boolean(id),
+  });
+
+  console.log("News Comments API:", newsCommentsResponse);
   const comments = Array.isArray(blogResponse?.commentDtos)
     ? blogResponse.commentDtos
     : [];
@@ -137,40 +237,41 @@ const BlogDetail = () => {
     return <p className="p-5 text-center">اطلاعات بلاگ پیدا نشد.</p>;
   }
 
-  const initialReaction = blogData.currentUserIsLike
-    ? "like"
-    : blogData.currentUserIsDissLike
-      ? "dislike"
-      : null;
+  const handleReaction = async (type) => {
+    if (isReactionSubmitting) {
+      return;
+    }
 
-  const currentReaction = reaction === null ? initialReaction : reaction;
+    // if (reaction !== null) {
+    // toast.error("شما قبلاً برای این بلاگ واکنش ثبت کرده‌اید.");
+    // return;
+    // }
 
-  const likeDelta =
-    currentReaction === initialReaction
-      ? 0
-      : currentReaction === "like"
-        ? 1
-        : initialReaction === "like"
-          ? -1
-          : 0;
+    try {
+      setIsReactionSubmitting(true);
 
-  const dislikeDelta =
-    currentReaction === initialReaction
-      ? 0
-      : currentReaction === "dislike"
-        ? 1
-        : initialReaction === "dislike"
-          ? -1
-          : 0;
+      if (type === "like") {
+        await addNewsLike(id);
+      } else {
+        await addNewsDislike(id);
+      }
 
-  const handleReaction = (type) => {
-    setReaction((previous) => {
-      const active = previous === null ? initialReaction : previous;
+      setReaction(type);
 
-      return active === type ? null : type;
-    });
+      setLikes(0);
+      setDislikes(0);
+
+      await queryClient.invalidateQueries({
+        queryKey: ["blogDetails", id],
+      });
+
+      toast.success("نظر شما ثبت شد");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "ثبت واکنش ناموفق بود");
+    } finally {
+      setIsReactionSubmitting(false);
+    }
   };
-
   const tags =
     typeof blogData.keyword === "string"
       ? blogData.keyword
@@ -298,14 +399,14 @@ const BlogDetail = () => {
               </div>
 
               <div className="flex items-center gap-4 text-xs text-dark-gray">
-                {/* لایک */}
                 <button
                   type="button"
+                  disabled={isReactionSubmitting}
                   onClick={() => handleReaction("like")}
                   aria-label="پسندیدن بلاگ"
-                  aria-pressed={currentReaction === "like"}
-                  className={`flex items-center gap-1 transition ${
-                    currentReaction === "like"
+                  aria-pressed={reaction === "like"}
+                  className={`group flex items-center gap-1 transition ${
+                    reaction === "like"
                       ? "text-green-500"
                       : "hover:text-green-500"
                   }`}
@@ -314,28 +415,23 @@ const BlogDetail = () => {
                     src={Like}
                     alt=""
                     className={`h-5 w-5 object-contain transition ${
-                      currentReaction === "like"
+                      reaction === "like"
                         ? "[filter:brightness(0)_saturate(100%)_invert(48%)_sepia(79%)_saturate(500%)_hue-rotate(85deg)]"
-                        : ""
+                        : "group-hover:[filter:brightness(0)_saturate(100%)_invert(48%)_sepia(79%)_saturate(500%)_hue-rotate(85deg)]"
                     }`}
                   />
 
-                  <span>
-                    {Math.max(
-                      0,
-                      Number(blogData.currentLikeCount || 0) + likeDelta,
-                    )}
-                  </span>
+                  <span>{Number(blogData.currentLikeCount ?? 0) + likes}</span>
                 </button>
 
-                {/* دیسلایک */}
                 <button
                   type="button"
+                  disabled={isReactionSubmitting}
                   onClick={() => handleReaction("dislike")}
                   aria-label="نپسندیدن بلاگ"
-                  aria-pressed={currentReaction === "dislike"}
-                  className={`flex items-center gap-1 transition ${
-                    currentReaction === "dislike"
+                  aria-pressed={reaction === "dislike"}
+                  className={`group flex items-center gap-1 transition ${
+                    reaction === "dislike"
                       ? "text-red-500"
                       : "hover:text-red-500"
                   }`}
@@ -344,17 +440,14 @@ const BlogDetail = () => {
                     src={DissLike}
                     alt=""
                     className={`h-5 w-5 object-contain transition ${
-                      currentReaction === "dislike"
+                      reaction === "dislike"
                         ? "[filter:brightness(0)_saturate(100%)_invert(18%)_sepia(90%)_saturate(4000%)_hue-rotate(345deg)]"
-                        : ""
+                        : "group-hover:[filter:brightness(0)_saturate(100%)_invert(18%)_sepia(90%)_saturate(4000%)_hue-rotate(345deg)]"
                     }`}
                   />
 
                   <span>
-                    {Math.max(
-                      0,
-                      Number(blogData.currentDissLikeCount || 0) + dislikeDelta,
-                    )}
+                    {Number(blogData.currentDissLikeCount ?? 0) + dislikes}
                   </span>
                 </button>
               </div>
@@ -449,6 +542,19 @@ const BlogDetail = () => {
                         key={number}
                         src={getStarSrc(number, blogData.newsRate?.avg)}
                         alt=""
+                        onClick={() => {
+                          const token = localStorage.getItem("token");
+
+                          if (!token) {
+                            toast.error(
+                              "برای ثبت امتیاز ابتدا وارد حساب کاربری شوید",
+                            );
+                            return;
+                          }
+
+                          setSelectedRating(number);
+                          setIsRatingModalOpen(true);
+                        }}
                         className="h-5 w-5 object-contain sm:h-6 sm:w-6"
                       />
                     ))}
@@ -485,10 +591,75 @@ const BlogDetail = () => {
       </div>
 
       {/* کامنت‌های بلاگ */}
-      <CourseComment newsId={id} comments={comments} />
+      <BlogComment newsId={id} />
 
       {/* اسلایدر پایین صفحه */}
       <BlogDetailSlider />
+      {isRatingModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() => setIsRatingModalOpen(false)}
+        >
+          <div
+            dir="rtl"
+            className="w-full max-w-md rounded-3xl border border-purple-primary-bg bg-default-light p-6 shadow-2xl sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-center text-lg font-bold text-purple-color">
+              امتیاز شما به این بلاگ
+            </h2>
+
+            <p className="mt-3 text-center text-sm text-dark-gray">
+              میزان رضایت خودت از این بلاگ رو مشخص کن.
+            </p>
+
+            <div
+              dir="ltr"
+              className="mt-7 flex items-center justify-center gap-3"
+            >
+              {[1, 2, 3, 4, 5].map((number) => (
+                <img
+                  key={number}
+                  src={number <= selectedRating ? Star : GrayStar}
+                  alt={`${number} stars`}
+                  onClick={() =>
+                    setSelectedRating((prev) => (prev === number ? 0 : number))
+                  }
+                  className="h-9 w-9 cursor-pointer object-contain transition hover:scale-110 sm:h-11 sm:w-11"
+                />
+              ))}
+            </div>
+
+            <p className="mt-4 text-center text-sm font-medium text-purple-color">
+              {selectedRating === 0
+                ? "هنوز امتیازی انتخاب نکرده‌اید"
+                : `${selectedRating} از ۵ امتیاز`}
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRatingModalOpen(false);
+                  setSelectedRating(0);
+                }}
+                className="w-full rounded-full border border-purple-primary px-4 py-3 text-sm font-bold text-purple-primary transition hover:bg-purple-primary-bg"
+              >
+                فعلاً نمی‌خوام
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleRating(selectedRating)}
+                disabled={selectedRating === 0 || isSubmitting}
+                className="w-full rounded-full bg-purple-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-purple-secondary disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSubmitting ? "در حال ثبت..." : "ثبت امتیاز"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 };

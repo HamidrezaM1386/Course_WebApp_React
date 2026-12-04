@@ -12,10 +12,12 @@ import notificationIcon from "../assets/icon/dashboard/notification.svg";
 import peppeProfileIcon from "../assets/icon/dashboard/peppeProfile.svg";
 import logoIcon from "../assets/images/Logo.svg";
 import { useState } from "react";
+import { useProfileInfo } from "../queries/useProfile";
 
 const DashboardLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { data: profile } = useProfileInfo();
   const { logout } = useAuth();
 
   const handleLogout = () => {
@@ -136,14 +138,22 @@ const DashboardLayout = () => {
           </div>
           <div className="flex flex-row-reverse items-center gap-3">
             <div className="text-right text-default-black">
-              <p className="">باقر</p>
-              <p className="text-sm">دانشجو</p>
+              <p className="">
+                {profile?.fName} {profile?.lName}
+              </p>
+              <p className="text-sm">{profile?.roleName || "دانشجو"}</p>
             </div>
-            <img
-              src={peppeProfileIcon}
-              alt="profilePicture"
-              className="w-12 h-12 rounded-full bg-purple-primary/20"
-            />
+            {profile?.userPicture?.at(-1)?.puctureAddress ? (
+              <img
+                src={profile?.userPicture?.at(-1)?.puctureAddress}
+                alt="profilePicture"
+                className="w-12 h-12 rounded-full bg-purple-primary/20"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-purple-primary/20 flex items-center justify-center text-purple-primary font-[DanaNumberBold] text-xl">
+                {profile?.fName?.charAt(0) || "ب"}
+              </div>
+            )}
           </div>
         </header>
 

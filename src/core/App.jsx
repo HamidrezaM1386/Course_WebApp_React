@@ -5,7 +5,7 @@ import { AuthProvider } from "../context/AuthContext";
 
 function App() {
   // document.documentElement.classList.add("dark")
-
+ 
   return (
     <AuthProvider>
       <RouterProvider router={router} />
