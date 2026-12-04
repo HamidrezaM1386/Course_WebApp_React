@@ -5,6 +5,7 @@ import TopBahr from "../../assets/icon/landing/TopBahrIcon.png";
 import StarIcon from "../../assets/icon/landing/StarIcon.png";
 import { useLanguageSwitcher } from "@magic-translate/react";
 import { T } from "@magic-translate/react";
+import "../../style/index.css"
 const Hero = () => {
   const { currentLanguage } = useLanguageSwitcher();
   const isRtl = currentLanguage === "fa";
@@ -83,7 +84,7 @@ const Hero = () => {
                 min-[1440px]:text-[clamp(58px,calc(58px+(100vw-1440px)*0.052),84px)]
               "
             >
-              <h1 className="text-black">
+              <h1 className="text-black font-[KalamehNUmberBold]">
                 {currentLanguage === "fa" ? (
                   <>
                     آکادمی کدنویسی <span className="text-[#6246DF]">بحر</span>

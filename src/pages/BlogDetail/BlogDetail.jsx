@@ -29,13 +29,11 @@ import BlogDetailSlider from "../BlogDetail/BlogDetailSlider";
 import toast from "react-hot-toast";
 import BlogComment from "../BlogComment/BlogComment";
 
-// تبدیل امتیاز به عدد با یک رقم اعشار
 const formatRating = (rating) => {
   const value = Number(rating);
   return Number.isFinite(value) ? value.toFixed(1) : "0.0";
 };
 
-// تعیین تصویر ستاره بر اساس امتیاز
 const getStarSrc = (number, rating) => {
   const value = Number(rating);
 
@@ -48,7 +46,6 @@ const getStarSrc = (number, rating) => {
   return GrayStar;
 };
 
-// تبدیل تاریخ بر اساس زبان
 const formatDate = (date, isRtl) => {
   if (!date) return isRtl ? "نامشخص" : "Unknown";
 
@@ -61,9 +58,6 @@ const formatDate = (date, isRtl) => {
   return parsedDate.toLocaleDateString(isRtl ? "fa-IR" : "en-US");
 };
 
-// ==============================
-// Favorite Blog Button
-// ==============================
 
 const FavoriteBlogButton = ({ newsId }) => {
   const queryClient = useQueryClient();
@@ -140,10 +134,6 @@ const FavoriteBlogButton = ({ newsId }) => {
   );
 };
 
-// ==============================
-// API Functions
-// ==============================
-
 const setNewsRating = (newsId, rateNumber) => {
   return api.post("/News/NewsRate", undefined, {
     params: {
@@ -166,9 +156,7 @@ const addNewsDislike = (newsId) => {
   });
 };
 
-// ==============================
-// Blog Detail
-// ==============================
+
 
 const BlogDetail = () => {
   const { id } = useParams();
@@ -186,7 +174,6 @@ const BlogDetail = () => {
 
   const queryClient = useQueryClient();
 
-  // دریافت اطلاعات بلاگ
   const {
     data: blogResponse,
     isLoading,
@@ -205,7 +192,6 @@ const BlogDetail = () => {
 
   const blogData = blogResponse?.detailsNewsDto;
 
-  // تنظیم وضعیت لایک و دیسلایک
   useEffect(() => {
     if (!blogData) return;
 
@@ -218,7 +204,6 @@ const BlogDetail = () => {
     }
   }, [blogData]);
 
-  // امتیازدهی به بلاگ
   const handleRating = async (rating) => {
     const token = localStorage.getItem("token");
 
@@ -268,7 +253,6 @@ const BlogDetail = () => {
     }
   };
 
-  // دریافت کامنت‌های بلاگ
   const { data: newsCommentsResponse } = useQuery({
     queryKey: ["NewsComments", id],
 
@@ -329,7 +313,6 @@ const BlogDetail = () => {
     );
   }
 
-  // لایک و دیسلایک
   const handleReaction = async (type) => {
     if (isReactionSubmitting) {
       return;
@@ -366,7 +349,6 @@ const BlogDetail = () => {
     }
   };
 
-  // تگ‌های بلاگ
   const tags =
     typeof blogData.keyword === "string"
       ? blogData.keyword
@@ -375,7 +357,6 @@ const BlogDetail = () => {
           .filter(Boolean)
       : [];
 
-  // مشخصات بلاگ
   const details = [
     {
       icon: DasteBandi,
@@ -412,7 +393,6 @@ dir="rtl"
       className="mt-20 min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-background-default-bg px-4 py-6 text-default-black sm:px-6 lg:px-10 lg:py-10"
     >
       <div className="mx-auto w-full min-w-0 max-w-[1440px]">
-        {/* مسیر صفحه */}
         <nav
           aria-label={isRtl ? "مسیر صفحه" : "Breadcrumb"}
           className="mb-6 flex w-full min-w-0 flex-wrap items-center justify-center gap-2 text-xs text-dark-gray sm:mb-8"
@@ -441,7 +421,6 @@ dir="rtl"
         </nav>
 
         <div className="grid grid-cols-1 items-start gap-6 md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.58fr)] xl:gap-10">
-          {/* بخش اصلی بلاگ */}
           <section className="min-w-0">
             <header className="mb-5 sm:mb-7">
               <h1
@@ -465,7 +444,6 @@ dir="rtl"
               )}
             </header>
 
-            {/* تصویر بلاگ */}
             <div className="flex aspect-[1.35/1] w-full items-center justify-center overflow-hidden rounded-2xl bg-purple-primary-bg text-violet-700 sm:aspect-[1.55/1] lg:aspect-[1.65/1]">
               {imageAddress ? (
                 <img
@@ -497,7 +475,6 @@ dir="rtl"
               </span>
             </div>
 
-            {/* تگ‌ها و لایک */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 {tags.map((tag, index) => (
@@ -511,7 +488,6 @@ dir="rtl"
               </div>
 
               <div className="flex items-center gap-4 text-xs text-dark-gray">
-                {/* لایک */}
                 <button
                   type="button"
                   disabled={isReactionSubmitting}
@@ -539,7 +515,6 @@ dir="rtl"
                   </span>
                 </button>
 
-                {/* دیسلایک */}
                 <button
                   type="button"
                   disabled={isReactionSubmitting}
@@ -570,7 +545,6 @@ dir="rtl"
             </div>
           </section>
 
-          {/* مشخصات بلاگ */}
           <aside className="flex min-w-0 flex-col gap-5 sm:gap-6">
             <section className="w-full min-w-0 rounded-3xl border border-purple-primary-bg bg-default-light p-4 shadow-[0_8px_25px_rgba(98,70,223,0.12)] sm:px-7 sm:py-6 lg:px-8 lg:py-10">
               <h2 className="mb-5 text-base font-bold text-purple-color sm:mb-6 sm:text-lg">
@@ -610,7 +584,6 @@ dir="rtl"
 
               <FavoriteBlogButton key={id} newsId={id} />
 
-              {/* نویسنده بلاگ */}
               <div className="mt-4 flex items-center gap-3 rounded-full border border-light-gray bg-default-light p-2 shadow-[0_8px_25px_rgba(98,70,223,0.12)] sm:mt-5 sm:gap-4">
                 <img
                   src={blogData.addUserProfileImage || Ostad}
@@ -647,7 +620,6 @@ dir="rtl"
               </div>
             </section>
 
-            {/* امتیاز کاربران */}
             <section className="w-full min-w-0 rounded-3xl border border-purple-primary-bg bg-default-light p-4 shadow-[0_0_20px_rgba(98,70,223,0.12)] sm:p-5">
               <div className="grid grid-cols-2 items-start gap-2">
                 <div className="flex min-w-0 flex-col items-start gap-8">
@@ -704,7 +676,6 @@ dir="rtl"
             </section>
           </aside>
 
-          {/* متن اصلی مقاله */}
           <section className="min-w-0 rounded-3xl bg-default-light px-4 py-6 shadow-[0_0_24px_rgba(98,70,223,0.06)] sm:px-7 sm:py-8 lg:col-span-2 lg:px-8 lg:py-10">
             <h2 className="mb-5 text-xl font-bold text-purple-color sm:mb-6 sm:text-2xl lg:text-3xl">
               {isRtl ? "توضیحات" : "Description"}
@@ -725,13 +696,10 @@ dir="rtl"
         </div>
       </div>
 
-      {/* کامنت‌های بلاگ */}
       <BlogComment newsId={id} />
 
-      {/* اسلایدر پایین صفحه */}
       <BlogDetailSlider />
 
-      {/* مودال امتیازدهی */}
       {isRatingModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"

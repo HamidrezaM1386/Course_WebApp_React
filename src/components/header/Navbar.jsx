@@ -118,10 +118,38 @@ const Navbar = () => {
         </ul>
 
         <button
-          onClick={handleLanguageChange}
-          className="px-3 py-1.5 rounded-full border border-light-gray text-default-black"
+          type="button"
+          onClick={() => {
+            const nextLanguage = currentLanguage === "fa" ? "en" : "fa";
+            setLanguage(nextLanguage);
+            changeLanguage(nextLanguage);
+          }}
+          className="
+    group relative
+    flex items-center justify-center gap-2
+    px-3 py-1.5
+    rounded-full
+    bg-purple-primary
+    text-white text-sm font-semibold
+    cursor-pointer
+    transition-colors duration-200
+    hover:bg-purple-700
+    active:bg-purple-800
+  "
         >
-          {currentLanguage === "fa" ? "EN" : "FA"}
+          <span className="flex items-center gap-2">
+            <span
+              className="
+    text-base
+    transition-transform duration-700 ease-in-out
+    group-hover:rotate-[360deg]
+  "
+            >
+              🌐
+            </span>
+
+            <span>{currentLanguage === "fa" ? "English" : "فارسی"}</span>
+          </span>
         </button>
         <div className="flex justify-center gap-3">
           <button className="hover:opacity-80 transition-opacity cursor-pointer">
