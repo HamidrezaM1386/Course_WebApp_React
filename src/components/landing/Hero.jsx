@@ -3,14 +3,17 @@ import Avatar2 from "../../assets/icon/landing/Avatar2.png";
 import Laptop from "../../assets/images/LapTop.png";
 import TopBahr from "../../assets/icon/landing/TopBahrIcon.png";
 import StarIcon from "../../assets/icon/landing/StarIcon.png";
-
+import { useLanguage } from "../../context/LanguageProvider";
 const Hero = () => {
+  const { language, t } = useLanguage();
+  const isRtl = language === "fa";
   return (
     <section
-      dir="rtl"
+      dir={isRtl ? "rtl" : "ltr"}
       className="w-full overflow-hidden -translate-y-20 pt-24 md:pt-28 lg:pt-32"
     >
       <div
+        dir={isRtl ? "rtl" : "ltr"}
         className="
           mx-auto flex w-full max-w-[2000px] flex-col items-center
           gap-10 px-4 py-10

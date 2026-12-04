@@ -14,5 +14,21 @@
 "homeDescription": "Home page",
 "coursesDescription": "Explore courses",
 "blogsDescription": "Articles and blogs",
-"contactDescription": "Contact us"
+"contactDescription": "Contact us",
+
+
+
+
+
+  "heroModern": "Modern Learning",
+  "heroProgress": "Progress",
+  "heroFast": "Fast",
+  "heroTitle": "Coding Academy",
+  "heroBrand": "Bahr",
+  "heroDescription": "Bahr Academy provides specialized programming education for learners of all ages, from children to adults, with practical and up-to-date lessons.",
+  "heroStartLearning": "Start Learning!",
+  "heroViewCourses": "Explore Courses",
+  "heroActiveStudents": "Active Students",
+  "heroTopTeachers": "Top Instructors",
+"heroImageAlt": "Bahr Coding Academy"
 }

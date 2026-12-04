@@ -1,13 +1,19 @@
 import { NavLink } from "react-router-dom";
-import { useLanguage } from "../../context/LanguageProvider";
 
-const LinkNav = ({ titleKey, path }) => {
-  const { t } = useLanguage();
-
+const LinkNav = ({ title, path }) => {
   return (
     <li>
-      <NavLink to={path}>
-        {t(titleKey)}
+      <NavLink
+        to={path}
+        className={({ isActive }) =>
+          `transition-colors duration-200 pb-1.5 border-b-[2.5px] text-sm lg:text-base ${
+            isActive
+              ? "text-purple-primary font-bold border-purple-primary"
+              : "text-default-black font-medium border-transparent hover:text-purple-primary"
+          }`
+        }
+      >
+        {title}
       </NavLink>
     </li>
   );

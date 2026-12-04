@@ -1,37 +1,37 @@
-const navLinks = [
-  { id: 1, key: "home", path: "/" },
-  { id: 2, key: "courses", path: "/courses" },
-  { id: 3, key: "blogs", path: "/blogs" },
-  { id: 4, key: "about", path: "/about" },
-];
 
+const navLinks = [
+  { id: 1, title: "خانه", path: "/" },
+  { id: 2, title: "دوره‌ها", path: "/courses" },
+  { id: 3, title: "بلاگ‌ها", path: "/blogs" },
+  { id: 4, title: "درباره ما", path: "/about" },
+];
 export const navLinksMobile = [
   {
     id: 1,
-    key: "home",
+    title: "خانه",
     path: "/",
-    descriptionKey: "homeDescription",
+    description: "صفحه اصلی سایت",
     Icon: "src/assets/icon/header/home.png",
   },
   {
     id: 2,
-    key: "courses",
+    title: "دوره ها",
     path: "/courses",
-    descriptionKey: "coursesDescription",
+    description: "تماشی دوره های برگزار...",
     Icon: "src/assets/icon/header/book.png",
   },
   {
     id: 3,
-    key: "blogs",
+    title: "اخبار و مقالات",
     path: "/blogs",
-    descriptionKey: "blogsDescription",
+    description: "خبر های پژوهشگاه و ...",
     Icon: "src/assets/icon/header/news.png",
   },
   {
     id: 4,
-    key: "contact",
+    title: "ارتباط با ما",
     path: "/about",
-    descriptionKey: "contactDescription",
+    description: "",
     Icon: "src/assets/icon/header/phone.png",
   },
 ];

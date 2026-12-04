@@ -2,12 +2,10 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { navLinksMobile } from "./NavLinks";
 import { useAuth } from "../../context/AuthContext";
-import { useLanguage } from "../../context/LanguageProvider";
 
 const ResponsiveHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { isLoggedIn } = useAuth();
-  const { language, changeLanguage, t } = useLanguage();
 
   return (
     <>
@@ -17,32 +15,23 @@ const ResponsiveHeader = () => {
             <div className="flex justify-center items-center cursor-pointer px-3">
               <img
                 src="src/assets/icon/header/Logo.png"
-                alt={t("academyName")}
+                alt="آکادمی کد نویسی بحر"
                 className="w-13.5 h-14.25"
               />
             </div>
           </Link>
 
           <div className="flex items-center gap-3 px-2">
-            <button
-              onClick={() =>
-                changeLanguage(language === "fa" ? "en" : "fa")
-              }
-              className="px-2 py-1 rounded-full border border-light-gray text-default-black text-xs font-medium"
-            >
-              {language === "fa" ? "EN" : "FA"}
-            </button>
-
             {isLoggedIn ? (
               <Link to={"/dashboard"}>
                 <button className="bg-purple-primary text-default-light text-xs font-medium px-4 py-2.5 rounded-full shadow-lg shadow-purple-primary/40 cursor-pointer">
-                  {t("dashboard")}
+                  حساب کاربری
                 </button>
               </Link>
             ) : (
               <Link to={"/login"}>
                 <button className="bg-purple-primary text-default-light text-xs font-medium px-4 py-2.5 rounded-full shadow-lg shadow-purple-primary/40 cursor-pointer">
-                  {t("loginRegister")}
+                  ورود / ثبت نام
                 </button>
               </Link>
             )}
@@ -53,7 +42,7 @@ const ResponsiveHeader = () => {
             >
               <img
                 src="src/assets/icon/header/menu.png"
-                alt={t("menu")}
+                alt="منو"
                 className="w-6 h-10"
               />
             </button>
@@ -80,7 +69,7 @@ const ResponsiveHeader = () => {
           </div>
 
           <ul className="flex flex-col overflow-y-auto no-scrollbar flex-1 divide-y divide-gray-50/60 my-1">
-            {navLinksMobile.map(({ id, key, path, descriptionKey, Icon }) => (
+            {navLinksMobile.map(({ id, title, path, description, Icon }) => (
               <li key={id}>
                 <NavLink
                   to={path}
@@ -96,10 +85,10 @@ const ResponsiveHeader = () => {
                   <img src={Icon} alt="" className="w-6 h-6 shrink-0" />
 
                   <div className="flex flex-col">
-                    <span className="text-sm">{t(key)}</span>
-                    {descriptionKey && (
+                    <span className="text-sm">{title}</span>
+                    {description && (
                       <span className="text-[11px] text-gray-400 font-normal mt-0.5">
-                        {t(descriptionKey)}
+                        {description}
                       </span>
                     )}
                   </div>
@@ -112,12 +101,11 @@ const ResponsiveHeader = () => {
             <div className="flex items-center gap-2">
               <img
                 src="src/assets/icon/header/Logo.png"
-                alt={t("academyName")}
+                alt="لوگو"
                 className="w-8 h-8 object-contain"
               />
-
               <span className="font-bold text-purple-primary text-sm whitespace-nowrap">
-                {t("academyName")}
+                آکادمی کد نویسی بحر
               </span>
             </div>
 
@@ -126,7 +114,7 @@ const ResponsiveHeader = () => {
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Instagram"
+                aria-label="اینستاگرام"
               >
                 <img
                   src="src/assets/icon/header/instagram.png"
@@ -134,12 +122,11 @@ const ResponsiveHeader = () => {
                   className="w-5 h-5 hover:opacity-80 transition-opacity"
                 />
               </a>
-
               <a
                 href="https://t.me"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Telegram"
+                aria-label="تلگرام"
               >
                 <img
                   src="src/assets/icon/header/telegram.png"
