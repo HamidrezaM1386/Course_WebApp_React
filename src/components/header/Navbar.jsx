@@ -5,9 +5,15 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { getCoursesWithPagination } from "../../service/Course";
+import { useLanguage } from "../../context/LanguageProvider";
 
 const normalize = (text = "") =>
-  text.toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\s\u200c]+/g, " ").trim();
+  text
+    .toLowerCase()
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[\s\u200c]+/g, " ")
+    .trim();
 
 const searchCourses = async (query) => {
   const courses = [];
@@ -36,6 +42,7 @@ const Navbar = () => {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const { isLoggedIn } = useAuth();
+  const { language, changeLanguage, t } = useLanguage();
   const query = normalize(search);
   const isTyping = query !== debouncedSearch;
 
@@ -45,7 +52,11 @@ const Navbar = () => {
     return () => clearTimeout(timeout);
   }, [showSearch, query]);
 
-  const { data: results = [], isLoading, isError } = useQuery({
+  const {
+    data: results = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["navbar-search-courses", debouncedSearch],
     queryFn: () => searchCourses(debouncedSearch),
     enabled: showSearch && Boolean(query) && !isTyping,
@@ -78,17 +89,22 @@ const Navbar = () => {
               className="w-11.5 h-12"
             />
             <span className="font-bold text-purple-primary text-xl">
-              آکادمی کد نویسی بحر
+              {t("academyName")}
             </span>
           </div>
         </Link>
 
         <ul className="flex items-center gap-8 text-default-black font-medium text-sm">
           {navLinks.map((item) => (
-            <LinkNav key={item.id} title={item.title} path={item.path} />
+            <LinkNav key={item.id} titleKey={item.key} path={item.path} />
           ))}
         </ul>
-
+        <button
+          onClick={() => changeLanguage(language === "fa" ? "en" : "fa")}
+          className="px-3 py-1.5 rounded-full border border-light-gray text-default-black text-sm font-medium hover:bg-light-gray/30 transition"
+        >
+          {language === "fa" ? "EN" : "FA"}
+        </button>
         <div className=" flex justify-center gap-3">
           <button className="hover:opacity-80 transition-opacity cursor-pointer">
             <img
@@ -145,7 +161,11 @@ const Navbar = () => {
                   className="w-full px-5 py-4 rounded-xl outline-none border border-light-gray text-default-black bg-default-light"
                 />
                 {query && (
-                  <div className="mt-3 text-sm text-default-black" dir="rtl" aria-live="polite">
+                  <div
+                    className="mt-3 text-sm text-default-black"
+                    dir="rtl"
+                    aria-live="polite"
+                  >
                     {isTyping || isLoading ? (
                       <p>در حال دریافت دوره‌ها...</p>
                     ) : isError ? (
@@ -161,7 +181,9 @@ const Navbar = () => {
                             >
                               <p className="font-medium">{course.title}</p>
                               {course.teacherName && (
-                                <p className="mt-1 text-xs text-medium-gray">{course.teacherName}</p>
+                                <p className="mt-1 text-xs text-medium-gray">
+                                  {course.teacherName}
+                                </p>
                               )}
                             </Link>
                           </li>
@@ -178,13 +200,13 @@ const Navbar = () => {
           {isLoggedIn ? (
             <Link to={"/dashboard"}>
               <button className="bg-purple-primary text-white px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
-                حساب کاربری
+                {t("dashboard")}
               </button>
             </Link>
           ) : (
             <Link to={"/login"}>
               <button className="bg-purple-primary text-white px-6 py-2.5 rounded-full font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap shadow-md shadow-purple-primary cursor-pointer">
-                ورود / ثبت نام
+                {t("loginRegister")}{" "}
               </button>
             </Link>
           )}

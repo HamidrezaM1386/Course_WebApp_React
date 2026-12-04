@@ -12,14 +12,13 @@ import Like from "../../assets/icon/course detail/Like.png";
 import DissLike from "../../assets/icon/course detail/DissLike.png";
 import ManPC from "../../assets/images/ManPC.png";
 import GrayStar from "../../assets/icon/course detail/GrayStar.png";
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../../service/api";
 import { useParams, Link } from "react-router-dom";
 import CourseDetailSlider from "./CourseDetailSlider";
-import CourseComment from "../../pages/Comment/CourseComment"
-
-
+import CourseComment from "../../pages/Comment/CourseComment";
+import toast from "react-hot-toast";
 const course = {
   title: "دوره تخصصی ری‌اکت جی اس",
   subtitle:
@@ -48,52 +47,120 @@ const formatRating = (rating) => {
   return value.toFixed(1);
 };
 
-const getStarSrc = (n, rating) => {
-  const value = Math.round(Number(rating) * 2) / 2;
+const getStarSrc = (number, rating) => {
+  const value = Number(rating);
 
-  if (value >= n) return Star;
-  if (value === n - 0.5) return HalfStar;
+  if (!Number.isFinite(value)) return GrayStar;
+
+  if (value >= number) return Star;
+
+  if (value > number - 1) return HalfStar;
 
   return GrayStar;
 };
 
-const CourseDetail = () => {
- 
+const setCourseRating = (courseId, rateNumber) => {
+  return api.post("/Course/SetCourseRating", undefined, {
+    params: {
+      CourseId: courseId,
+      RateNumber: rateNumber,
+    },
+    transformRequest: [(data) => data],
+  });
+};
 
+const addCourseLike = (courseId) => {
+  return api.post("/Course/addCourseLike", undefined, {
+    params: {
+      CourseId: courseId,
+    },
+    transformRequest: [(data) => data],
+  });
+};
+const addCourseDislike = (courseId) => {
+  return api.post("/Course/AddCourseDissLike", undefined, {
+    params: {
+      CourseId: courseId,
+    },
+    transformRequest: [(data) => data],
+  });
+};
+const CourseDetail = () => {
+  const { id } = useParams();
   // States
-  const [reaction, setReaction] = useState(null);
+
+  const [reaction, setReaction] = useState(() => {
+    const savedReaction = localStorage.getItem(`courseReaction-${id}`);
+    return savedReaction || null;
+  });
   const [likes, setLikes] = useState(0);
   const [dislikes, setDislikes] = useState(0);
- 
+  const [selectedRating, setSelectedRating] = useState(0);
+  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
+  const [isReactionSubmitting, setIsReactionSubmitting] = useState(false);
   // Reaction
-  const handleReaction = (type) => {
+  const handleReaction = async (type) => {
     if (reaction === type) {
-      setReaction(null);
-
-      if (type === "like") {
-        setLikes(0);
-      } else {
-        setDislikes(0);
-      }
-
       return;
     }
+    try {
+      setIsReactionSubmitting(true);
+      if (type === "like") {
+        await addCourseLike(id);
+      } else {
+        await addCourseDislike(id);
+      }
 
-    setReaction(type);
+      setReaction(type);
 
-    if (type === "like") {
-      setLikes(1);
-      setDislikes(0);
-    } else {
-      setDislikes(1);
-      setLikes(0);
+      localStorage.setItem(`courseReaction-${id}`, type);
+
+      await queryClient.invalidateQueries({
+        queryKey: ["courseDetails", id],
+      });
+      toast.success("نظر شما ثبت شد");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "ثبت واکنش ناموفق بود");
+    } finally {
+      setIsReactionSubmitting(false);
     }
   };
 
-  // Course ID
-  const { id } = useParams();
+  const handleRating = async (rating) => {
+    const token = localStorage.getItem("token");
 
-  console.log("COURSE ID:", id);
+    if (!token) {
+      toast.error("برای ثبت امتیاز ابتدا وارد حساب کاربری شوید");
+      setIsRatingModalOpen(false);
+      return;
+    }
+    setIsSubmitting(true);
+
+    try {
+      const response = await setCourseRating(id, rating);
+
+      if (response.data.success) {
+        setSelectedRating(rating);
+
+        setIsRatingModalOpen(false);
+
+        toast.success("امتیاز شما با موفقیت ثبت شد");
+
+        await queryClient.invalidateQueries({
+          queryKey: ["courseDetails", id],
+        });
+      } else {
+        toast.error(response.data.message || "ثبت امتیاز ناموفق بود");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "ثبت امتیاز ناموفق بود");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  // Course ID
 
   // Get Course Details
   const {
@@ -116,6 +183,15 @@ const CourseDetail = () => {
     enabled: !!id,
   });
 
+  useEffect(() => {
+    if (!courseData) return;
+
+    const savedReaction = localStorage.getItem(`courseReaction-${id}`);
+
+    if (savedReaction) {
+      setReaction(savedReaction);
+    }
+  }, [courseData, id]);
   // Loading
   if (loading) {
     return (
@@ -242,10 +318,11 @@ const CourseDetail = () => {
               <div className="flex items-center gap-4 text-xs text-dark-gray">
                 <button
                   type="button"
+                  disabled={isReactionSubmitting}
                   onClick={() => handleReaction("like")}
                   aria-label="پسندیدن دوره"
                   aria-pressed={reaction === "like"}
-                  className={`flex items-center gap-1 transition ${
+                  className={`group flex items-center gap-1 transition ${
                     reaction === "like"
                       ? "text-green-500"
                       : "hover:text-green-500"
@@ -257,18 +334,20 @@ const CourseDetail = () => {
                     className={`h-5 w-5 object-contain transition ${
                       reaction === "like"
                         ? "[filter:brightness(0)_saturate(100%)_invert(48%)_sepia(79%)_saturate(500%)_hue-rotate(85deg)]"
-                        : ""
+                        : "group-hover:[filter:brightness(0)_saturate(100%)_invert(48%)_sepia(79%)_saturate(500%)_hue-rotate(85deg)]"
                     }`}
                   />
+
                   <span>{Number(courseData.likeCount || 0) + likes}</span>
                 </button>
 
                 <button
                   type="button"
+                  disabled={isReactionSubmitting}
                   onClick={() => handleReaction("dislike")}
                   aria-label="نپسندیدن دوره"
                   aria-pressed={reaction === "dislike"}
-                  className={`flex items-center gap-1 transition ${
+                  className={`group flex items-center gap-1 transition ${
                     reaction === "dislike"
                       ? "text-red-500"
                       : "hover:text-red-500"
@@ -280,9 +359,10 @@ const CourseDetail = () => {
                     className={`h-5 w-5 object-contain transition ${
                       reaction === "dislike"
                         ? "[filter:brightness(0)_saturate(100%)_invert(18%)_sepia(90%)_saturate(4000%)_hue-rotate(345deg)]"
-                        : ""
+                        : "group-hover:[filter:brightness(0)_saturate(100%)_invert(18%)_sepia(90%)_saturate(4000%)_hue-rotate(345deg)]"
                     }`}
                   />
+
                   <span>
                     {Number(courseData.dissLikeCount || 0) + dislikes}
                   </span>
@@ -379,7 +459,20 @@ const CourseDetail = () => {
                         key={number}
                         src={getStarSrc(number, courseData.courseRate)}
                         alt=""
-                        className="h-5 w-5 object-contain sm:h-6 sm:w-6"
+                        onClick={() => {
+                          const token = localStorage.getItem("token");
+
+                          if (!token) {
+                            toast.error(
+                              "برای ثبت امتیاز ابتدا وارد حساب کاربری شوید",
+                            );
+                            return;
+                          }
+
+                          setSelectedRating(number);
+                          setIsRatingModalOpen(true);
+                        }}
+                        className="h-5 w-5 cursor-pointer object-contain sm:h-6 sm:w-6"
                       />
                     ))}
                   </div>
@@ -391,7 +484,7 @@ const CourseDetail = () => {
                   </span>
 
                   <p className="text-xs text-dark-gray sm:text-sm">
-                    {formatRating(courseData.courseRate)} امتیاز{" "}
+                    {formatRating(courseData.courseRate)} امتیاز
                   </p>
                 </div>
               </div>
@@ -412,8 +505,71 @@ const CourseDetail = () => {
         </div>
       </div>
 
-     <CourseComment/>
+      <CourseComment courseId={id}/>
       <CourseDetailSlider />
+
+      {isRatingModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() => setIsRatingModalOpen(false)}
+        >
+          <div
+            dir="rtl"
+            className="w-full max-w-md rounded-3xl border border-purple-primary-bg bg-default-light p-6 shadow-2xl sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-center text-lg font-bold text-purple-color">
+              امتیاز شما به این دوره
+            </h2>
+
+            <p className="mt-3 text-center text-sm text-dark-gray">
+              میزان رضایت خودت از این دوره رو مشخص کن.
+            </p>
+
+            <div
+              dir="ltr"
+              className="mt-7 flex items-center justify-center gap-3"
+            >
+              {[1, 2, 3, 4, 5].map((number) => (
+                <img
+                  key={number}
+                  src={number <= selectedRating ? Star : GrayStar}
+                  alt={`${number} stars`}
+                  onClick={() =>
+                    setSelectedRating((prev) => (prev === number ? 0 : number))
+                  }
+                  className="h-9 w-9 cursor-pointer object-contain transition hover:scale-110 sm:h-11 sm:w-11"
+                />
+              ))}
+            </div>
+
+            <p className="mt-4 text-center text-sm font-medium text-purple-color">
+              {selectedRating === 0
+                ? "هنوز امتیازی انتخاب نکرده‌اید"
+                : ` ${selectedRating} از ۵ امتیاز`}
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setIsRatingModalOpen(false)}
+                className="w-full rounded-full border border-purple-primary px-4 py-3 text-sm font-bold text-purple-primary transition hover:bg-purple-primary-bg"
+              >
+                فعلاً نمی‌خوام
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleRating(selectedRating)}
+                disabled={selectedRating === 0 || isSubmitting}
+                className="w-full rounded-full bg-purple-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-purple-secondary disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSubmitting ? "در حال ثبت..." : "ثبت امتیاز"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 };

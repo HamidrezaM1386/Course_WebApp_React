@@ -1,0 +1,18 @@
+{
+  "welcome": "Welcome",
+  "home": "Home",
+  "courses": "Courses",
+  "about": "About Us",
+  "contact": "Contact Us",
+  "login": "Login",
+  "register": "Register",
+  "blogs":"Blogs",
+  "dashboard": "Dashboard",
+"loginRegister": "Login / Register",
+"academyName": "Bahr Coding Academy",
+"menu": "Menu",
+"homeDescription": "Home page",
+"coursesDescription": "Explore courses",
+"blogsDescription": "Articles and blogs",
+"contactDescription": "Contact us"
+}

@@ -1,0 +1,18 @@
+{
+  "welcome": "خوش آمدید",
+  "home": "خانه",
+  "courses": "دوره‌ها",
+  "about": "درباره ما",
+  "contact": "تماس با ما",
+  "login": "ورود",
+  "register": "ثبت نام",
+  "blogs": "بلاگ ها",
+  "dashboard": "حساب کاربری",
+  "loginRegister": "ورود / ثبت نام",
+  "academyName": "آکادمی کدنویسی بحر",
+  "menu": "منو",
+  "homeDescription": "صفحه اصلی",
+  "coursesDescription": "مشاهده دوره‌های آموزشی",
+  "blogsDescription": "مطالب و مقالات",
+  "contactDescription": "راه‌های ارتباطی"
+}
