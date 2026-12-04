@@ -1,16 +1,14 @@
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import React, { useState } from "react";
-import api from "../../service/api";
 import { Formik, Form, Field } from "formik";
 import * as yup from "yup";
 import toast from "react-hot-toast";
+
+import api from "../../service/api";
 import Like from "../../assets/icon/course detail/Like.png";
 import DissLike from "../../assets/icon/course detail/DissLike.png";
 
-const validationSchema = yup.object({
-  Title: yup.string().trim().required("لطفاً عنوان نظر را وارد کنید"),
-  Describe: yup.string().trim().required("لطفاً متن نظر را وارد کنید"),
-});
+import { T, useLanguageSwitcher } from "@magic-translate/react";
 
 const getCurrentUser = () => {
   try {
@@ -24,13 +22,34 @@ const getCurrentUser = () => {
   }
 };
 
-// فعلاً مقدار IP در اینجا خالی است؛ اگر API آن را اجباری اعتبارسنجی کند
-// باید مقدار واقعی مورد انتظار بک‌اند را به این متغیر بدهیم.
 const userIpAddress = "";
 
 const BlogReplies = ({ newsId, commentId }) => {
   const queryClient = useQueryClient();
   const currentUserId = getCurrentUser();
+
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
+  const validationSchema = yup.object({
+    Title: yup
+      .string()
+      .trim()
+      .required(
+        isRtl
+          ? "لطفاً عنوان پاسخ را وارد کنید"
+          : "Please enter a reply title"
+      ),
+
+    Describe: yup
+      .string()
+      .trim()
+      .required(
+        isRtl
+          ? "لطفاً متن پاسخ را وارد کنید"
+          : "Please enter your reply"
+      ),
+  });
 
   const {
     data: replies = [],
@@ -41,50 +60,26 @@ const BlogReplies = ({ newsId, commentId }) => {
     queryKey: ["BlogReplies", newsId, commentId],
 
     queryFn: async () => {
-      console.log("========== GET REPLIES ==========");
-      console.log("newsId:", newsId);
-      console.log("commentId:", commentId);
-
       if (!commentId) {
-        throw new Error("شناسه کامنت اصلی وجود ندارد");
-      }
-
-      try {
-        const response = await api.get(
-          `/News/GetRepliesComments?Id=${commentId}`,
+        throw new Error(
+          isRtl
+            ? "شناسه کامنت اصلی وجود ندارد"
+            : "Parent comment ID is missing"
         );
-
-        console.log("GET STATUS:", response.status);
-        console.log("GET RESPONSE:", response.data);
-
-        const result = response.data;
-
-        if (Array.isArray(result)) {
-          return result;
-        }
-
-        if (Array.isArray(result?.data)) {
-          return result.data;
-        }
-
-        if (Array.isArray(result?.items)) {
-          return result.items;
-        }
-
-        if (Array.isArray(result?.data?.items)) {
-          return result.data.items;
-        }
-
-        console.warn("ساختار پاسخ API آرایه نیست:", result);
-        return [];
-      } catch (error) {
-        console.error("GET REPLIES ERROR:", error);
-        console.error("GET ERROR STATUS:", error.response?.status);
-        console.error("GET ERROR DATA:", error.response?.data);
-        console.error("GET ERROR URL:", error.config?.url);
-
-        throw error;
       }
+
+      const response = await api.get(
+        `/News/GetRepliesComments?Id=${commentId}`
+      );
+
+      const result = response.data;
+
+      if (Array.isArray(result)) return result;
+      if (Array.isArray(result?.data)) return result.data;
+      if (Array.isArray(result?.items)) return result.items;
+      if (Array.isArray(result?.data?.items)) return result.data.items;
+
+      return [];
     },
 
     enabled: Boolean(newsId && commentId),
@@ -92,18 +87,20 @@ const BlogReplies = ({ newsId, commentId }) => {
 
   const { mutate: addReply, isPending: isReplyPending } = useMutation({
     mutationFn: async (values) => {
-      console.log("========== CREATE REPLY ==========");
-      console.log("newsId:", newsId);
-      console.log("commentId:", commentId);
-      console.log("currentUserId:", currentUserId);
-      console.log("form values:", values);
-
       if (!newsId || !commentId) {
-        throw new Error("شناسه خبر یا کامنت معتبر نیست");
+        throw new Error(
+          isRtl
+            ? "شناسه خبر یا کامنت معتبر نیست"
+            : "Invalid news or comment ID"
+        );
       }
 
       if (!currentUserId) {
-        throw new Error("شناسه کاربر پیدا نشد؛ دوباره وارد حساب شو");
+        throw new Error(
+          isRtl
+            ? "شناسه کاربر پیدا نشد؛ دوباره وارد حساب شو"
+            : "User ID not found. Please log in again."
+        );
       }
 
       const payload = {
@@ -115,37 +112,27 @@ const BlogReplies = ({ newsId, commentId }) => {
         userId: currentUserId,
       };
 
-      console.log("CREATE REPLY PAYLOAD:", payload);
+      const response = await api.post(
+        "/News/CreateNewsReplyComment",
+        payload
+      );
 
-      try {
-        const response = await api.post(
-          "/News/CreateNewsReplyComment",
-          payload,
+      if (response.data?.success === false) {
+        throw new Error(
+          response.data?.message ||
+            (isRtl
+              ? "ثبت پاسخ توسط سرور ناموفق بود"
+              : "The server failed to submit your reply")
         );
-
-        console.log("POST STATUS:", response.status);
-        console.log("POST RESPONSE:", response.data);
-
-        if (response.data?.success === false) {
-          throw new Error(
-            response.data?.message || "ثبت پاسخ توسط سرور ناموفق بود",
-          );
-        }
-
-        return response.data;
-      } catch (error) {
-        console.error("POST REPLY ERROR:", error);
-        console.error("POST ERROR STATUS:", error.response?.status);
-        console.error("POST ERROR DATA:", error.response?.data);
-        console.error("POST ERROR URL:", error.config?.url);
-        console.error("POST ERROR PAYLOAD:", error.config?.data);
-
-        throw error;
       }
+
+      return response.data;
     },
 
     onSuccess: () => {
-      toast.success("پاسخ شما ثبت شد");
+      toast.success(
+        isRtl ? "پاسخ شما ثبت شد" : "Your reply has been submitted"
+      );
 
       queryClient.invalidateQueries({
         queryKey: ["BlogReplies", newsId, commentId],
@@ -153,41 +140,64 @@ const BlogReplies = ({ newsId, commentId }) => {
     },
 
     onError: (error) => {
-      console.error("FINAL REPLY ERROR:", error);
-
       toast.error(
-        error.response?.data?.message || error.message || "خطا در ثبت پاسخ",
+        error.response?.data?.message ||
+          error.message ||
+          (isRtl ? "خطا در ثبت پاسخ" : "Failed to submit reply")
       );
     },
   });
 
   return (
-    <div className="mt-4 space-y-3 border-r-2 border-purple-primary pr-4">
+    <div
+      dir={isRtl ? "rtl" : "ltr"}
+      className={`mt-4 space-y-3 border-purple-primary ${
+        isRtl ? "border-r-2 pr-4" : "border-l-2 pl-4"
+      }`}
+    >
       {isLoading && (
-        <p className="text-sm text-gray-500">در حال دریافت پاسخ‌ها...</p>
+        <p className="text-sm text-gray-500">
+          {isRtl ? "در حال دریافت پاسخ‌ها..." : "Loading replies..."}
+        </p>
       )}
 
       {isError && (
         <p className="text-sm text-red-500">
-          دریافت پاسخ‌ها ناموفق بود: {error?.message}
+          {isRtl
+            ? "دریافت پاسخ‌ها ناموفق بود:"
+            : "Failed to load replies:"}{" "}
+          {error?.message}
         </p>
       )}
 
       {!isLoading && !isError && replies.length === 0 && (
-        <p className="text-sm text-gray-500">پاسخی یافت نشد.</p>
+        <p className="text-sm text-gray-500">
+          {isRtl ? "پاسخی یافت نشد." : "No replies found."}
+        </p>
       )}
+
       {replies.map((reply) => (
         <div
           key={reply.id}
           className="rounded-xl border border-gray-400/40 bg-default-gray p-4 shadow-sm"
         >
           <p className="font-semibold text-sm">
-            {reply.userFullName || reply.author || "کاربر"}
+            <T key={`${currentLanguage}-${reply.userFullName || reply.author}`}>
+              {reply.userFullName || reply.author || (isRtl ? "کاربر" : "User")}
+            </T>
           </p>
 
-          <p className="mt-2 text-sm">{reply.title}</p>
+          <p className="mt-2 text-sm">
+            <T key={`${currentLanguage}-${reply.title}`}>
+              {reply.title}
+            </T>
+          </p>
 
-          <p className="mt-1 text-sm leading-7">{reply.describe}</p>
+          <p className="mt-1 text-sm leading-7">
+            <T key={`${currentLanguage}-${reply.describe}`}>
+              {reply.describe}
+            </T>
+          </p>
         </div>
       ))}
 
@@ -199,7 +209,11 @@ const BlogReplies = ({ newsId, commentId }) => {
         validationSchema={validationSchema}
         onSubmit={(values, { resetForm }) => {
           if (!currentUserId) {
-            toast.error("ابتدا وارد حساب کاربری شوید");
+            toast.error(
+              isRtl
+                ? "ابتدا وارد حساب کاربری شوید"
+                : "Please log in first"
+            );
             return;
           }
 
@@ -214,8 +228,8 @@ const BlogReplies = ({ newsId, commentId }) => {
           <Form className="mt-4 space-y-3">
             <Field
               name="Title"
-              placeholder="عنوان پاسخ..."
-              className="w-full rounded-xl border border-light-gray bg-default-light p-3 text-sm"
+              placeholder={isRtl ? "عنوان پاسخ..." : "Reply title..."}
+              className="w-full rounded-xl border border-light-gray bg-default-light p-3 text-sm outline-none focus:border-purple-primary"
             />
 
             {errors.Title && touched.Title && (
@@ -226,8 +240,10 @@ const BlogReplies = ({ newsId, commentId }) => {
               as="textarea"
               name="Describe"
               rows={3}
-              placeholder="پاسخت رو بنویس..."
-              className="w-full resize-none rounded-xl border border-light-gray bg-default-light p-3 text-sm"
+              placeholder={
+                isRtl ? "پاسخت رو بنویس..." : "Write your reply..."
+              }
+              className="w-full resize-none rounded-xl border border-light-gray bg-default-light p-3 text-sm outline-none focus:border-purple-primary"
             />
 
             {errors.Describe && touched.Describe && (
@@ -239,7 +255,13 @@ const BlogReplies = ({ newsId, commentId }) => {
               disabled={isReplyPending}
               className="rounded-xl bg-purple-primary px-5 py-2 text-sm font-bold text-white disabled:opacity-50"
             >
-              {isReplyPending ? "در حال ارسال..." : "ارسال پاسخ"}
+              {isReplyPending
+                ? isRtl
+                  ? "در حال ارسال..."
+                  : "Sending..."
+                : isRtl
+                  ? "ارسال پاسخ"
+                  : "Submit Reply"}
             </button>
           </Form>
         )}
@@ -249,10 +271,31 @@ const BlogReplies = ({ newsId, commentId }) => {
 };
 
 const BlogComment = ({ newsId }) => {
-  console.log("2. BlogComment newsId:", newsId);
   const queryClient = useQueryClient();
   const currentUserId = getCurrentUser();
 
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
+  const validationSchema = yup.object({
+    Title: yup
+      .string()
+      .trim()
+      .required(
+        isRtl
+          ? "لطفاً عنوان نظر را وارد کنید"
+          : "Please enter a comment title"
+      ),
+
+    Describe: yup
+      .string()
+      .trim()
+      .required(
+        isRtl
+          ? "لطفاً متن نظر را وارد کنید"
+          : "Please enter your comment"
+      ),
+  });
 
   // دریافت کامنت‌های بلاگ
   const {
@@ -261,16 +304,21 @@ const BlogComment = ({ newsId }) => {
     isError,
   } = useQuery({
     queryKey: ["BlogComments", newsId],
+
     queryFn: async () => {
-      const response = await api.get(`/News/GetNewsComments?NewsId=${newsId}`);
+      const response = await api.get(
+        `/News/GetNewsComments?NewsId=${newsId}`
+      );
 
       const result = response.data;
+
       return Array.isArray(result)
         ? result
         : Array.isArray(result?.data)
           ? result.data
           : [];
     },
+
     enabled: Boolean(newsId),
   });
 
@@ -287,21 +335,32 @@ const BlogComment = ({ newsId }) => {
 
       return response.data;
     },
+
     onSuccess: (data) => {
       if (data?.success === false) {
-        toast.error(data.message || "ثبت کامنت ناموفق بود");
+        toast.error(
+          data.message ||
+            (isRtl ? "ثبت کامنت ناموفق بود" : "Failed to submit comment")
+        );
         return;
       }
 
-      toast.success("کامنت شما بعد از تایید توسط ادمین نمایش داده خواهد شد");
+      toast.success(
+        isRtl
+          ? "کامنت شما بعد از تایید توسط ادمین نمایش داده خواهد شد"
+          : "Your comment will be displayed after admin approval"
+      );
 
       queryClient.invalidateQueries({
         queryKey: ["BlogComments", newsId],
       });
     },
+
     onError: (error) => {
       toast.error(
-        error.response?.data?.message || error.message || "خطا در ارسال کامنت",
+        error.response?.data?.message ||
+          error.message ||
+          (isRtl ? "خطا در ارسال کامنت" : "Failed to send comment")
       );
     },
   });
@@ -309,66 +368,96 @@ const BlogComment = ({ newsId }) => {
   // لایک و دیسلایک
   const { mutate: changeCommentEmotion, isPending: isEmotionPending } =
     useMutation({
-      mutationFn: async ({ commentId, action, isRemoving, deleteEntityId }) => {
+      mutationFn: async ({
+        commentId,
+        action,
+        isRemoving,
+        deleteEntityId,
+      }) => {
         if (isRemoving) {
           if (!deleteEntityId) {
-            throw new Error("شناسه واکنش برای حذف در اطلاعات کامنت موجود نیست");
+            throw new Error(
+              isRtl
+                ? "شناسه واکنش برای حذف در اطلاعات کامنت موجود نیست"
+                : "Reaction ID required for deletion was not found"
+            );
           }
 
-          const response = await api.delete("/News/DeleteCommentLikeNews", {
-            data: {
-              deleteEntityId,
-            },
-          });
+          const response = await api.delete(
+            "/News/DeleteCommentLikeNews",
+            {
+              data: {
+                deleteEntityId,
+              },
+            }
+          );
 
           return response.data;
         }
 
         const response = await api.post(
-          `/News/CommentLike/${commentId}?LikeType=${action === "like"}`,
+          `/News/CommentLike/${commentId}?LikeType=${action === "like"}`
         );
 
         return response.data;
       },
+
       onSuccess: (_, variables) => {
         toast.success(
-          variables.isRemoving ? "نظر شما حذف شد" : "نظر شما با موفقیت ثبت شد",
+          variables.isRemoving
+            ? isRtl
+              ? "نظر شما حذف شد"
+              : "Your reaction has been removed"
+            : isRtl
+              ? "نظر شما با موفقیت ثبت شد"
+              : "Your reaction has been submitted"
         );
 
         queryClient.invalidateQueries({
           queryKey: ["BlogComments", newsId],
         });
       },
+
       onError: (error) => {
         toast.error(
-          error.response?.data?.message || error.message || "خطا در ثبت واکنش",
+          error.response?.data?.message ||
+            error.message ||
+            (isRtl ? "خطا در ثبت واکنش" : "Failed to submit reaction")
         );
       },
     });
 
- 
   return (
-    <section className="mt-12 w-full" dir="rtl">
+    <section className="mt-12 w-full" dir={isRtl ? "rtl" : "ltr"}>
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-default-black">نظرات کاربران</h2>
+        <h2 className="text-xl font-bold text-default-black">
+          {isRtl ? "نظرات کاربران" : "User Comments"}
+        </h2>
+
         <p className="mt-2 text-sm text-default-black">
-          نظرات کاربران درباره این بلاگ
+          {isRtl
+            ? "نظرات کاربران درباره این بلاگ"
+            : "User comments about this blog"}
         </p>
       </div>
 
-      {/* فرم ثبت کامنت */}
       <Formik
         initialValues={{ Title: "", Describe: "" }}
         validationSchema={validationSchema}
         onSubmit={(values, { resetForm }) => {
-          console.log("3. Submit newsId:", newsId);
           if (!newsId) {
-            toast.error("شناسه بلاگ معتبر نیست");
+            toast.error(
+              isRtl ? "شناسه بلاگ معتبر نیست" : "Invalid blog ID"
+            );
             return;
           }
 
           if (!currentUserId) {
-            toast.error("ابتدا وارد حساب کاربری شوید");
+            toast.error(
+              isRtl
+                ? "ابتدا وارد حساب کاربری شوید"
+                : "Please log in first"
+            );
             return;
           }
 
@@ -384,13 +473,13 @@ const BlogComment = ({ newsId }) => {
         {({ errors, touched }) => (
           <Form className="rounded-2xl border border-light-gray bg-default-light p-5 shadow-sm">
             <h3 className="mb-5 text-base font-bold text-default-black">
-              ثبت نظر جدید
+              {isRtl ? "ثبت نظر جدید" : "Add a New Comment"}
             </h3>
 
             <Field
               name="Title"
               type="text"
-              placeholder="عنوان نظر..."
+              placeholder={isRtl ? "عنوان نظر..." : "Comment title..."}
               className="mb-2 w-full rounded-xl border border-light-gray bg-default-gray p-4 text-sm outline-none focus:border-purple-primary"
             />
 
@@ -401,18 +490,26 @@ const BlogComment = ({ newsId }) => {
             <Field
               as="textarea"
               name="Describe"
-              placeholder="نظر خودت رو درباره این بلاگ بنویس..."
+              placeholder={
+                isRtl
+                  ? "نظر خودت رو درباره این بلاگ بنویس..."
+                  : "Write your comment about this blog..."
+              }
               rows={4}
               className="w-full resize-none rounded-xl border border-light-gray bg-default-gray p-4 text-sm outline-none focus:border-purple-primary"
             />
 
             {errors.Describe && touched.Describe && (
-              <p className="mt-2 text-xs text-red-500">{errors.Describe}</p>
+              <p className="mt-2 text-xs text-red-500">
+                {errors.Describe}
+              </p>
             )}
 
             <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-xs text-default-black">
-                نظرت رو با بقیه به اشتراک بذار
+                {isRtl
+                  ? "نظرت رو با بقیه به اشتراک بذار"
+                  : "Share your thoughts with others"}
               </span>
 
               <button
@@ -420,41 +517,50 @@ const BlogComment = ({ newsId }) => {
                 disabled={isPending}
                 className="rounded-xl bg-purple-primary px-7 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isPending ? "در حال ارسال..." : "ارسال نظر"}
+                {isPending
+                  ? isRtl
+                    ? "در حال ارسال..."
+                    : "Sending..."
+                  : isRtl
+                    ? "ارسال نظر"
+                    : "Submit Comment"}
               </button>
             </div>
           </Form>
         )}
       </Formik>
 
-      {/* لیست کامنت‌ها */}
       <div className="mt-8 space-y-4">
         <h3 className="text-lg font-bold text-default-black">
-          نظرات کاربران ({comments.length})
+          {isRtl ? "نظرات کاربران" : "User Comments"} (
+          {comments.length.toLocaleString(isRtl ? "fa-IR" : "en-US")})
         </h3>
 
         {isLoading && (
           <p className="py-5 text-center text-sm text-gray-500">
-            در حال دریافت نظرات...
+            {isRtl ? "در حال دریافت نظرات..." : "Loading comments..."}
           </p>
         )}
 
         {isError && (
           <p className="py-5 text-center text-sm text-red-500">
-            دریافت نظرات با خطا مواجه شد.
+            {isRtl
+              ? "دریافت نظرات با خطا مواجه شد."
+              : "An error occurred while loading comments."}
           </p>
         )}
 
         {!isLoading && !isError && comments.length === 0 && (
           <p className="rounded-xl bg-default-light p-5 text-center text-sm text-gray-500">
-            هنوز نظری برای این بلاگ ثبت نشده است.
+            {isRtl
+              ? "هنوز نظری برای این بلاگ ثبت نشده است."
+              : "No comments have been submitted for this blog yet."}
           </p>
         )}
 
         {!isLoading &&
           !isError &&
           comments.map((comment) => {
-            console.log("Commnet accept:", comment.accept, comment);
             const isMyComment =
               Number(comment.userId) === Number(currentUserId);
 
@@ -468,18 +574,22 @@ const BlogComment = ({ newsId }) => {
                     <p className="text-xs text-gray-500 whitespace-nowrap">
                       {comment.insertDate
                         ? new Date(comment.insertDate).toLocaleDateString(
-                            "fa-IR",
+                            isRtl ? "fa-IR" : "en-US"
                           )
                         : ""}
                     </p>
                   </div>
 
                   <h4 className="mt-4 text-base font-bold text-default-black">
-                    {comment.title}
+                    <T key={`${currentLanguage}-${comment.title}`}>
+                      {comment.title}
+                    </T>
                   </h4>
 
                   <p className="mt-2 text-sm leading-8 text-default-black">
-                    {comment.describe}
+                    <T key={`${currentLanguage}-${comment.describe}`}>
+                      {comment.describe}
+                    </T>
                   </p>
                 </div>
 
@@ -500,17 +610,23 @@ const BlogComment = ({ newsId }) => {
                         ? "text-green-600"
                         : "text-gray-500"
                     }`}
+                    aria-label={isRtl ? "پسندیدن" : "Like"}
                   >
                     <img
                       src={Like}
-                      alt="Like"
+                      alt=""
                       className={`h-5 w-5 ${
                         comment.currentUserIsLike
                           ? "brightness-0 saturate-100 [filter:invert(48%)_sepia(91%)_saturate(400%)_hue-rotate(85deg)]"
                           : ""
                       }`}
                     />
-                    <span>{comment.likeCount ?? 0}</span>
+
+                    <span>
+                      {Number(comment.likeCount ?? 0).toLocaleString(
+                        isRtl ? "fa-IR" : "en-US"
+                      )}
+                    </span>
                   </button>
 
                   <button
@@ -529,21 +645,30 @@ const BlogComment = ({ newsId }) => {
                         ? "text-red-500"
                         : "text-gray-500"
                     }`}
+                    aria-label={isRtl ? "نپسندیدن" : "Dislike"}
                   >
                     <img
                       src={DissLike}
-                      alt="Dislike"
+                      alt=""
                       className={`h-5 w-5 ${
                         comment.currentUserIsDissLike
                           ? "brightness-0 saturate-100 [filter:invert(20%)_sepia(90%)_saturate(6000%)_hue-rotate(345deg)]"
                           : ""
                       }`}
                     />
-                    <span>{comment.dissLikeCount ?? 0}</span>
+
+                    <span>
+                      {Number(comment.dissLikeCount ?? 0).toLocaleString(
+                        isRtl ? "fa-IR" : "en-US"
+                      )}
+                    </span>
                   </button>
                 </div>
 
-                <BlogReplies newsId={newsId} commentId={comment.id} />
+                <BlogReplies
+                  newsId={newsId}
+                  commentId={comment.id}
+                />
               </article>
             );
           })}

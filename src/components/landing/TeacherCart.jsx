@@ -1,11 +1,13 @@
 import { useTopTeacher } from "../../queries/useTopTeacher";
-
 import { AlertCircle } from "lucide-react";
+import { T, useLanguageSwitcher } from "@magic-translate/react";
 
 const TeacherCart = () => {
   const { data: teacher, isLoading, isError, error } = useTopTeacher();
 
-  // error handling persian language
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
   const getPersianErrorMessage = (err) => {
     if (!err) return "خطای ناشناخته‌ای رخ داده است.";
 
@@ -18,6 +20,7 @@ const TeacherCart = () => {
     }
 
     const status = err.response?.status;
+
     if (status) {
       switch (status) {
         case 400:
@@ -33,7 +36,7 @@ const TeacherCart = () => {
         case 503:
           return "سرور موقتاً با مشکل مواجه شده است؛ لطفاً کمی بعد مجدداً تلاش کنید.";
         default:
-          return `خطایی با کد ${status} در سرور رخ داده است.`;
+          return ` خطایی با کد ${status} در سرور رخ داده است.`;
       }
     }
 
@@ -42,11 +45,14 @@ const TeacherCart = () => {
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-7xl mx-auto px-4 py-16 flex justify-center items-center">
+      <div
+        dir={isRtl ? "rtl" : "ltr"}
+        className="w-full max-w-7xl mx-auto px-4 py-16 flex justify-center items-center"
+      >
         <div className="animate-pulse flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-full border-4 border-purple-primary border-t-transparent animate-spin"></div>
           <p className="text-default-black font-medium text-sm">
-            در حال دریافت استاد های برتر...
+            <T>در حال دریافت استاد های برتر...</T>
           </p>
         </div>
       </div>
@@ -55,16 +61,21 @@ const TeacherCart = () => {
 
   if (isError) {
     return (
-      <div className="w-full max-w-7xl mx-auto px-4 py-10" dir="rtl">
+      <div
+        className="w-full max-w-7xl mx-auto px-4 py-10"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="bg-red-50/70 border border-red-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3">
           <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-500">
             <AlertCircle size={26} />
           </div>
+
           <p className="font-bold text-red-600 text-base">
-            خطا در بارگذاری استاد های برتر
+            <T>خطا در بارگذاری استاد های برتر</T>
           </p>
+
           <p className="text-sm text-red-500 max-w-md">
-            {getPersianErrorMessage(error)}
+            <T>{getPersianErrorMessage(error)}</T>
           </p>
         </div>
       </div>
@@ -76,7 +87,8 @@ const TeacherCart = () => {
       {teacher?.map((teacher, index) => (
         <div
           key={teacher.id ?? index}
-          className="flex flex-col lg:flex-row items-center justify-center gap-20 lg:gap-15 w-full mt-30 mb-10  px-4"
+          dir={isRtl ? "rtl" : "ltr"}
+          className="flex flex-col lg:flex-row items-center justify-center gap-20 lg:gap-15 w-full mt-30 mb-10 px-4"
         >
           <div className="relative flex flex-col items-center justify-center w-full max-w-[340px] lg:w-[340px] h-64 rounded-[40px] bg-default-light shadow-3xl">
             <div className="absolute -top-16 w-30">
@@ -100,14 +112,14 @@ const TeacherCart = () => {
 
             <div className="flex items-center justify-center w-full px-3 h-10">
               <span className="fonte-KalamehNumberBold text-base text-default-black">
-                {teacher.fullName}
+                <T>{teacher.fullName}</T>
               </span>
             </div>
-
             <div className="flex items-center justify-center w-full px-6">
               <p className="font-KalamehNumberBold text-xs text-center text-md-gray leading-5">
-                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
-                استفاده از طراحان گرافیک است
+                {currentLanguage === "fa"
+                  ? "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است"
+                  : "Lorem ipsum is placeholder text commonly used in graphic design and publishing."}
               </p>
             </div>
           </div>
@@ -134,14 +146,15 @@ const TeacherCart = () => {
 
             <div className="flex items-center justify-center w-full px-3 h-10">
               <span className="fonte-KalamehNumberBold text-base text-default-black">
-                {teacher.fullName}
+                <T>{teacher.fullName}</T>
               </span>
             </div>
 
             <div className="flex items-center justify-center w-full px-6">
               <p className="font-KalamehNumberBold text-xs text-center text-md-gray leading-5">
-                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
-                استفاده از طراحان گرافیک است
+                {currentLanguage === "fa"
+                  ? "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است"
+                  : "Lorem ipsum is placeholder text commonly used in graphic design and publishing."}
               </p>
             </div>
           </div>
@@ -168,14 +181,15 @@ const TeacherCart = () => {
 
             <div className="flex items-center justify-center w-full px-3 h-10">
               <span className="fonte-KalamehNumberBold text-base text-default-black">
-                {teacher.fullName}
+                <T>{teacher.fullName}</T>
               </span>
             </div>
 
             <div className="flex items-center justify-center w-full px-6">
               <p className="font-KalamehNumberBold text-xs text-center text-md-gray leading-5">
-                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
-                استفاده از طراحان گرافیک است
+                {currentLanguage === "fa"
+                  ? "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است"
+                  : "Lorem ipsum is placeholder text commonly used in graphic design and publishing."}
               </p>
             </div>
           </div>

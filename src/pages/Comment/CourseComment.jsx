@@ -1,20 +1,66 @@
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import React, { useState } from "react";
+import { useState } from "react";
 import api from "../../service/api";
 import { Formik, Form, Field } from "formik";
 import * as yup from "yup";
 import toast from "react-hot-toast";
+
+import { T, useLanguageSwitcher } from "@magic-translate/react";
+
 import Like from "../../assets/icon/course detail/Like.png";
 import DissLike from "../../assets/icon/course detail/DissLike.png";
-const validationSchema = yup.object({
-  Title: yup.string().trim().required("لطفاً عنوان نظر را وارد کنید"),
 
-  Describe: yup.string().trim().required("لطفاً متن نظر را وارد کنید"),
-});
+// اعتبارسنجی فرم
+const getValidationSchema = (isRtl) =>
+  yup.object({
+    Title: yup
+      .string()
+      .trim()
+      .required(
+        isRtl
+          ? "لطفاً عنوان نظر را وارد کنید"
+          : "Please enter a title",
+      ),
+
+    Describe: yup
+      .string()
+      .trim()
+      .required(
+        isRtl
+          ? "لطفاً متن نظر را وارد کنید"
+          : "Please enter your comment",
+      ),
+  });
+
+// استخراج شناسه کاربر از توکن
+const getCurrentUserId = () => {
+  try {
+    const token = localStorage.getItem("token");
+
+    if (!token) return null;
+
+    const payload = JSON.parse(atob(token.split(".")[1]));
+
+    return payload.accounts?.[0]?.id || null;
+  } catch {
+    return null;
+  }
+};
+
+// ==============================
+// Course Replies
+// ==============================
 
 const CourseReplies = ({ courseId, commentId }) => {
   const queryClient = useQueryClient();
 
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
+  const validationSchema = getValidationSchema(isRtl);
+
+  // ثبت پاسخ
   const { mutate: addReply, isPending: isReplyPending } = useMutation({
     mutationFn: async (formData) => {
       const response = await api.post(
@@ -32,7 +78,9 @@ const CourseReplies = ({ courseId, commentId }) => {
     },
 
     onSuccess: () => {
-      toast.success("پاسخ شما ثبت شد");
+      toast.success(
+        isRtl ? "پاسخ شما ثبت شد" : "Your reply has been submitted",
+      );
 
       queryClient.invalidateQueries({
         queryKey: ["CourseReplies", courseId, commentId],
@@ -41,10 +89,14 @@ const CourseReplies = ({ courseId, commentId }) => {
 
     onError: (error) => {
       toast.error(
-        error.response?.data?.message || error.message || "خطا در ثبت پاسخ",
+        error.response?.data?.message ||
+          error.message ||
+          (isRtl ? "خطا در ثبت پاسخ" : "Failed to submit reply"),
       );
     },
   });
+
+  // دریافت پاسخ‌ها
   const {
     data: replies = [],
     isLoading,
@@ -65,27 +117,55 @@ const CourseReplies = ({ courseId, commentId }) => {
 
   if (isLoading) {
     return (
-      <p className="mt-3 text-xs text-gray-500">در حال دریافت پاسخ‌ها...</p>
+      <p className="mt-3 text-xs text-gray-500">
+        {isRtl ? "در حال دریافت پاسخ‌ها..." : "Loading replies..."}
+      </p>
     );
   }
 
   if (isError) {
-    return <p className="mt-3 text-xs text-red-500">خطا در دریافت پاسخ‌ها</p>;
+    return (
+      <p className="mt-3 text-xs text-red-500">
+        {isRtl ? "خطا در دریافت پاسخ‌ها" : "Error loading replies"}
+      </p>
+    );
   }
 
   return (
-    <div className="mt-4 space-y-3 border-r-2 border-purple-primary pr-4">
+    <div
+      className={`mt-4 space-y-3 ${
+        isRtl
+          ? "border-r-2 border-purple-primary pr-4"
+          : "border-l-2 border-purple-primary pl-4"
+      }`}
+      dir={isRtl ? "rtl" : "ltr"}
+    >
       {replies.map((reply) => (
         <div
           key={reply.id}
           className="rounded-xl border border-gray-400/40 bg-default-gray p-4 shadow-sm"
         >
-          <p className="font-semibold text-sm">{reply.author}</p>
-          <p className="mt-2 text-sm">{reply.title}</p>
-          <p className="mt-1 text-sm leading-7">{reply.describe}</p>
+          <p className="font-semibold text-sm">
+            <T key={`${currentLanguage}-${reply.author}`}>
+              {reply.author}
+            </T>
+          </p>
+
+          <p className="mt-2 text-sm">
+            <T key={`${currentLanguage}-${reply.title}`}>
+              {reply.title}
+            </T>
+          </p>
+
+          <p className="mt-1 text-sm leading-7">
+            <T key={`${currentLanguage}-${reply.describe}`}>
+              {reply.describe}
+            </T>
+          </p>
         </div>
       ))}
 
+      {/* فرم ثبت پاسخ */}
       <Formik
         initialValues={{
           Title: "",
@@ -109,8 +189,8 @@ const CourseReplies = ({ courseId, commentId }) => {
           <Form className="mt-4 space-y-3">
             <Field
               name="Title"
-              placeholder="عنوان پاسخ..."
-              className="w-full rounded-xl border border-light-gray bg-default-light p-3 text-sm"
+              placeholder={isRtl ? "عنوان پاسخ..." : "Reply title..."}
+              className="w-full rounded-xl border border-light-gray bg-default-light p-3 text-sm outline-none"
             />
 
             {errors.Title && touched.Title && (
@@ -121,8 +201,10 @@ const CourseReplies = ({ courseId, commentId }) => {
               as="textarea"
               name="Describe"
               rows={3}
-              placeholder="پاسخت رو بنویس..."
-              className="w-full resize-none rounded-xl border border-light-gray bg-default-light p-3 text-sm"
+              placeholder={
+                isRtl ? "پاسخت رو بنویس..." : "Write your reply..."
+              }
+              className="w-full resize-none rounded-xl border border-light-gray bg-default-light p-3 text-sm outline-none"
             />
 
             {errors.Describe && touched.Describe && (
@@ -134,7 +216,13 @@ const CourseReplies = ({ courseId, commentId }) => {
               disabled={isReplyPending}
               className="rounded-xl bg-purple-primary px-5 py-2 text-sm font-bold text-white disabled:opacity-50"
             >
-              {isReplyPending ? "در حال ارسال..." : "ارسال پاسخ"}
+              {isReplyPending
+                ? isRtl
+                  ? "در حال ارسال..."
+                  : "Sending..."
+                : isRtl
+                  ? "ارسال پاسخ"
+                  : "Send Reply"}
             </button>
           </Form>
         )}
@@ -143,21 +231,38 @@ const CourseReplies = ({ courseId, commentId }) => {
   );
 };
 
+// ==============================
+// Course Comment
+// ==============================
+
 const CourseComment = ({ courseId }) => {
   const queryClient = useQueryClient();
+
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
+  const validationSchema = getValidationSchema(isRtl);
+
+  const [editingCommentId, setEditingCommentId] = useState(null);
+
+  const currentUserId = getCurrentUserId();
 
   // دریافت کامنت‌های دوره
   const {
     data: comments = [],
     isLoading,
     isError,
-    error,
   } = useQuery({
     queryKey: ["CourseComments", courseId],
+
     queryFn: async () => {
-      const response = await api.get(`/Course/GetCourseCommnets/${courseId}`);
+      const response = await api.get(
+        `/Course/GetCourseCommnets/${courseId}`,
+      );
+
       return Array.isArray(response.data) ? response.data : [];
     },
+
     enabled: Boolean(courseId),
   });
 
@@ -166,24 +271,34 @@ const CourseComment = ({ courseId }) => {
     mutationKey: ["CommentAdding", courseId],
 
     mutationFn: async (formData) => {
-      const response = await api.post("/Course/AddCommentCourse", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
+      const response = await api.post(
+        "/Course/AddCommentCourse",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+          timeout: 60000,
         },
-        timeout: 60000,
-      });
-      console.log("Comment Response:", response.data);
+      );
+
       return response.data;
     },
 
     onSuccess: (data) => {
-      console.log("Comment Response:", data);
       if (data?.success === false) {
-        toast.error(data.message || "ثبت کامنت ناموفق بود");
+        toast.error(
+          data.message ||
+            (isRtl ? "ثبت کامنت ناموفق بود" : "Failed to submit comment"),
+        );
         return;
       }
 
-      toast.success("کامنت شما بعد از تایید توسط ادمین نمایش داده خواهد شد");
+      toast.success(
+        isRtl
+          ? "کامنت شما بعد از تایید توسط ادمین نمایش داده خواهد شد"
+          : "Your comment will be displayed after admin approval",
+      );
 
       queryClient.invalidateQueries({
         queryKey: ["CourseComments", courseId],
@@ -191,26 +306,15 @@ const CourseComment = ({ courseId }) => {
     },
 
     onError: (error) => {
-      console.error("Comment Error:", error);
-      console.error("API Response:", error.response?.data);
-
       toast.error(
-        error.response?.data?.message || error.message || "خطا در ارسال کامنت",
+        error.response?.data?.message ||
+          error.message ||
+          (isRtl ? "خطا در ارسال کامنت" : "Error submitting comment"),
       );
     },
   });
-  const getReplies = (commentId) => ({
-    queryKey: ["CourseReplies", courseId, commentId],
-    queryFn: async () => {
-      const response = await api.get(
-        `/Course/GetCourseReplyCommnets/${courseId}/${commentId}`,
-      );
 
-      return Array.isArray(response.data) ? response.data : [];
-    },
-    enabled: Boolean(courseId && commentId),
-  });
-  // like disslike comment
+  // لایک و دیسلایک کامنت
   const { mutate: changeCommentEmotion, isPending: isEmotionPending } =
     useMutation({
       mutationFn: async ({ commentId, action, isRemoving }) => {
@@ -241,7 +345,13 @@ const CourseComment = ({ courseId }) => {
 
       onSuccess: (_, variables) => {
         toast.success(
-          variables.isRemoving ? "نظر شما حذف شد" : "نظر شما با موفقیت ثبت شد",
+          variables.isRemoving
+            ? isRtl
+              ? "نظر شما حذف شد"
+              : "Your reaction was removed"
+            : isRtl
+              ? "نظر شما با موفقیت ثبت شد"
+              : "Your reaction was submitted successfully",
         );
 
         queryClient.invalidateQueries({
@@ -251,20 +361,14 @@ const CourseComment = ({ courseId }) => {
 
       onError: (error) => {
         toast.error(
-          error.response?.data?.message || error.message || "خطا در ثبت واکنش",
+          error.response?.data?.message ||
+            error.message ||
+            (isRtl ? "خطا در ثبت واکنش" : "Error submitting reaction"),
         );
       },
     });
-  // edit comment
-  const [editingCommentId, setEditingCommentId] = useState(null);
 
-  const token = localStorage.getItem("token");
-
-  const payload = JSON.parse(atob(token.split(".")[1]));
-
-  const currentUserId = payload.accounts?.[0]?.id;
-
-  console.log("Current User ID:", currentUserId);
+  // ویرایش کامنت
   const editCommentMutation = useMutation({
     mutationFn: async (values) => {
       const formData = new FormData();
@@ -274,15 +378,21 @@ const CourseComment = ({ courseId }) => {
       formData.append("Title", values.Title);
       formData.append("Describe", values.Describe);
 
-      return await api.put("/Course/UpdateCourseComment", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
+      return await api.put(
+        "/Course/UpdateCourseComment",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
         },
-      });
+      );
     },
 
     onSuccess: () => {
-      toast.success("کامنت با موفقیت ویرایش شد");
+      toast.success(
+        isRtl ? "کامنت با موفقیت ویرایش شد" : "Comment updated successfully",
+      );
 
       setEditingCommentId(null);
 
@@ -292,16 +402,27 @@ const CourseComment = ({ courseId }) => {
     },
 
     onError: () => {
-      toast.error("ویرایش کامنت ناموفق بود");
+      toast.error(
+        isRtl ? "ویرایش کامنت ناموفق بود" : "Failed to update comment",
+      );
     },
   });
+
   return (
-    <section className="mt-12 w-full" dir="rtl">
+    <section
+      className="mt-12 w-full"
+      dir={isRtl ? "rtl" : "ltr"}
+    >
+      {/* عنوان بخش */}
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-default-black">نظرات کاربران</h2>
+        <h2 className="text-xl font-bold text-default-black">
+          {isRtl ? "نظرات کاربران" : "User Comments"}
+        </h2>
 
         <p className="mt-2 text-sm text-default-black">
-          نظرات کاربران درباره این دوره
+          {isRtl
+            ? "نظرات کاربران درباره این دوره"
+            : "User reviews about this course"}
         </p>
       </div>
 
@@ -314,7 +435,9 @@ const CourseComment = ({ courseId }) => {
         validationSchema={validationSchema}
         onSubmit={(values, { resetForm }) => {
           if (!courseId) {
-            toast.error("شناسه دوره معتبر نیست");
+            toast.error(
+              isRtl ? "شناسه دوره معتبر نیست" : "Invalid course ID",
+            );
             return;
           }
 
@@ -336,13 +459,13 @@ const CourseComment = ({ courseId }) => {
         {({ errors, touched }) => (
           <Form className="rounded-2xl border border-light-gray bg-default-light p-5 shadow-sm">
             <h3 className="mb-5 text-base font-bold text-default-black">
-              ثبت نظر جدید
+              {isRtl ? "ثبت نظر جدید" : "Write a New Comment"}
             </h3>
 
             <Field
               name="Title"
               type="text"
-              placeholder="عنوان نظر..."
+              placeholder={isRtl ? "عنوان نظر..." : "Comment title..."}
               className="mb-2 w-full rounded-xl border border-light-gray bg-default-gray p-4 text-sm outline-none focus:border-purple-primary"
             />
 
@@ -353,7 +476,11 @@ const CourseComment = ({ courseId }) => {
             <Field
               as="textarea"
               name="Describe"
-              placeholder="نظر خودت رو درباره این دوره بنویس..."
+              placeholder={
+                isRtl
+                  ? "نظر خودت رو درباره این دوره بنویس..."
+                  : "Write your opinion about this course..."
+              }
               rows={4}
               className="w-full resize-none rounded-xl border border-light-gray bg-default-gray p-4 text-sm outline-none focus:border-purple-primary"
             />
@@ -361,9 +488,12 @@ const CourseComment = ({ courseId }) => {
             {errors.Describe && touched.Describe && (
               <p className="mt-2 text-xs text-red-500">{errors.Describe}</p>
             )}
+
             <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-xs text-default-black">
-                نظرت رو با بقیه به اشتراک بذار
+                {isRtl
+                  ? "نظرت رو با بقیه به اشتراک بذار"
+                  : "Share your opinion with others"}
               </span>
 
               <button
@@ -371,7 +501,13 @@ const CourseComment = ({ courseId }) => {
                 disabled={isPending}
                 className="rounded-xl bg-purple-primary px-7 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isPending ? "در حال ارسال..." : "ارسال نظر"}
+                {isPending
+                  ? isRtl
+                    ? "در حال ارسال..."
+                    : "Sending..."
+                  : isRtl
+                    ? "ارسال نظر"
+                    : "Submit Comment"}
               </button>
             </div>
           </Form>
@@ -381,24 +517,28 @@ const CourseComment = ({ courseId }) => {
       {/* لیست کامنت‌ها */}
       <div className="mt-8 space-y-4">
         <h3 className="text-lg font-bold text-default-black">
-          نظرات کاربران ({comments.length})
+          {isRtl ? "نظرات کاربران" : "User Comments"} ({comments.length})
         </h3>
 
         {isLoading && (
           <p className="py-5 text-center text-sm text-gray-500">
-            در حال دریافت نظرات...
+            {isRtl ? "در حال دریافت نظرات..." : "Loading comments..."}
           </p>
         )}
 
         {isError && (
           <p className="py-5 text-center text-sm text-red-500">
-            دریافت نظرات با خطا مواجه شد.
+            {isRtl
+              ? "دریافت نظرات با خطا مواجه شد."
+              : "Failed to load comments."}
           </p>
         )}
 
         {!isLoading && !isError && comments.length === 0 && (
           <p className="rounded-xl bg-default-light p-5 text-center text-sm text-gray-500">
-            هنوز نظری برای این دوره ثبت نشده است.
+            {isRtl
+              ? "هنوز نظری برای این دوره ثبت نشده است."
+              : "No comments have been submitted for this course yet."}
           </p>
         )}
 
@@ -406,6 +546,7 @@ const CourseComment = ({ courseId }) => {
           !isError &&
           comments.map((comment) => {
             const isMyComment =
+              currentUserId !== null &&
               Number(comment.userId) === Number(currentUserId);
 
             return (
@@ -421,21 +562,26 @@ const CourseComment = ({ courseId }) => {
                         onClick={() => setEditingCommentId(comment.id)}
                         className="inline-flex items-center justify-center rounded-lg border border-blue-600 px-4 py-1.5 text-sm font-medium text-blue-600 transition-all hover:bg-blue-600 hover:text-white"
                       >
-                        ویرایش
+                        {isRtl ? "ویرایش" : "Edit"}
                       </button>
                     )}
 
                     <p className="text-xs text-gray-500 whitespace-nowrap">
-                      {new Date(comment.insertDate).toLocaleDateString("fa-IR")}
+                      {comment.insertDate
+                        ? new Date(comment.insertDate).toLocaleDateString(
+                            isRtl ? "fa-IR" : "en-US",
+                          )
+                        : ""}
                     </p>
                   </div>
 
+                  {/* فرم ویرایش */}
                   {editingCommentId === comment.id ? (
                     <Formik
                       key={comment.id}
                       initialValues={{
-                        Title: comment.title,
-                        Describe: comment.describe,
+                        Title: comment.title || "",
+                        Describe: comment.describe || "",
                       }}
                       validationSchema={validationSchema}
                       onSubmit={(values) => {
@@ -453,12 +599,14 @@ const CourseComment = ({ courseId }) => {
                             <Field
                               name="Title"
                               type="text"
-                              placeholder="عنوان کامنت"
-                              className="w-full rounded-lg border p-3"
+                              placeholder={
+                                isRtl ? "عنوان کامنت" : "Comment title"
+                              }
+                              className="w-full rounded-lg border border-light-gray bg-default-gray p-3"
                             />
 
                             {errors.Title && touched.Title && (
-                              <p className="text-red-500 text-xs mt-1">
+                              <p className="mt-1 text-xs text-red-500">
                                 {errors.Title}
                               </p>
                             )}
@@ -468,13 +616,15 @@ const CourseComment = ({ courseId }) => {
                             <Field
                               as="textarea"
                               name="Describe"
-                              placeholder="متن کامنت"
-                              className="w-full rounded-lg border p-3"
-                              rows="4"
+                              placeholder={
+                                isRtl ? "متن کامنت" : "Comment text"
+                              }
+                              className="w-full rounded-lg border border-light-gray bg-default-gray p-3"
+                              rows={4}
                             />
 
                             {errors.Describe && touched.Describe && (
-                              <p className="text-red-500 text-xs mt-1">
+                              <p className="mt-1 text-xs text-red-500">
                                 {errors.Describe}
                               </p>
                             )}
@@ -487,16 +637,20 @@ const CourseComment = ({ courseId }) => {
                               className="rounded-lg bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
                             >
                               {editCommentMutation.isPending
-                                ? "در حال ذخیره..."
-                                : "ذخیره تغییرات"}
+                                ? isRtl
+                                  ? "در حال ذخیره..."
+                                  : "Saving..."
+                                : isRtl
+                                  ? "ذخیره تغییرات"
+                                  : "Save Changes"}
                             </button>
 
                             <button
                               type="button"
                               onClick={() => setEditingCommentId(null)}
-                              className="rounded-lg border px-4 py-2"
+                              className="rounded-lg border border-light-gray px-4 py-2"
                             >
-                              انصراف
+                              {isRtl ? "انصراف" : "Cancel"}
                             </button>
                           </div>
                         </Form>
@@ -505,16 +659,21 @@ const CourseComment = ({ courseId }) => {
                   ) : (
                     <>
                       <h4 className="mt-4 text-base font-bold text-default-black">
-                        {comment.title}
+                        <T key={`${currentLanguage}-${comment.title}`}>
+                          {comment.title}
+                        </T>
                       </h4>
 
                       <p className="mt-2 text-sm leading-8 text-default-black">
-                        {comment.describe}
+                        <T key={`${currentLanguage}-${comment.describe}`}>
+                          {comment.describe}
+                        </T>
                       </p>
                     </>
                   )}
                 </div>
 
+                {/* لایک و دیسلایک */}
                 <div className="mt-4 flex items-center gap-5 text-sm">
                   <button
                     type="button"
@@ -534,13 +693,14 @@ const CourseComment = ({ courseId }) => {
                   >
                     <img
                       src={Like}
-                      alt="Like"
+                      alt={isRtl ? "پسندیدن" : "Like"}
                       className={`h-5 w-5 ${
                         comment.currentUserIsLike
                           ? "brightness-0 saturate-100 [filter:invert(48%)_sepia(91%)_saturate(400%)_hue-rotate(85deg)]"
                           : ""
                       }`}
                     />
+
                     <span>{comment.likeCount ?? 0}</span>
                   </button>
 
@@ -562,18 +722,23 @@ const CourseComment = ({ courseId }) => {
                   >
                     <img
                       src={DissLike}
-                      alt="Dislike"
+                      alt={isRtl ? "نپسندیدن" : "Dislike"}
                       className={`h-5 w-5 ${
                         comment.currentUserIsDissLike
                           ? "brightness-0 saturate-100 [filter:invert(20%)_sepia(90%)_saturate(6000%)_hue-rotate(345deg)]"
                           : ""
                       }`}
                     />
+
                     <span>{comment.disslikeCount ?? 0}</span>
                   </button>
                 </div>
 
-                <CourseReplies courseId={courseId} commentId={comment.id} />
+                {/* پاسخ‌های کامنت */}
+                <CourseReplies
+                  courseId={courseId}
+                  commentId={comment.id}
+                />
               </article>
             );
           })}

@@ -1,10 +1,17 @@
 import React from "react";
+import { useLanguageSwitcher } from "@magic-translate/react";
 import FooterCart from "./FooterCart";
 import MobileFooter from "./responsive/MobileFooter";
 
 const Footer = () => {
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
   return (
-    <main className="w-full flex flex-col items-center">
+    <main
+      dir={isRtl ? "rtl" : "ltr"}
+      className="w-full flex flex-col items-center"
+    >
       <footer className="w-full max-w-[1590px] mx-auto px-10">
         <div className="relative z-5 pb-5">
           <div
@@ -16,11 +23,13 @@ const Footer = () => {
               -z-10
             "
           />
+
           <div className="hidden md:block">
             <FooterCart />
           </div>
-          <div className="md:hidden ">
-            <MobileFooter/>
+
+          <div className="md:hidden">
+            <MobileFooter />
           </div>
         </div>
       </footer>
