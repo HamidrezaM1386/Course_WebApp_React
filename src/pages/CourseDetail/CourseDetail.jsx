@@ -20,6 +20,25 @@ import CourseDetailSlider from "./CourseDetailSlider";
 import CourseComment from "../../pages/Comment/CourseComment";
 import toast from "react-hot-toast";
 import { T, useLanguageSwitcher } from "@magic-translate/react";
+import CourseDetailSkeleton from "../../components/common/CourseDetailSkeleton";
+// Convert API values to safe display text
+const getDisplayText = (value) => {
+  if (typeof value === "string" || typeof value === "number") {
+    return String(value);
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(getDisplayText).filter(Boolean).join(", ");
+  }
+
+  if (value && typeof value === "object") {
+    return getDisplayText(
+      value.tech ?? value.name ?? value.title ?? value.value ?? "",
+    );
+  }
+
+  return "";
+};
 
 // Format Rating
 const formatRating = (rating) => {
@@ -52,7 +71,7 @@ const formatDate = (value, isRtl) => {
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
-    return value;
+    return getDisplayText(value);
   }
 
   return new Intl.DateTimeFormat(isRtl ? "fa-IR" : "en-US", {
@@ -116,6 +135,121 @@ const CourseDetail = () => {
 
   const queryClient = useQueryClient();
 
+  // Get Course Details
+  const {
+    data: courseData,
+    isLoading: loading,
+    error: queryError,
+  } = useQuery({
+    queryKey: ["courseDetails", id],
+
+    queryFn: async () => {
+      const response = await api.get("/Home/GetCourseDetails", {
+        params: {
+          CourseId: id,
+        },
+      });
+
+      return response.data;
+    },
+
+    enabled: !!id,
+  });
+
+  // Load Saved Reaction
+  useEffect(() => {
+    if (!courseData) return;
+
+    const savedReaction = localStorage.getItem(`courseReaction-${id}`);
+    setReaction(savedReaction || null);
+  }, [courseData, id]);
+
+  // Reset Reaction Counts When Course Changes
+  useEffect(() => {
+    setLikes(0);
+    setDislikes(0);
+  }, [id]);
+
+  // Loading
+  if (loading) {
+    return (
+      <div dir={isRtl ? "rtl" : "ltr"}>
+        <CourseDetailSkeleton />
+      </div>
+    );
+  }
+
+  // Error
+  if (queryError) {
+    return (
+      <p dir={isRtl ? "rtl" : "ltr"}>
+        {getDisplayText(queryError.response?.data?.message) ||
+          t(
+            "دریافت اطلاعات دوره ناموفق بود",
+            "Failed to load course information",
+          )}
+      </p>
+    );
+  }
+
+  // No Course Data
+  if (!courseData || typeof courseData !== "object") {
+    return (
+      <p dir={isRtl ? "rtl" : "ltr"}>
+        {t("اطلاعات دوره پیدا نشد.", "Course information was not found.")}
+      </p>
+    );
+  }
+
+  // Safely extract course technologies
+  const courseTechList = (
+    Array.isArray(courseData.courseTech) ? courseData.courseTech : []
+  )
+    .map(getDisplayText)
+    .filter(Boolean);
+
+  // Safely extract API text fields
+  const courseTitle = getDisplayText(courseData.title);
+  const courseMiniDescribe = getDisplayText(courseData.miniDescribe);
+  const courseStatus = getDisplayText(courseData.courseStatusName);
+  const teacherName = getDisplayText(courseData.teacherName);
+  const courseDescription = getDisplayText(courseData.describe);
+
+  // Course Details Data
+  const details = [
+    {
+      icon: Group,
+      label: t("تعداد دانشجویان", "Students"),
+      value: formatNumber(courseData.studentCount, isRtl),
+    },
+    {
+      icon: DasteBandi,
+      label: t("دسته‌بندی", "Category"),
+      value: courseTechList.join(isRtl ? "، " : ", ") || t("نامشخص", "Unknown"),
+      pill: true,
+    },
+    {
+      icon: DateIcon,
+      label: t("تاریخ شروع و پایان دوره", "Course Start and End Date"),
+      value: `${formatDate(courseData.startTime, isRtl)} ${t(
+        "تا",
+        "to",
+      )} ${formatDate(courseData.endTime, isRtl)}`,
+    },
+    {
+      icon: Flag,
+      label: t("وضعیت دوره", "Course Status"),
+      value: courseStatus || t("نامشخص", "Unknown"),
+      outline: true,
+      apiText: true,
+    },
+    {
+      icon: Dollar,
+      label: t("قیمت", "Price"),
+      value: `${formatNumber(courseData.cost, isRtl)} ${t("تومان", "Toman")}`,
+    },
+  ];
+
   // Handle Like / Dislike
   const handleReaction = async (type) => {
     if (reaction === type || isReactionSubmitting) return;
@@ -130,7 +264,6 @@ const CourseDetail = () => {
       }
 
       setReaction(type);
-
       localStorage.setItem(`courseReaction-${id}`, type);
 
       await queryClient.invalidateQueries({
@@ -140,7 +273,7 @@ const CourseDetail = () => {
       toast.success(t("نظر شما ثبت شد", "Your reaction has been submitted"));
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
+        getDisplayText(error.response?.data?.message) ||
           t("ثبت واکنش ناموفق بود", "Failed to submit your reaction"),
       );
     } finally {
@@ -185,13 +318,13 @@ const CourseDetail = () => {
         });
       } else {
         toast.error(
-          response.data.message ||
+          getDisplayText(response.data.message) ||
             t("ثبت امتیاز ناموفق بود", "Failed to submit rating"),
         );
       }
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
+        getDisplayText(error.response?.data?.message) ||
           t("ثبت امتیاز ناموفق بود", "Failed to submit rating"),
       );
     } finally {
@@ -199,118 +332,9 @@ const CourseDetail = () => {
     }
   };
 
-  // Get Course Details
-  const {
-    data: courseData,
-    isLoading: loading,
-    error: queryError,
-  } = useQuery({
-    queryKey: ["courseDetails", id],
-
-    queryFn: async () => {
-      const response = await api.get("/Home/GetCourseDetails", {
-        params: {
-          CourseId: id,
-        },
-      });
-
-      return response.data;
-    },
-
-    enabled: !!id,
-  });
-
-  // Load Saved Reaction
-  useEffect(() => {
-    if (!courseData) return;
-
-    const savedReaction = localStorage.getItem(`courseReaction-${id}`);
-
-    if (savedReaction) {
-      setReaction(savedReaction);
-    }
-  }, [courseData, id]);
-
-  // Reset Reaction Counts When Course Changes
-  useEffect(() => {
-    setLikes(0);
-    setDislikes(0);
-  }, [id]);
-
-  // Loading
-  if (loading) {
-    return (
-      <div dir="rtl" className="flex min-h-screen items-center justify-center">
-        <p className="text-lg font-bold">
-          {t("در حال دریافت اطلاعات دوره...", "Loading course information...")}
-        </p>
-      </div>
-    );
-  }
-
-  // Error
-  if (queryError) {
-    return (
-      <p dir="rtl">
-        {queryError.response?.data?.message ||
-          t(
-            "دریافت اطلاعات دوره ناموفق بود",
-            "Failed to load course information",
-          )}
-      </p>
-    );
-  }
-
-  // No Course Data
-  if (!courseData) {
-    return (
-      <p dir="rtl">
-        {t("اطلاعات دوره پیدا نشد.", "Course information was not found.")}
-      </p>
-    );
-  }
-
-  // Course Details Data
-  const details = [
-    {
-      icon: Group,
-      label: t("تعداد دانشجویان", "Students"),
-      value: formatNumber(courseData.studentCount, isRtl),
-    },
-    {
-      icon: DasteBandi,
-      label: t("دسته‌بندی", "Category"),
-      value:
-        courseData.courseTech?.join(isRtl ? "، " : ", ") ||
-        t("نامشخص", "Unknown"),
-      pill: true,
-      apiText: true,
-    },
-    {
-      icon: DateIcon,
-      label: t("تاریخ شروع و پایان دوره", "Course Start and End Date"),
-      value: `${formatDate(courseData.startTime, isRtl)} ${t(
-        "تا",
-        "to",
-      )} ${formatDate(courseData.endTime, isRtl)}`,
-    },
-    {
-      icon: Flag,
-      label: t("وضعیت دوره", "Course Status"),
-      value: courseData.courseStatusName,
-      outline: true,
-      apiText: true,
-    },
-    {
-      icon: Dollar,
-      label: t("قیمت", "Price"),
-      value: `${formatNumber(courseData.cost, isRtl)} ${t("تومان", "Toman")}`,
-    },
-  ];
-
   return (
     <main
-      dir="rtl"
+      dir={isRtl ? "rtl" : "ltr"}
       className="mt-20 min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-background-default- px-4 py-6 text-default-black sm:px-6 lg:mt-20 lg:px-10 lg:py-10"
     >
       <div className="mx-auto w-full min-w-0 max-w-[1440px]">
@@ -348,15 +372,13 @@ const CourseDetail = () => {
             <header className="mb-5 sm:mb-7">
               <h1 className="text-xl font-bold leading-relaxed sm:text-2xl lg:text-[clamp(22px,2vw,32px)]">
                 <span className="text-purple-color">
-                  <T key={`${currentLanguage}-${courseData.title}`}>
-                    {courseData.title}
-                  </T>
+                  <T key={`${currentLanguage}-${courseTitle}`}>{courseTitle}</T>
                 </span>
               </h1>
 
               <p className="mt-2 text-justify text-xs leading-6 text-dark-gray sm:text-sm sm:leading-7">
-                <T key={`${currentLanguage}-${courseData.miniDescribe}`}>
-                  {courseData.miniDescribe}
+                <T key={`${currentLanguage}-${courseMiniDescribe}`}>
+                  {courseMiniDescribe}
                 </T>
               </p>
             </header>
@@ -366,7 +388,7 @@ const CourseDetail = () => {
               {courseData.imageAddress ? (
                 <img
                   src={courseData.imageAddress}
-                  alt={courseData.title}
+                  alt={courseTitle}
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                     e.currentTarget.nextElementSibling.style.display = "flex";
@@ -384,13 +406,12 @@ const CourseDetail = () => {
               </div>
             </div>
 
-            {/* Tags and Reactions */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-2">
-                {(courseData.courseTech || []).map((tag, index) => (
+                {courseTechList.map((tag, index) => (
                   <span
                     key={`${tag}-${index}`}
-                    className="rounded-full border border-purple-secondary text-base text-purple-color max-sm:text-xs sm:px-4 sm:text-xs"
+                    className="rounded-full border border-purple-secondary px-3 py-1 text-base text-purple-color max-sm:text-xs sm:px-4 sm:text-xs"
                   >
                     <T key={`${currentLanguage}-${tag}`}>{tag}</T>
                   </span>
@@ -490,23 +511,13 @@ const CourseDetail = () => {
                     <span className="shrink-0 text-[11px] font-medium text-default-black sm:text-sm">
                       {item.pill ? (
                         <span className="inline-flex rounded-full bg-purple-secondary px-3 py-1 text-white">
-                          {item.apiText ? (
-                            <T key={`${currentLanguage}-${item.value}`}>
-                              {item.value}
-                            </T>
-                          ) : (
-                            item.value
-                          )}
+                          {item.value}
                         </span>
                       ) : item.outline ? (
                         <span className="inline-flex rounded-full border border-purple-secondary px-3 py-1 text-purple-secondary">
-                          {item.apiText ? (
-                            <T key={`${currentLanguage}-${item.value}`}>
-                              {item.value}
-                            </T>
-                          ) : (
-                            item.value
-                          )}
+                          <T key={`${currentLanguage}-${item.value}`}>
+                            {item.value}
+                          </T>
                         </span>
                       ) : (
                         item.value
@@ -540,8 +551,8 @@ const CourseDetail = () => {
                     />
 
                     <p className="truncate text-[11px] font-bold text-purple-color sm:text-xs">
-                      <T key={`${currentLanguage}-${courseData.teacherName}`}>
-                        {courseData.teacherName}
+                      <T key={`${currentLanguage}-${teacherName}`}>
+                        {teacherName}
                       </T>
                     </p>
                   </div>
@@ -610,11 +621,9 @@ const CourseDetail = () => {
             </h2>
 
             <p className="text-justify text-sm leading-8 text-dark-gray sm:text-base sm:leading-9">
-              {isRtl ? (
-                courseData.describe
-              ) : (
-                <T key={`en-${courseData.describe}`}>{courseData.describe}</T>
-              )}
+              <T key={`${currentLanguage}-${courseDescription}`}>
+                {courseDescription}
+              </T>
             </p>
           </section>
         </div>
@@ -633,7 +642,7 @@ const CourseDetail = () => {
           onClick={() => setIsRatingModalOpen(false)}
         >
           <div
-            dir="rtl"
+            dir={isRtl ? "rtl" : "ltr"}
             className="w-full max-w-md rounded-3xl border border-purple-primary-bg bg-default-light p-6 shadow-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >

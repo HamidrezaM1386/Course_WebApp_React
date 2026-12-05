@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
@@ -18,7 +17,7 @@ import GrayStar from "../../assets/icon/course detail/GrayStar.png";
 import eye from "../../assets/icon/course detail/eye.png";
 
 import api from "../../service/api";
-
+import BlogDetailSkeleton from "../../components/common/BlogDetailSkeleton";
 import {
   addFavoriteNews,
   MY_FAVORITE_NEWS_QUERY_KEY,
@@ -57,7 +56,6 @@ const formatDate = (date, isRtl) => {
 
   return parsedDate.toLocaleDateString(isRtl ? "fa-IR" : "en-US");
 };
-
 
 const FavoriteBlogButton = ({ newsId }) => {
   const queryClient = useQueryClient();
@@ -156,8 +154,6 @@ const addNewsDislike = (newsId) => {
   });
 };
 
-
-
 const BlogDetail = () => {
   const { id } = useParams();
 
@@ -191,7 +187,7 @@ const BlogDetail = () => {
   });
 
   const blogData = blogResponse?.detailsNewsDto;
-
+ 
   useEffect(() => {
     if (!blogData) return;
 
@@ -278,19 +274,9 @@ const BlogDetail = () => {
   }
 
   // Loading
-  if (isLoading) {
-    return (
-      <div
-  dir="rtl"
-        className="flex min-h-screen items-center justify-center"
-      >
-        <p className="text-lg font-bold">
-          {isRtl
-            ? "در حال دریافت اطلاعات بلاگ..."
-            : "Loading blog details..."}
-        </p>
-      </div>
-    );
+   if (isLoading) {
+    return <BlogDetailSkeleton />;
+  
   }
 
   // Error
@@ -336,9 +322,7 @@ const BlogDetail = () => {
         queryKey: ["blogDetails", id],
       });
 
-      toast.success(
-        isRtl ? "نظر شما ثبت شد" : "Your reaction was submitted",
-      );
+      toast.success(isRtl ? "نظر شما ثبت شد" : "Your reaction was submitted");
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
@@ -389,7 +373,7 @@ const BlogDetail = () => {
 
   return (
     <main
-dir="rtl"
+      dir="rtl"
       className="mt-20 min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-background-default-bg px-4 py-6 text-default-black sm:px-6 lg:px-10 lg:py-10"
     >
       <div className="mx-auto w-full min-w-0 max-w-[1440px]">
@@ -397,11 +381,7 @@ dir="rtl"
           aria-label={isRtl ? "مسیر صفحه" : "Breadcrumb"}
           className="mb-6 flex w-full min-w-0 flex-wrap items-center justify-center gap-2 text-xs text-dark-gray sm:mb-8"
         >
-          <img
-            src={Home}
-            alt=""
-            className="relative -top-1 h-5 w-5 shrink-0"
-          />
+          <img src={Home} alt="" className="relative -top-1 h-5 w-5 shrink-0" />
 
           <Link to="/" className="text-base">
             {isRtl ? "خانه" : "Home"}
@@ -510,9 +490,7 @@ dir="rtl"
                     }`}
                   />
 
-                  <span>
-                    {Number(blogData.currentLikeCount ?? 0) + likes}
-                  </span>
+                  <span>{Number(blogData.currentLikeCount ?? 0) + likes}</span>
                 </button>
 
                 <button
@@ -604,9 +582,7 @@ dir="rtl"
                     />
 
                     <p className="truncate text-[11px] font-bold text-purple-color sm:text-xs">
-                      <T
-                        key={`${currentLanguage}-${blogData.addUserFullName}`}
-                      >
+                      <T key={`${currentLanguage}-${blogData.addUserFullName}`}>
                         {blogData.addUserFullName ||
                           (isRtl ? "نویسنده بلاگ" : "Blog Author")}
                       </T>
@@ -662,12 +638,11 @@ dir="rtl"
                   <p className="text-xs text-dark-gray sm:text-sm">
                     {formatRating(blogData.newsRate?.avg)}{" "}
                     {isRtl ? "امتیاز" : "Rating"}
-
                     <span className={isRtl ? "mr-1" : "ml-1"}>
                       (
-                      {Number(
-                        blogData.newsRate?.count || 0,
-                      ).toLocaleString(isRtl ? "fa-IR" : "en-US")}{" "}
+                      {Number(blogData.newsRate?.count || 0).toLocaleString(
+                        isRtl ? "fa-IR" : "en-US",
+                      )}{" "}
                       {isRtl ? "نفر" : "Users"})
                     </span>
                   </p>
@@ -686,10 +661,10 @@ dir="rtl"
                 <T key={`${currentLanguage}-${blogData.describe}`}>
                   {blogData.describe}
                 </T>
+              ) : isRtl ? (
+                "توضیحاتی برای این بلاگ ثبت نشده است."
               ) : (
-                isRtl
-                  ? "توضیحاتی برای این بلاگ ثبت نشده است."
-                  : "No description is available for this blog."
+                "No description is available for this blog."
               )}
             </p>
           </section>
@@ -706,7 +681,7 @@ dir="rtl"
           onClick={() => setIsRatingModalOpen(false)}
         >
           <div
-      dir="rtl"
+            dir="rtl"
             className="w-full max-w-md rounded-3xl border border-purple-primary-bg bg-default-light p-6 shadow-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
@@ -730,9 +705,7 @@ dir="rtl"
                   src={number <= selectedRating ? Star : GrayStar}
                   alt={`${number} stars`}
                   onClick={() =>
-                    setSelectedRating((prev) =>
-                      prev === number ? 0 : number,
-                    )
+                    setSelectedRating((prev) => (prev === number ? 0 : number))
                   }
                   className="h-9 w-9 cursor-pointer object-contain transition hover:scale-110 sm:h-11 sm:w-11"
                 />

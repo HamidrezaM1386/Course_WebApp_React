@@ -13,7 +13,7 @@ import { ChevronRight, ChevronLeft, AlertCircle } from "lucide-react";
 import { useTopCourses } from "../../queries/useTopCourses";
 import { useNavigate } from "react-router-dom";
 import { T, useLanguageSwitcher } from "@magic-translate/react";
-
+import AppSkeleton from "../common/Skeleton";
 const CourseSliderCart = () => {
   const { data: course, isLoading, isError, error } = useTopCourses();
   const navigate = useNavigate();
@@ -56,21 +56,84 @@ const CourseSliderCart = () => {
     return "مشکلی در برقراری ارتباط با سرور پیش آمده است.";
   };
 
-  if (isLoading) {
-    return (
-      <div
-        dir={isRtl ? "rtl" : "ltr"}
-        className="w-full max-w-7xl mx-auto px-4 py-16 flex justify-center items-center"
-      >
-        <div className="animate-pulse flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full border-4 border-purple-primary border-t-transparent animate-spin"></div>
-          <p className="text-default-black font-medium text-sm">
-            <T>در حال دریافت دوره‌های برتر...</T>
-          </p>
-        </div>
+if (isLoading) {
+  return (
+    <div
+      dir={isRtl ? "rtl" : "ltr"}
+      className="w-full max-w-7xl mx-auto px-4 py-5"
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="w-full bg-default-light rounded-[32px] p-3 shadow-3xl flex flex-col gap-5 min-h-[440px]"
+          >
+    
+            <div className="flex items-center gap-2">
+              <AppSkeleton
+                width="80px"
+                height={25}
+                borderRadius={20}
+              />
+              <AppSkeleton
+                width="80px"
+                height={25}
+                borderRadius={20}
+              />
+            </div>
+
+        
+            <div className="my-6 flex justify-center items-center">
+              <AppSkeleton
+                width="160px"
+                height={120}
+                borderRadius={16}
+              />
+            </div>
+
+        
+            <div className="flex items-center justify-between px-2 py-3">
+              <AppSkeleton
+                width="180px"
+                height={28}
+              />
+            </div>
+
+          
+            <div className="px-1">
+              <AppSkeleton
+                width="110px"
+                height={15}
+              />
+            </div>
+
+            {/* Price & Buttons */}
+            <div className="flex items-center justify-between gap-2 mt-auto pl-3">
+              <AppSkeleton
+                width="130px"
+                height={28}
+              />
+
+              <div className="flex items-center gap-2">
+                <AppSkeleton
+                  width={36}
+                  height={36}
+                  borderRadius={6}
+                />
+
+                <AppSkeleton
+                  width={36}
+                  height={36}
+                  borderRadius={6}
+                />
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   if (isError) {
     return (

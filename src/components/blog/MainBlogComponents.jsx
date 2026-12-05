@@ -4,7 +4,7 @@ import { useBlogContext } from "../../context/ContextBlog";
 import { AlertCircle } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useLanguageSwitcher } from "@magic-translate/react";
-
+import BlogCardSkeleton from "../common/BlogCardSkeleton";
 const normalizeText = (value = "") => {
   return String(value)
     .replace(/ي/g, "ی")
@@ -183,17 +183,16 @@ const MainBlogComponents = () => {
       <div className="w-full min-w-0">
         <TopMainBlog />
 
-        {isBlogLoading && (
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-16">
-            <div className="flex animate-pulse flex-col items-center gap-4">
-              <div className="size-12 animate-spin rounded-full border-4 border-purple-primary border-t-transparent" />
-
-              <p className="text-sm font-medium text-default-black">
-                {isRtl ? "در حال دریافت مقالات..." : "Loading articles..."}
-              </p>
-            </div>
-          </div>
-        )}
+     {/* Loading */}
+{isBlogLoading && (
+  <div className="mt-4 grid w-full grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
+    {Array.from({ length: 6 }).map((_, index) => (
+      <div key={index} className="w-full min-w-0">
+        <BlogCardSkeleton />
+      </div>
+    ))}
+  </div>
+)}
 
         {!isBlogLoading && isBlogError && (
           <div className="mx-auto w-full max-w-7xl px-4 py-10">

@@ -9,7 +9,7 @@ import {
   useUpdateProfile,
   useUploadProfileImage,
 } from "../../queries/useProfile";
-
+import ProfileSkeleton from "../../components/common/ProfileSkeleton";
 const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
@@ -61,8 +61,7 @@ const Profile = () => {
     }
   };
 
-  if (isLoading)
-    return <div className="p-9.5 text-center"> در حال دریافت اطلاعات... </div>;
+  if (isLoading) return <ProfileSkeleton />;
   if (isError)
     return (
       <div className="p-9.5 text-center text-error">خطا در دریافت اطلاعات!</div>

@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight, ChevronLeft, AlertCircle } from "lucide-react";
 import { T, useLanguageSwitcher } from "@magic-translate/react";
 import { useTopBlog } from "../../queries/useTopBlog";
-
+import AppSkeleton from "../common/Skeleton";
 const BlogSliderCart = () => {
   const { data: blogs, isLoading, isError, error } = useTopBlog();
   const navigate = useNavigate();
@@ -46,7 +46,7 @@ const BlogSliderCart = () => {
         case 503:
           return "سرور موقتاً با مشکل مواجه شده است؛ لطفاً کمی بعد مجدداً تلاش کنید.";
         default:
-          return` خطایی با کد ${status} در سرور رخ داده است.`;
+          return ` خطایی با کد ${status} در سرور رخ داده است.`;
       }
     }
 
@@ -57,18 +57,65 @@ const BlogSliderCart = () => {
     return (
       <div
         dir={isRtl ? "rtl" : "ltr"}
-        className="w-full max-w-7xl mx-auto px-4 py-16 flex justify-center items-center"
+        className="w-full max-w-7xl mx-auto px-4 py-5"
       >
-        <div className="animate-pulse flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full border-4 border-purple-primary border-t-transparent animate-spin"></div>
-          <p className="text-default-black font-medium text-sm">
-            <T>در حال دریافت بلاگ‌های برتر...</T>
-          </p>
+        <div className="w-full flex items-center justify-center relative">
+          <Swiper
+            key={currentLanguage}
+            dir={isRtl ? "rtl" : "ltr"}
+            modules={[Navigation]}
+            spaceBetween={20}
+            slidesPerView="auto"
+            breakpoints={{
+              640: {
+                slidesPerView: 1,
+                spaceBetween: 20,
+              },
+              1024: {
+                slidesPerView: 3,
+                spaceBetween: 10,
+              },
+              1080: {
+                slidesPerView: 4,
+                spaceBetween: 20,
+              },
+            }}
+            className="w-full py-4 px-2"
+          >
+            {Array.from({ length: 4 }).map((_, index) => (
+              <SwiperSlide key={index} className="w-[300px] max-w-full py-5">
+                <div className="w-[300px] max-w-full bg-default-light rounded-[30px] p-3 shadow-3xl flex flex-col gap-4 m-auto">
+                  {/* Blog Image */}
+                  <AppSkeleton width="100%" height={180} borderRadius={22} />
+
+                  {/* Blog Title */}
+                  <div className="flex justify-center px-2 py-2">
+                    <AppSkeleton width="85%" height={20} />
+                  </div>
+
+                  {/* Author */}
+                  <div className="flex justify-center">
+                    <AppSkeleton width={90} height={14} />
+                  </div>
+
+                  {/* Date & Views */}
+                  <div className="flex items-center justify-between gap-2 px-2">
+                    <AppSkeleton width={75} height={13} />
+                    <AppSkeleton width={55} height={13} />
+                  </div>
+                </div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </div>
+
+        {/* View More Button */}
+        <div className="flex justify-center mt-10">
+          <AppSkeleton width={160} height={48} borderRadius={30} />
         </div>
       </div>
     );
   }
-
   if (isError) {
     return (
       <div

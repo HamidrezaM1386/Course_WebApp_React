@@ -1,4 +1,3 @@
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Formik, Form, Field } from "formik";
 import * as yup from "yup";
@@ -9,7 +8,7 @@ import Like from "../../assets/icon/course detail/Like.png";
 import DissLike from "../../assets/icon/course detail/DissLike.png";
 
 import { T, useLanguageSwitcher } from "@magic-translate/react";
-
+import BlogCommentSkeleton from "../../components/common/BlogCommentSkeleton";
 const getCurrentUser = () => {
   try {
     const token = localStorage.getItem("token");
@@ -36,18 +35,14 @@ const BlogReplies = ({ newsId, commentId }) => {
       .string()
       .trim()
       .required(
-        isRtl
-          ? "لطفاً عنوان پاسخ را وارد کنید"
-          : "Please enter a reply title"
+        isRtl ? "لطفاً عنوان پاسخ را وارد کنید" : "Please enter a reply title",
       ),
 
     Describe: yup
       .string()
       .trim()
       .required(
-        isRtl
-          ? "لطفاً متن پاسخ را وارد کنید"
-          : "Please enter your reply"
+        isRtl ? "لطفاً متن پاسخ را وارد کنید" : "Please enter your reply",
       ),
   });
 
@@ -64,12 +59,12 @@ const BlogReplies = ({ newsId, commentId }) => {
         throw new Error(
           isRtl
             ? "شناسه کامنت اصلی وجود ندارد"
-            : "Parent comment ID is missing"
+            : "Parent comment ID is missing",
         );
       }
 
       const response = await api.get(
-        `/News/GetRepliesComments?Id=${commentId}`
+        `/News/GetRepliesComments?Id=${commentId}`,
       );
 
       const result = response.data;
@@ -91,7 +86,7 @@ const BlogReplies = ({ newsId, commentId }) => {
         throw new Error(
           isRtl
             ? "شناسه خبر یا کامنت معتبر نیست"
-            : "Invalid news or comment ID"
+            : "Invalid news or comment ID",
         );
       }
 
@@ -99,7 +94,7 @@ const BlogReplies = ({ newsId, commentId }) => {
         throw new Error(
           isRtl
             ? "شناسه کاربر پیدا نشد؛ دوباره وارد حساب شو"
-            : "User ID not found. Please log in again."
+            : "User ID not found. Please log in again.",
         );
       }
 
@@ -112,17 +107,14 @@ const BlogReplies = ({ newsId, commentId }) => {
         userId: currentUserId,
       };
 
-      const response = await api.post(
-        "/News/CreateNewsReplyComment",
-        payload
-      );
+      const response = await api.post("/News/CreateNewsReplyComment", payload);
 
       if (response.data?.success === false) {
         throw new Error(
           response.data?.message ||
             (isRtl
               ? "ثبت پاسخ توسط سرور ناموفق بود"
-              : "The server failed to submit your reply")
+              : "The server failed to submit your reply"),
         );
       }
 
@@ -131,7 +123,7 @@ const BlogReplies = ({ newsId, commentId }) => {
 
     onSuccess: () => {
       toast.success(
-        isRtl ? "پاسخ شما ثبت شد" : "Your reply has been submitted"
+        isRtl ? "پاسخ شما ثبت شد" : "Your reply has been submitted",
       );
 
       queryClient.invalidateQueries({
@@ -143,7 +135,7 @@ const BlogReplies = ({ newsId, commentId }) => {
       toast.error(
         error.response?.data?.message ||
           error.message ||
-          (isRtl ? "خطا در ثبت پاسخ" : "Failed to submit reply")
+          (isRtl ? "خطا در ثبت پاسخ" : "Failed to submit reply"),
       );
     },
   });
@@ -155,17 +147,10 @@ const BlogReplies = ({ newsId, commentId }) => {
         isRtl ? "border-r-2 pr-4" : "border-l-2 pl-4"
       }`}
     >
-      {isLoading && (
-        <p className="text-sm text-gray-500">
-          {isRtl ? "در حال دریافت پاسخ‌ها..." : "Loading replies..."}
-        </p>
-      )}
-
+      {isLoading && <BlogCommentSkeleton count={2} compact />}
       {isError && (
         <p className="text-sm text-red-500">
-          {isRtl
-            ? "دریافت پاسخ‌ها ناموفق بود:"
-            : "Failed to load replies:"}{" "}
+          {isRtl ? "دریافت پاسخ‌ها ناموفق بود:" : "Failed to load replies:"}{" "}
           {error?.message}
         </p>
       )}
@@ -188,15 +173,11 @@ const BlogReplies = ({ newsId, commentId }) => {
           </p>
 
           <p className="mt-2 text-sm">
-            <T key={`${currentLanguage}-${reply.title}`}>
-              {reply.title}
-            </T>
+            <T key={`${currentLanguage}-${reply.title}`}>{reply.title}</T>
           </p>
 
           <p className="mt-1 text-sm leading-7">
-            <T key={`${currentLanguage}-${reply.describe}`}>
-              {reply.describe}
-            </T>
+            <T key={`${currentLanguage}-${reply.describe}`}>{reply.describe}</T>
           </p>
         </div>
       ))}
@@ -210,9 +191,7 @@ const BlogReplies = ({ newsId, commentId }) => {
         onSubmit={(values, { resetForm }) => {
           if (!currentUserId) {
             toast.error(
-              isRtl
-                ? "ابتدا وارد حساب کاربری شوید"
-                : "Please log in first"
+              isRtl ? "ابتدا وارد حساب کاربری شوید" : "Please log in first",
             );
             return;
           }
@@ -240,9 +219,7 @@ const BlogReplies = ({ newsId, commentId }) => {
               as="textarea"
               name="Describe"
               rows={3}
-              placeholder={
-                isRtl ? "پاسخت رو بنویس..." : "Write your reply..."
-              }
+              placeholder={isRtl ? "پاسخت رو بنویس..." : "Write your reply..."}
               className="w-full resize-none rounded-xl border border-light-gray bg-default-light p-3 text-sm outline-none focus:border-purple-primary"
             />
 
@@ -282,18 +259,14 @@ const BlogComment = ({ newsId }) => {
       .string()
       .trim()
       .required(
-        isRtl
-          ? "لطفاً عنوان نظر را وارد کنید"
-          : "Please enter a comment title"
+        isRtl ? "لطفاً عنوان نظر را وارد کنید" : "Please enter a comment title",
       ),
 
     Describe: yup
       .string()
       .trim()
       .required(
-        isRtl
-          ? "لطفاً متن نظر را وارد کنید"
-          : "Please enter your comment"
+        isRtl ? "لطفاً متن نظر را وارد کنید" : "Please enter your comment",
       ),
   });
 
@@ -306,9 +279,7 @@ const BlogComment = ({ newsId }) => {
     queryKey: ["BlogComments", newsId],
 
     queryFn: async () => {
-      const response = await api.get(
-        `/News/GetNewsComments?NewsId=${newsId}`
-      );
+      const response = await api.get(`/News/GetNewsComments?NewsId=${newsId}`);
 
       const result = response.data;
 
@@ -340,7 +311,7 @@ const BlogComment = ({ newsId }) => {
       if (data?.success === false) {
         toast.error(
           data.message ||
-            (isRtl ? "ثبت کامنت ناموفق بود" : "Failed to submit comment")
+            (isRtl ? "ثبت کامنت ناموفق بود" : "Failed to submit comment"),
         );
         return;
       }
@@ -348,7 +319,7 @@ const BlogComment = ({ newsId }) => {
       toast.success(
         isRtl
           ? "کامنت شما بعد از تایید توسط ادمین نمایش داده خواهد شد"
-          : "Your comment will be displayed after admin approval"
+          : "Your comment will be displayed after admin approval",
       );
 
       queryClient.invalidateQueries({
@@ -360,7 +331,7 @@ const BlogComment = ({ newsId }) => {
       toast.error(
         error.response?.data?.message ||
           error.message ||
-          (isRtl ? "خطا در ارسال کامنت" : "Failed to send comment")
+          (isRtl ? "خطا در ارسال کامنت" : "Failed to send comment"),
       );
     },
   });
@@ -368,35 +339,27 @@ const BlogComment = ({ newsId }) => {
   // لایک و دیسلایک
   const { mutate: changeCommentEmotion, isPending: isEmotionPending } =
     useMutation({
-      mutationFn: async ({
-        commentId,
-        action,
-        isRemoving,
-        deleteEntityId,
-      }) => {
+      mutationFn: async ({ commentId, action, isRemoving, deleteEntityId }) => {
         if (isRemoving) {
           if (!deleteEntityId) {
             throw new Error(
               isRtl
                 ? "شناسه واکنش برای حذف در اطلاعات کامنت موجود نیست"
-                : "Reaction ID required for deletion was not found"
+                : "Reaction ID required for deletion was not found",
             );
           }
 
-          const response = await api.delete(
-            "/News/DeleteCommentLikeNews",
-            {
-              data: {
-                deleteEntityId,
-              },
-            }
-          );
+          const response = await api.delete("/News/DeleteCommentLikeNews", {
+            data: {
+              deleteEntityId,
+            },
+          });
 
           return response.data;
         }
 
         const response = await api.post(
-          `/News/CommentLike/${commentId}?LikeType=${action === "like"}`
+          `/News/CommentLike/${commentId}?LikeType=${action === "like"}`,
         );
 
         return response.data;
@@ -410,7 +373,7 @@ const BlogComment = ({ newsId }) => {
               : "Your reaction has been removed"
             : isRtl
               ? "نظر شما با موفقیت ثبت شد"
-              : "Your reaction has been submitted"
+              : "Your reaction has been submitted",
         );
 
         queryClient.invalidateQueries({
@@ -422,7 +385,7 @@ const BlogComment = ({ newsId }) => {
         toast.error(
           error.response?.data?.message ||
             error.message ||
-            (isRtl ? "خطا در ثبت واکنش" : "Failed to submit reaction")
+            (isRtl ? "خطا در ثبت واکنش" : "Failed to submit reaction"),
         );
       },
     });
@@ -446,17 +409,13 @@ const BlogComment = ({ newsId }) => {
         validationSchema={validationSchema}
         onSubmit={(values, { resetForm }) => {
           if (!newsId) {
-            toast.error(
-              isRtl ? "شناسه بلاگ معتبر نیست" : "Invalid blog ID"
-            );
+            toast.error(isRtl ? "شناسه بلاگ معتبر نیست" : "Invalid blog ID");
             return;
           }
 
           if (!currentUserId) {
             toast.error(
-              isRtl
-                ? "ابتدا وارد حساب کاربری شوید"
-                : "Please log in first"
+              isRtl ? "ابتدا وارد حساب کاربری شوید" : "Please log in first",
             );
             return;
           }
@@ -500,9 +459,7 @@ const BlogComment = ({ newsId }) => {
             />
 
             {errors.Describe && touched.Describe && (
-              <p className="mt-2 text-xs text-red-500">
-                {errors.Describe}
-              </p>
+              <p className="mt-2 text-xs text-red-500">{errors.Describe}</p>
             )}
 
             <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -536,11 +493,7 @@ const BlogComment = ({ newsId }) => {
           {comments.length.toLocaleString(isRtl ? "fa-IR" : "en-US")})
         </h3>
 
-        {isLoading && (
-          <p className="py-5 text-center text-sm text-gray-500">
-            {isRtl ? "در حال دریافت نظرات..." : "Loading comments..."}
-          </p>
-        )}
+       {isLoading && <BlogCommentSkeleton count={3} />}
 
         {isError && (
           <p className="py-5 text-center text-sm text-red-500">
@@ -574,7 +527,7 @@ const BlogComment = ({ newsId }) => {
                     <p className="text-xs text-gray-500 whitespace-nowrap">
                       {comment.insertDate
                         ? new Date(comment.insertDate).toLocaleDateString(
-                            isRtl ? "fa-IR" : "en-US"
+                            isRtl ? "fa-IR" : "en-US",
                           )
                         : ""}
                     </p>
@@ -624,7 +577,7 @@ const BlogComment = ({ newsId }) => {
 
                     <span>
                       {Number(comment.likeCount ?? 0).toLocaleString(
-                        isRtl ? "fa-IR" : "en-US"
+                        isRtl ? "fa-IR" : "en-US",
                       )}
                     </span>
                   </button>
@@ -659,16 +612,13 @@ const BlogComment = ({ newsId }) => {
 
                     <span>
                       {Number(comment.dissLikeCount ?? 0).toLocaleString(
-                        isRtl ? "fa-IR" : "en-US"
+                        isRtl ? "fa-IR" : "en-US",
                       )}
                     </span>
                   </button>
                 </div>
 
-                <BlogReplies
-                  newsId={newsId}
-                  commentId={comment.id}
-                />
+                <BlogReplies newsId={newsId} commentId={comment.id} />
               </article>
             );
           })}

@@ -20,14 +20,9 @@ import "swiper/css";
 import "swiper/css/navigation";
 
 import { useTopCourses } from "../../queries/useTopCourses";
-
+import CourseDetailSliderSkeleton from "../../components/common/CourseDetailSliderSkeleton";
 const CourseSliderCart = () => {
-  const {
-    data: course,
-    isLoading,
-    isError,
-    error,
-  } = useTopCourses();
+  const { data: course, isLoading, isError, error } = useTopCourses();
 
   const [swiper, setSwiper] = useState(null);
   const navigate = useNavigate();
@@ -40,22 +35,14 @@ const CourseSliderCart = () => {
   };
 
   // Loading
+
   if (isLoading) {
-    return (
-      <div className="w-full py-16 flex justify-center items-center">
-        <div className="animate-pulse flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full border-4 border-purple-primary border-t-transparent animate-spin" />
-
-          <p className="text-default-black font-medium text-sm">
-            {isRtl
-              ? "در حال دریافت اطلاعات مرتبط با دوره..."
-              : "Loading related courses..."}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
+  return (
+    <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 justify-items-center gap-5 px-5 py-10 sm:grid-cols-2 lg:grid-cols-3">
+      <CourseDetailSliderSkeleton count={3} />
+    </div>
+  );
+}
   // Error
   if (isError) {
     return (
@@ -144,10 +131,7 @@ const CourseSliderCart = () => {
           className="!px-0 !py-8"
         >
           {course?.map((item) => (
-            <SwiperSlide
-              key={item.courseId || item.id}
-              className="h-auto"
-            >
+            <SwiperSlide key={item.courseId || item.id} className="h-auto">
               {/* کارت دوره */}
               <div
                 className="w-full min-h-[440px] bg-default-light
@@ -209,9 +193,7 @@ const CourseSliderCart = () => {
                       isRtl ? "text-right" : "text-left"
                     } font-bold text-xl lg:text-[23px] text-default-black line-clamp-1`}
                   >
-                    <T key={`${currentLanguage}-${item.title}`}>
-                      {item.title}
-                    </T>
+                    <T key={`${currentLanguage}-${item.title}`}>{item.title}</T>
                   </h3>
 
                   <div className="w-26 h-1 bg-purple-primary rounded-full" />

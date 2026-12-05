@@ -1,4 +1,3 @@
-
 import coursePlaceholder from "../../assets/images/js.svg";
 
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -16,6 +15,7 @@ import eye2 from "../../assets/icon/course detail/eye2.png";
 
 import { T, useLanguageSwitcher } from "@magic-translate/react";
 
+import BlogSliderSkeleton from "../../components/common/BlogDetailSlider";
 const BlogSliderCart = () => {
   const { data: blogs, isLoading, isError, error } = useTopBlog();
   const navigate = useNavigate();
@@ -85,23 +85,13 @@ const BlogSliderCart = () => {
       : "A problem occurred while connecting to the server.";
   };
 
-  if (isLoading) {
-    return (
-      <div
-        dir={isRtl ? "rtl" : "ltr"}
-        className="w-full max-w-7xl mx-auto px-4 py-16 flex justify-center items-center"
-      >
-        <div className="animate-pulse flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full border-4 border-purple-primary border-t-transparent animate-spin"></div>
-
-          <p className="text-default-black font-medium text-sm">
-            {isRtl
-              ? "در حال دریافت بلاگ‌های برتر..."
-              : "Loading top blogs..."}
-          </p>
-        </div>
-      </div>
-    );
+  {
+    /* Loading */
+  }
+  {
+   if (isLoading) {
+  return <BlogSliderSkeleton count={3} />;
+}
   }
 
   if (isError) {
@@ -185,10 +175,7 @@ const BlogSliderCart = () => {
           className="py-4 px-2"
         >
           {blogList?.map((blog) => (
-            <SwiperSlide
-              key={blog.id}
-              className="w-[360px] max-w-full py-4"
-            >
+            <SwiperSlide key={blog.id} className="w-[360px] max-w-full py-4">
               <div
                 onClick={() => navigate(`/blog-detail/${blog.id}`)}
                 className="mx-auto w-[360px] max-w-full min-h-[285px] bg-default-light rounded-[32px] p-3 shadow-3xl flex flex-col justify-center gap-4 transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
@@ -213,9 +200,7 @@ const BlogSliderCart = () => {
 
                 <div className="flex items-center justify-center flex-row px-2 py-2 relative">
                   <p className="font-bold text-[15px] line-clamp-1 text-default-black">
-                    <T key={`${currentLanguage}-${blog.title}`}>
-                      {blog.title}
-                    </T>
+                    <T key={`${currentLanguage}-${blog.title}`}>{blog.title}</T>
                   </p>
                 </div>
 
@@ -229,23 +214,15 @@ const BlogSliderCart = () => {
                   <span className="flex items-center gap-1 text-[12px] text-min-gray">
                     {isRtl ? "24 مهر 1405" : "16 October 2026"}
 
-                    <img
-                      src={Date2}
-                      alt=""
-                      className="w-4 h-4"
-                    />
+                    <img src={Date2} alt="" className="w-4 h-4" />
                   </span>
 
                   <span className="flex items-center gap-1 text-[12px] text-min-gray">
                     {Number(blog.currentView || 0).toLocaleString(
-                      isRtl ? "fa-IR" : "en-US"
+                      isRtl ? "fa-IR" : "en-US",
                     )}
 
-                    <img
-                      src={eye2}
-                      alt=""
-                      className="w-4 h-3"
-                    />
+                    <img src={eye2} alt="" className="w-4 h-3" />
                   </span>
                 </div>
               </div>

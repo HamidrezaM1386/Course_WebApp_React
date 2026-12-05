@@ -6,7 +6,7 @@ import { MagicTranslateProvider } from '@magic-translate/react'
 import '../style/index.css'
 import App from './App.jsx'
 import { LanguageProvider } from "../context/LanguageProvider"
-
+import "react-loading-skeleton/dist/skeleton.css";
 const queryClient = new QueryClient()
 
 createRoot(document.getElementById('root')).render(

@@ -3,7 +3,7 @@ import CourseCard from "./CourseCard";
 import { useCourseContext } from "../../context/ContextCourse";
 import { useLanguageSwitcher } from "@magic-translate/react";
 import { AlertCircle } from "lucide-react";
-
+import CourseCardSkeleton from "../common/CourseCardSkeleton";
 const normalizeText = (value = "") => {
   return String(value)
     .replace(/ي/g, "ی")
@@ -23,8 +23,8 @@ const prepareCourses = (courses, searchText, sortBy) => {
       `${course.title ?? ""} ${course.courseTitle ?? ""} ${
         Array.isArray(course.technologyList)
           ? course.technologyList.join(" ")
-          : course.technologyList ?? ""
-      }`
+          : (course.technologyList ?? "")
+      }`,
     );
 
     return searchableText.includes(normalizedQuery);
@@ -35,28 +35,24 @@ const prepareCourses = (courses, searchText, sortBy) => {
   switch (sortBy) {
     case "cheapest":
       return sortedCourses.sort(
-        (first, second) =>
-          Number(first.cost ?? 0) - Number(second.cost ?? 0)
+        (first, second) => Number(first.cost ?? 0) - Number(second.cost ?? 0),
       );
 
     case "most-expensive":
       return sortedCourses.sort(
-        (first, second) =>
-          Number(second.cost ?? 0) - Number(first.cost ?? 0)
+        (first, second) => Number(second.cost ?? 0) - Number(first.cost ?? 0),
       );
 
     case "most-liked":
       return sortedCourses.sort(
         (first, second) =>
-          Number(second.likeCount ?? 0) -
-          Number(first.likeCount ?? 0)
+          Number(second.likeCount ?? 0) - Number(first.likeCount ?? 0),
       );
 
     case "most-viewed":
       return sortedCourses.sort(
         (first, second) =>
-          Number(second.viewCount ?? 0) -
-          Number(first.viewCount ?? 0)
+          Number(second.viewCount ?? 0) - Number(first.viewCount ?? 0),
       );
 
     default:
@@ -86,19 +82,13 @@ const MainCourseComponents = () => {
         : "An unknown error occurred.";
     }
 
-    if (
-      err.message === "Network Error" ||
-      err.code === "ERR_NETWORK"
-    ) {
+    if (err.message === "Network Error" || err.code === "ERR_NETWORK") {
       return isRtl
         ? "ارتباط با سرور برقرار نشد! لطفاً اتصال اینترنت یا فیلترشکن خود را بررسی کنید."
         : "Could not connect to the server. Please check your internet connection.";
     }
 
-    if (
-      err.code === "ECONNABORTED" ||
-      err.message?.includes("timeout") 
-    ) {
+    if (err.code === "ECONNABORTED" || err.message?.includes("timeout")) {
       return isRtl
         ? "پاسخی از سرور دریافت نشد؛ زمان درخواست به پایان رسید."
         : "The server did not respond in time. The request timed out.";
@@ -155,18 +145,12 @@ const MainCourseComponents = () => {
 
   const courses =
     filters?.CostDown === 0 && filters?.CostUp === 0
-      ? apiCourses.filter(
-          (course) => Number(course?.cost ?? 0) === 0
-        )
+      ? apiCourses.filter((course) => Number(course?.cost ?? 0) === 0)
       : apiCourses;
 
-  const visibleCourses = prepareCourses(
-    courses,
-    searchText,
-    sortBy
-  );
+  const visibleCourses = prepareCourses(courses, searchText, sortBy);
 
-  const totalCount = Number(coursesData?.totalCountv ||  0);
+  const totalCount = Number(coursesData?.totalCountv || 0);
   const rowsPerPage = Number(filters?.RowsOfPage || 9);
   const totalPages = Math.ceil(totalCount / rowsPerPage);
   const currentPage = Number(filters?.PageNumber || 1);
@@ -185,19 +169,14 @@ const MainCourseComponents = () => {
 
         {/* Loading */}
         {isCoursesLoading && (
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-16">
-            <div className="flex animate-pulse flex-col items-center gap-4">
-              <div className="size-12 animate-spin rounded-full border-4 border-purple-primary border-t-transparent" />
-
-              <p className="text-sm font-medium text-default-black">
-                {isRtl
-                  ? "در حال دریافت دوره‌ها..."
-                  : "Loading courses..."}
-              </p>
-            </div>
+          <div className="mt-4 grid w-full grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
+            {Array.from({ length: 9 }).map((_, index) => (
+              <div key={index} className="w-full min-w-0">
+                <CourseCardSkeleton />
+              </div>
+            ))}
           </div>
         )}
-
         {/* Error */}
         {!isCoursesLoading && isCoursesError && (
           <div className="mx-auto w-full max-w-7xl px-4 py-10">
@@ -207,9 +186,7 @@ const MainCourseComponents = () => {
               </div>
 
               <p className="text-base font-bold text-red-600">
-                {isRtl
-                  ? "خطا در بارگذاری دوره‌ها"
-                  : "Error Loading Courses"}
+                {isRtl ? "خطا در بارگذاری دوره‌ها" : "Error Loading Courses"}
               </p>
 
               <p className="max-w-md text-sm text-red-500">
@@ -220,20 +197,15 @@ const MainCourseComponents = () => {
         )}
 
         {/* Courses */}
-        {!isCoursesLoading &&
-          !isCoursesError &&
-          visibleCourses.length > 0 && (
-            <div className="mt-4 grid w-full grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
-              {visibleCourses.map((course) => (
-                <div
-                  key={course.courseId}
-                  className="w-full min-w-0"
-                >
-                  <CourseCard course={course} />
-                </div>
-              ))}
-            </div>
-          )}
+        {!isCoursesLoading && !isCoursesError && visibleCourses.length > 0 && (
+          <div className="mt-4 grid w-full grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
+            {visibleCourses.map((course) => (
+              <div key={course.courseId} className="w-full min-w-0">
+                <CourseCard course={course} />
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Empty State */}
         {!isCoursesLoading &&
@@ -248,37 +220,34 @@ const MainCourseComponents = () => {
       </div>
 
       {/* Pagination */}
-      {!isCoursesLoading &&
-        !isCoursesError &&
-        totalPages > 1 && (
-          <nav
-            aria-label={
-              isRtl ? "صفحه‌بندی دوره‌ها" : "Course pagination"
-            }
-            className="mt-6 flex flex-wrap items-center justify-center gap-2 py-5"
-          >
-            {Array.from({ length: totalPages }, (_, index) => {
-              const pageNum = index + 1;
-              const isActive = pageNum === currentPage;return (
-                <button
-                  key={pageNum}
-                  type="button"
-                  onClick={() => handlePageChange(pageNum)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex size-9 cursor-pointer items-center justify-center rounded-xl text-sm font-medium transition-all sm:size-10 ${
-                    isActive
-                      ? "bg-purple-primary text-default-light shadow-md"
-                      : "border border-light-gray bg-default-light text-default-black hover:bg-medium-gray/20"
-                  }`}
-                >
-                  {new Intl.NumberFormat(
-                    isRtl ? "fa-IR" : "en-US"
-                  ).format(pageNum)}
-                </button>
-              );
-            })}
-          </nav>
-        )}
+      {!isCoursesLoading && !isCoursesError && totalPages > 1 && (
+        <nav
+          aria-label={isRtl ? "صفحه‌بندی دوره‌ها" : "Course pagination"}
+          className="mt-6 flex flex-wrap items-center justify-center gap-2 py-5"
+        >
+          {Array.from({ length: totalPages }, (_, index) => {
+            const pageNum = index + 1;
+            const isActive = pageNum === currentPage;
+            return (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => handlePageChange(pageNum)}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex size-9 cursor-pointer items-center justify-center rounded-xl text-sm font-medium transition-all sm:size-10 ${
+                  isActive
+                    ? "bg-purple-primary text-default-light shadow-md"
+                    : "border border-light-gray bg-default-light text-default-black hover:bg-medium-gray/20"
+                }`}
+              >
+                {new Intl.NumberFormat(isRtl ? "fa-IR" : "en-US").format(
+                  pageNum,
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </main>
   );
 };

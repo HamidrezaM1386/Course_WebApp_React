@@ -1,4 +1,3 @@
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import api from "../../service/api";
@@ -10,7 +9,7 @@ import { T, useLanguageSwitcher } from "@magic-translate/react";
 
 import Like from "../../assets/icon/course detail/Like.png";
 import DissLike from "../../assets/icon/course detail/DissLike.png";
-
+import CourseCommentSkeleton from "../../components/common/CourseCommentSkeleton";
 // اعتبارسنجی فرم
 const getValidationSchema = (isRtl) =>
   yup.object({
@@ -18,18 +17,14 @@ const getValidationSchema = (isRtl) =>
       .string()
       .trim()
       .required(
-        isRtl
-          ? "لطفاً عنوان نظر را وارد کنید"
-          : "Please enter a title",
+        isRtl ? "لطفاً عنوان نظر را وارد کنید" : "Please enter a title",
       ),
 
     Describe: yup
       .string()
       .trim()
       .required(
-        isRtl
-          ? "لطفاً متن نظر را وارد کنید"
-          : "Please enter your comment",
+        isRtl ? "لطفاً متن نظر را وارد کنید" : "Please enter your comment",
       ),
   });
 
@@ -117,9 +112,9 @@ const CourseReplies = ({ courseId, commentId }) => {
 
   if (isLoading) {
     return (
-      <p className="mt-3 text-xs text-gray-500">
-        {isRtl ? "در حال دریافت پاسخ‌ها..." : "Loading replies..."}
-      </p>
+      <div className="mt-4 space-y-3">
+        <CourseCommentSkeleton count={2} compact />
+      </div>
     );
   }
 
@@ -146,21 +141,15 @@ const CourseReplies = ({ courseId, commentId }) => {
           className="rounded-xl border border-gray-400/40 bg-default-gray p-4 shadow-sm"
         >
           <p className="font-semibold text-sm">
-            <T key={`${currentLanguage}-${reply.author}`}>
-              {reply.author}
-            </T>
+            <T key={`${currentLanguage}-${reply.author}`}>{reply.author}</T>
           </p>
 
           <p className="mt-2 text-sm">
-            <T key={`${currentLanguage}-${reply.title}`}>
-              {reply.title}
-            </T>
+            <T key={`${currentLanguage}-${reply.title}`}>{reply.title}</T>
           </p>
 
           <p className="mt-1 text-sm leading-7">
-            <T key={`${currentLanguage}-${reply.describe}`}>
-              {reply.describe}
-            </T>
+            <T key={`${currentLanguage}-${reply.describe}`}>{reply.describe}</T>
           </p>
         </div>
       ))}
@@ -201,9 +190,7 @@ const CourseReplies = ({ courseId, commentId }) => {
               as="textarea"
               name="Describe"
               rows={3}
-              placeholder={
-                isRtl ? "پاسخت رو بنویس..." : "Write your reply..."
-              }
+              placeholder={isRtl ? "پاسخت رو بنویس..." : "Write your reply..."}
               className="w-full resize-none rounded-xl border border-light-gray bg-default-light p-3 text-sm outline-none"
             />
 
@@ -256,9 +243,7 @@ const CourseComment = ({ courseId }) => {
     queryKey: ["CourseComments", courseId],
 
     queryFn: async () => {
-      const response = await api.get(
-        `/Course/GetCourseCommnets/${courseId}`,
-      );
+      const response = await api.get(`/Course/GetCourseCommnets/${courseId}`);
 
       return Array.isArray(response.data) ? response.data : [];
     },
@@ -271,16 +256,12 @@ const CourseComment = ({ courseId }) => {
     mutationKey: ["CommentAdding", courseId],
 
     mutationFn: async (formData) => {
-      const response = await api.post(
-        "/Course/AddCommentCourse",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-          timeout: 60000,
+      const response = await api.post("/Course/AddCommentCourse", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
         },
-      );
+        timeout: 60000,
+      });
 
       return response.data;
     },
@@ -378,15 +359,11 @@ const CourseComment = ({ courseId }) => {
       formData.append("Title", values.Title);
       formData.append("Describe", values.Describe);
 
-      return await api.put(
-        "/Course/UpdateCourseComment",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+      return await api.put("/Course/UpdateCourseComment", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
         },
-      );
+      });
     },
 
     onSuccess: () => {
@@ -409,10 +386,7 @@ const CourseComment = ({ courseId }) => {
   });
 
   return (
-    <section
-      className="mt-12 w-full"
-      dir={isRtl ? "rtl" : "ltr"}
-    >
+    <section className="mt-12 w-full" dir={isRtl ? "rtl" : "ltr"}>
       {/* عنوان بخش */}
       <div className="mb-6">
         <h2 className="text-xl font-bold text-default-black">
@@ -435,9 +409,7 @@ const CourseComment = ({ courseId }) => {
         validationSchema={validationSchema}
         onSubmit={(values, { resetForm }) => {
           if (!courseId) {
-            toast.error(
-              isRtl ? "شناسه دوره معتبر نیست" : "Invalid course ID",
-            );
+            toast.error(isRtl ? "شناسه دوره معتبر نیست" : "Invalid course ID");
             return;
           }
 
@@ -520,11 +492,7 @@ const CourseComment = ({ courseId }) => {
           {isRtl ? "نظرات کاربران" : "User Comments"} ({comments.length})
         </h3>
 
-        {isLoading && (
-          <p className="py-5 text-center text-sm text-gray-500">
-            {isRtl ? "در حال دریافت نظرات..." : "Loading comments..."}
-          </p>
-        )}
+        {isLoading && <CourseCommentSkeleton count={3} />}
 
         {isError && (
           <p className="py-5 text-center text-sm text-red-500">
@@ -616,9 +584,7 @@ const CourseComment = ({ courseId }) => {
                             <Field
                               as="textarea"
                               name="Describe"
-                              placeholder={
-                                isRtl ? "متن کامنت" : "Comment text"
-                              }
+                              placeholder={isRtl ? "متن کامنت" : "Comment text"}
                               className="w-full rounded-lg border border-light-gray bg-default-gray p-3"
                               rows={4}
                             />
@@ -735,10 +701,7 @@ const CourseComment = ({ courseId }) => {
                 </div>
 
                 {/* پاسخ‌های کامنت */}
-                <CourseReplies
-                  courseId={courseId}
-                  commentId={comment.id}
-                />
+                <CourseReplies courseId={courseId} commentId={comment.id} />
               </article>
             );
           })}
