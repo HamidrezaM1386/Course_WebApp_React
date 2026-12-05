@@ -1,4 +1,5 @@
 import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 
 const AppSkeleton = ({
   count = 1,
@@ -15,7 +16,7 @@ const AppSkeleton = ({
       width={width}
       borderRadius={borderRadius}
       circle={circle}
-      className={className}
+      className={`app-skeleton ${className}`}
     />
   );
 };

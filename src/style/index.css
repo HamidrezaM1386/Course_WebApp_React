@@ -33,31 +33,31 @@ body {
 
 :root {
   --purple-primary: #6246df;
-  --purple-secondary: #4736A8;
-  --pink-primary: #4736A8B0;
-  --purple-primary-hover: #917DE9;
-  --default-black: #2F2F2F;
+  --purple-secondary: #4736a8;
+  --pink-primary: #4736a8b0;
+  --purple-primary-hover: #917de9;
+  --default-black: #2f2f2f;
   --default-light: #ffffff;
   --background-default: #f3f4f6;
   --light-gray: #eaeaea;
-  --gray-gray100: #F6F6F6;
-  --gray-gray400: #9CA3AF;
-  --medium-gray: #BFBFBF;
+  --gray-gray100: #f6f6f6;
+  --gray-gray400: #9ca3af;
+  --medium-gray: #bfbfbf;
   --dark-gray: #707070;
-  --error: #E63E3E;
+  --error: #e63e3e;
   --error-bg: #fdecec;
-  --warning: #FBC756;
-  --warning-bg: #FFF9ee;
-  --success: #17C964;
+  --warning: #fbc756;
+  --warning-bg: #fff9ee;
+  --success: #17c964;
   --success-bg: #e8faef;
   --purple-primary-bg: #efecfc;
-  --left-section-authentication: #AFB3FF;
-  --input-bg-normal: #DBD4FF2B;
-  --purple-color: #4736A8;
+  --left-section-authentication: #afb3ff;
+  --input-bg-normal: #dbd4ff2b;
+  --purple-color: #4736a8;
   --md-gray: #707070;
-  --dashboard-box-bg: #FCFCFC;
+  --dashboard-box-bg: #fcfcfc;
   --secondary-black: #272727;
-  --border-activity-box: #AC9E9E;
+  --border-activity-box: #ac9e9e;
 }
 
 .dark {
@@ -98,9 +98,16 @@ body {
   --color-border-activity-box: var(--border-activity-box);
   --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
 }
+.app-skeleton {
+  --base-color: #e5e7eb;
+  --highlight-color: #f8fafc;
+}
 
+.dark .app-skeleton {
+  --base-color: #2d2d35;
+  --highlight-color: #454550;
+}
 @keyframes wiggle {
-
   0%,
   100% {
     transform: translateX(0);
