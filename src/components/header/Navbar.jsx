@@ -145,7 +145,7 @@ const Navbar = () => {
     group-hover:rotate-[360deg]
   "
             >
-              🌐
+             
             </span>
 
             <span>{currentLanguage === "fa" ? "English" : "فارسی"}</span>
