@@ -7,6 +7,7 @@ import imgtwo from "../../assets/icon/landing/imgtwo.png";
 import imgthree from "../../assets/icon/landing/imgthree.png";
 import imgfour from "../../assets/icon/landing/imgfour.png";
 import Vector from "../../assets/icon/landing/Vector.png";
+import { T, useLanguageSwitcher } from "@magic-translate/react";
 
 const goals = [
   {
@@ -71,7 +72,7 @@ function ObjectivesCard({ goal }) {
           lg:text-[clamp(17px,1.15vw,23px)]
         "
       >
-        {title}
+        <T>{title}</T>
       </h3>
 
       <p
@@ -87,7 +88,7 @@ function ObjectivesCard({ goal }) {
           lg:leading-[2]
         "
       >
-        {text}
+        <T>{text}</T>
       </p>
 
       {img && (
@@ -109,20 +110,20 @@ function ObjectivesCard({ goal }) {
     </div>
   );
 }
+
 export default function Objectives() {
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
   return (
     <div className="w-full overflow-x-clip -translate-y-50">
       <section
-        dir="rtl"
+        dir={isRtl ? "rtl" : "ltr"}
         className="
           relative mx-auto w-full
-          
           max-w-[2000px]
           px-6 pt-0
-      
-
           lg:px-[clamp(100px,8vw,160px)]
-
           min-[1440px]:px-[clamp(160px,10vw,220px)]
         "
       >
@@ -132,7 +133,6 @@ export default function Objectives() {
           className="
             relative mx-auto mb-14
             w-fit text-center
-
             lg:mb-[clamp(56px,5vw,90px)]
           "
         >
@@ -140,13 +140,11 @@ export default function Objectives() {
             className="
               text-xl font-extrabold
               text-default-black
-
               lg:text-[clamp(30px,2.2vw,42px)]
             "
           >
-            اهداف ما در آکادمی
+            <T>اهداف ما در آکادمی</T>
           </h2>
-
           <img
             src={Navar2Icon}
             alt=""
@@ -162,32 +160,33 @@ export default function Objectives() {
             src={Star4Icon}
             alt=""
             aria-hidden="true"
-            className="
-              absolute -right-10 -top-6 w-6
-              lg:-right-14 lg:-top-8
-              lg:w-[clamp(24px,2vw,38px)]
-            "
+            className={`
+              absolute -top-6 w-6
+              lg:-top-8 lg:w-[clamp(24px,2vw,38px)]
+              ${isRtl ? "-right-10 lg:-right-14" : "-left-10 lg:-left-14"}
+            `}
           />
+
           <img
             src={TopBahr}
             alt=""
             aria-hidden="true"
-            className="
-              absolute -left-10 -top-6 w-8
-              lg:-left-14 lg:-top-8
-              lg:w-[clamp(32px,2.5vw,48px)]
-            "
+            className={`
+  absolute -top-6 w-8
+  lg:-top-8 lg:w-[clamp(32px,2.5vw,48px)]
+  ${isRtl ? "-left-10 lg:-left-14" : "-right-10 lg:-right-14 rotate-90"}
+`}
           />
 
           <img
             src={FleshIcon}
             alt=""
             aria-hidden="true"
-            className="
-              absolute -left-10 top-full
-              hidden w-8 lg:block
+            className={`
+              absolute top-full hidden w-8 lg:block
               lg:w-[clamp(32px,2.5vw,48px)]
-            "
+              ${isRtl ? "-left-10" : "-right-10 scale-x-[-1]"}
+            `}
           />
         </div>
 
@@ -199,10 +198,8 @@ export default function Objectives() {
             grid-cols-1
             items-stretch
             gap-16
-
             lg:grid-cols-4
             lg:gap-[clamp(24px,2vw,38px)]
-
             min-[1440px]:gap-[clamp(28px,2vw,42px)]
           "
         >
@@ -211,24 +208,22 @@ export default function Objectives() {
             alt=""
             aria-hidden="true"
             className="
-  pointer-events-none absolute
-  left-1/2 top-1/2 z-0
-  max-w-none
-  -translate-x-1/2
-  -translate-y-1/2
-  -rotate-90
-  h-auto w-[1150px]
-  object-fill
-
-  lg:w-screen
-  lg:max-w-none
-  lg:rotate-0
-  lg:object-fill
-
-  min-[1440px]:w-screen
-  min-[1600px]:w-screen
-  min-[1800px]:w-screen
-"
+              pointer-events-none absolute
+              left-1/2 top-1/2 z-0
+              max-w-none
+              -translate-x-1/2
+              -translate-y-1/2
+              -rotate-90
+              h-auto w-[1150px]
+              object-fill
+              lg:w-screen
+              lg:max-w-none
+              lg:rotate-0
+              lg:object-fill
+              min-[1440px]:w-screen
+              min-[1600px]:w-screen
+              min-[1800px]:w-screen
+            "
           />
 
           {goals.map((goal) => (

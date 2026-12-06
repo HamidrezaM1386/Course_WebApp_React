@@ -1,6 +1,7 @@
 import stIcon from "../../assets/icon/landing/1stIcon.png";
 import CupIcon from "../../assets/icon/landing/CupIcon.png";
 import TundarIcon from "../../assets/icon/landing/TundarIcon.png";
+import { useLanguageSwitcher, T } from "@magic-translate/react";
 
 const items = [
   { num: "10+", label: "دوره آموزشی تخصصی" },
@@ -10,10 +11,16 @@ const items = [
 ];
 
 const MiniInformation = () => {
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
   return (
-    <section dir="rtl" className="hidden w-full md:block translate-y-20">
+    <section
+      dir={isRtl ? "rtl" : "ltr"}
+      className="hidden w-full md:block translate-y-20"
+    >
       <div
-        className="
+        className={`
           relative mx-auto grid w-full max-w-[2000px]
           grid-cols-4 items-center
           px-6 pb-10 pt-0
@@ -25,7 +32,7 @@ const MiniInformation = () => {
           min-[1440px]:-mt-[clamp(240px,calc(240px+(100vw-1440px)*0.0962),290px)]
           min-[1440px]:px-[clamp(80px,calc(80px+(100vw-1440px)*0.1154),140px)]
           min-[1440px]:pb-[clamp(40px,calc(40px+(100vw-1440px)*0.0385),60px)]
-        "
+        `}
       >
         {items.map((item, i) => (
           <div
@@ -53,7 +60,7 @@ const MiniInformation = () => {
                 min-[1440px]:text-[clamp(16px,calc(16px+(100vw-1440px)*0.012),23px)]
               "
             >
-              {item.label}
+              <T>{item.label}</T>
             </p>
           </div>
         ))}

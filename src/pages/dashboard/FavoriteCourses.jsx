@@ -4,7 +4,7 @@ import {
   useDeleteFavoriteCourse,
   useMyFavoriteCourses,
 } from "../../queries/useMyFavoriteCourses";
-
+import FavoriteCoursesSkeleton from "../../components/common/FavoriteCoursesSkeleton";
 const formatPrice = (value) => {
   if (value === null || value === undefined || value === "") return "—";
   const price = Number(value);
@@ -144,7 +144,13 @@ const FavoriteCourses = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-gray100">
-              {status ? (
+              {isLoggedIn && isPending ? (
+                <tr>
+                  <td colSpan={7} className="p-0">
+                    <FavoriteCoursesSkeleton count={5} />
+                  </td>
+                </tr>
+              ) : status ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-12 text-sm text-md-gray">
                     <span role={isError ? "alert" : "status"}>{status}</span>

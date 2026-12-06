@@ -3,14 +3,20 @@ import Avatar2 from "../../assets/icon/landing/Avatar2.png";
 import Laptop from "../../assets/images/LapTop.png";
 import TopBahr from "../../assets/icon/landing/TopBahrIcon.png";
 import StarIcon from "../../assets/icon/landing/StarIcon.png";
-
+import { useLanguageSwitcher } from "@magic-translate/react";
+import { T } from "@magic-translate/react";
+import "../../style/index.css"
 const Hero = () => {
+  const { currentLanguage } = useLanguageSwitcher();
+  const isRtl = currentLanguage === "fa";
+
   return (
     <section
-      dir="rtl"
+      dir={isRtl ? "rtl" : "ltr"}
       className="w-full overflow-hidden -translate-y-20 pt-24 md:pt-28 lg:pt-32"
     >
       <div
+        dir={isRtl ? "rtl" : "ltr"}
         className="
           mx-auto flex w-full max-w-[2000px] flex-col items-center
           gap-10 px-4 py-10
@@ -23,8 +29,6 @@ const Hero = () => {
           min-[1440px]:py-[clamp(64px,calc(64px+(100vw-1440px)*0.08),104px)]
         "
       >
-        {/* RIGHT SIDE - TEXT */}
-
         <div
           className="
             relative z-10 flex w-full min-w-0 flex-col
@@ -42,7 +46,10 @@ const Hero = () => {
               min-[1440px]:text-[clamp(20px,calc(20px+(100vw-1440px)*0.016),28px)]
             "
           >
-            آموزش مدرن <span className="text-[#6246DF]">پیشرفت</span> سریع
+            <T>
+              {" "}
+              آموزش مدرن <span className="text-[#6246DF]">پیشرفت</span> سریع
+            </T>
           </p>
 
           <div
@@ -55,13 +62,18 @@ const Hero = () => {
             <img
               src={TopBahr}
               alt=""
-              className="
-                absolute -left-6 -top-6 w-7
-                md:-left-8 md:-top-7 md:w-9
-                lg:-top-9 lg:w-[70px]
-
-                min-[1440px]:w-[clamp(75px,calc(75px+(100vw-1440px)*0.05),100px)]
-              "
+        className={`
+  absolute
+  ${
+    isRtl
+      ? "-left-6 -top-6 rotate-0 md:-left-8 md:-top-8"
+   : "-right-11 -top-7 rotate-90 md:-right-13 md:-top-9 lg:-right-15 lg:-top-11"
+  }
+  w-7 md:w-9
+  lg:w-[70px]
+  min-[1440px]:w-[clamp(75px,calc(75px+(100vw-1440px)*0.05),100px)]
+  transition-transform duration-300
+`}
             />
 
             <h1
@@ -72,7 +84,17 @@ const Hero = () => {
                 min-[1440px]:text-[clamp(58px,calc(58px+(100vw-1440px)*0.052),84px)]
               "
             >
-              آکادمی کدنویسی <span className="text-[#6246DF]">بحر</span>
+              <h1 className="text-black font-[KalamehNUmberBold]">
+                {currentLanguage === "fa" ? (
+                  <>
+                    آکادمی کدنویسی <span className="text-[#6246DF]">بحر</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[#6246DF]">Bahr</span> Coding Academy
+                  </>
+                )}
+              </h1>
             </h1>
           </div>
 
@@ -89,9 +111,12 @@ const Hero = () => {
               min-[1440px]:leading-[clamp(36px,calc(36px+(100vw-1440px)*0.028),50px)]
             "
           >
-            آکادمی آموزش تخصصی برنامه نویسی بحر از کودکان تا بزرگسال لورم ایپسوم
-            متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان
-            گرافیک است.
+            <T>
+              {" "}
+              آکادمی آموزش تخصصی برنامه نویسی بحر از کودکان تا بزرگسال لورم
+              ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده
+              از طراحان گرافیک است.
+            </T>
           </p>
 
           {/* BUTTONS */}
@@ -120,7 +145,7 @@ const Hero = () => {
                 min-[1440px]:text-[clamp(18px,calc(18px+(100vw-1440px)*0.016),26px)]
               "
             >
-              یادگیریت رو شروع کن!
+              <T>یادگیریت رو شروع کن!</T>
             </button>
 
             <button
@@ -138,11 +163,9 @@ const Hero = () => {
                 min-[1440px]:text-[clamp(18px,calc(18px+(100vw-1440px)*0.016),26px)]
               "
             >
-              مشاهده دوره ها
+              <T> مشاهده دوره ها</T>
             </button>
           </div>
-
-          {/* AVATARS */}
 
           <div
             className="
@@ -182,7 +205,7 @@ const Hero = () => {
                   min-[1440px]:text-[clamp(18px,calc(18px+(100vw-1440px)*0.014),25px)]
                 "
               >
-                دانشجو فعال در دوره
+                <T>دانشجو فعال در دوره</T>
               </p>
             </div>
 
@@ -214,13 +237,11 @@ const Hero = () => {
                   min-[1440px]:text-[clamp(18px,calc(18px+(100vw-1440px)*0.014),25px)]
                 "
               >
-                اساتید برتر جهان
+                <T> اساتید برتر جهان</T>
               </p>
             </div>
           </div>
         </div>
-
-        {/* LEFT SIDE - IMAGE */}
 
         <div
           className="
@@ -231,8 +252,6 @@ const Hero = () => {
             min-[1440px]:max-w-[660px]
           "
         >
-          {/* BACKGROUND SHAPES */}
-
           <div
             className="
               absolute -left-[8%] bottom-[14%]
@@ -248,8 +267,6 @@ const Hero = () => {
             "
           />
 
-          {/* LAPTOP IMAGE */}
-
           <img
             src={Laptop}
             alt="آکادمی کدنویسی بحر"
@@ -261,8 +278,6 @@ const Hero = () => {
             "
           />
 
-          {/* FIRST STAR */}
-
           <img
             src={StarIcon}
             alt=""
@@ -273,8 +288,6 @@ const Hero = () => {
               min-[1440px]:w-[clamp(65px,calc(65px+(100vw-1440px)*0.05),90px)]
             "
           />
-
-          {/* SECOND STAR */}
 
           <img
             src={StarIcon}

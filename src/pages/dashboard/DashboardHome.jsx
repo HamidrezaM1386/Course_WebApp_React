@@ -4,9 +4,9 @@ import redTickIcon from "../../assets/icon/dashboard/redCircleTick.svg";
 import purpleHeartIcon from "../../assets/icon/dashboard/purpleHeart.svg";
 import ProgressCircle from "../../components/dashboard/ProgressCircle";
 import { useProfileInfo } from "../../queries/useProfile";
-
+import DashboardHomeSkeleton from "../../components/common/DashboardHomeSkeleton";
 const DashboardHome = () => {
-  const { data: profile } = useProfileInfo();
+  const { data: profile, isLoading } = useProfileInfo();
 
   const progressItem = [
     {
@@ -21,27 +21,44 @@ const DashboardHome = () => {
     <div className="flex flex-col lg:flex-row gap-6 w-full h-full">
       {/* righ section */}
       <div className="bg-default-light rounded-3xl p-6 shadow-sm flex flex-col flex-1">
-        {/* profile section */}
+        {/* Profile Section */}
         <div className="flex flex-col items-center mb-8">
-          <div className="flex flex-col items-center gap-4.5">
-            <div className="w-27.5 h-27.5 rounded-full bg-warning overflow-hidden border-10 border-purple-primary shadow-lg">
-              {/* profile picture */}
-              <div className="w-full h-full bg-warning flex items-center justify-center text-default-light font-[DanaNumberBold] text-2xl">
-                {profile?.userPicture?.at(-1)?.puctureAddress ? (
-                  <img
-                    src={profile?.userPicture?.at(-1)?.puctureAddress}
-                    alt="profilePicture"
-                    className="rounded-full bg-purple-primary/20"
-                  />
-                ) : (
-                  "ب"
-                )}
+          {isLoading ? (
+            <DashboardHomeSkeleton />
+          ) : (
+            <>
+              <div className="flex flex-col items-center gap-4.5">
+                {/* Profile Picture */}
+                <div className="w-27.5 h-27.5 rounded-full bg-warning overflow-hidden border-10 border-purple-primary shadow-lg">
+                  <div className="w-full h-full bg-warning flex items-center justify-center text-default-light font-[DanaNumberBold] text-2xl">
+                    {profile?.userPicture?.at(-1)?.puctureAddress ? (
+                      <img
+                        src={profile.userPicture.at(-1).puctureAddress}
+                        alt="profilePicture"
+                        className="rounded-full bg-purple-primary/20"
+                      />
+                    ) : (
+                      "ب"
+                    )}
+                  </div>
+                </div>
+
+                {/* User Name */}
+                <h2 className="text-xl font-[DanaNumberBold] text-default-black mb-6">
+                  {profile?.fName} {profile?.lName}
+                </h2>
               </div>
-            </div>
-            <h2 className="text-xl font-[DanaNumberBold] text-default-black mb-6">
-              {profile?.fName} {profile?.lName}
-            </h2>
-          </div>
+
+              {/* Progress Circles */}
+              <div className="flex justify-around w-full pt-7.5 gap-4 max-w-md:gap-2">
+                {progressItem.map((item) => (
+                  <ProgressCircle key={item.label} {...item} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* Activity */}
 
           {/* circles */}
           <div className="flex justify-around w-full pt-7.5 gap-4 max-w-md:gap-2">
