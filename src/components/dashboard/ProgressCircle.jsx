@@ -27,7 +27,7 @@ const ProgressCircle = ({
             strokeWidth={10}
             styles={buildStyles({
               pathColor: "currentColor",
-              trailColor: trackColor,
+              trailColor: "var(--gray-gray100)",
               strokeLinecap: "butt",
             })}
           />

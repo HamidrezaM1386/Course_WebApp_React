@@ -89,7 +89,7 @@ const FavoriteCourses = () => {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="cursor-pointer rounded-lg border border-purple-primary px-4 py-2 text-sm text-purple-primary disabled:cursor-wait disabled:opacity-50"
+            className="cursor-pointer rounded-lg border border-purple-primary px-4 py-2 text-sm text-purple-primary disabled:cursor-wait disabled:opacity-50 transition-colors hover:bg-purple-primary hover:text-default-light"
           >
             {isFetching ? "در حال دریافت…" : "به‌روزرسانی"}
           </button>
