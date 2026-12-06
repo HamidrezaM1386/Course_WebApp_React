@@ -2,10 +2,11 @@ import { RouterProvider } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import router from "./route";
 import { AuthProvider } from "../context/AuthContext";
+import ChatWidget from "../components/common/ChatWidget";
 
 function App() {
   // document.documentElement.classList.add("dark")
- 
+
   return (
     <AuthProvider>
       <RouterProvider router={router} />
@@ -20,6 +21,8 @@ function App() {
           },
         }}
       />
+
+      <ChatWidget />
 
       <div></div>
     </AuthProvider>
