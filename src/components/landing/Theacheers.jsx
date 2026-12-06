@@ -12,7 +12,7 @@ const Theacheers = () => {
         className="w-full flex justify-center items-center flex-col bg-default-light"
       >
         <div className="w-120 h-20 flex items-center justify-center text-default-black relative mt-5">
-          <h1 className="text-[36px] font-bold text-default-black">
+          <h1 className="  font-[KalamehNumberBold] text-[36px] font-bold text-default-black">
             {isRtl ? "استاد های برتر هفته" : "Top Teachers of the Week"}
           </h1>
 

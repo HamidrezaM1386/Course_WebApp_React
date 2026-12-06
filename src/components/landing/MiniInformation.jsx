@@ -45,6 +45,8 @@ const MiniInformation = () => {
           >
             <span
               className="
+                          font-[KalamehNumberBold]
+
                 text-2xl font-extrabold text-[#6246DF]
                 lg:text-4xl
                 min-[1440px]:text-[clamp(36px,calc(36px+(100vw-1440px)*0.028),54px)]

@@ -2,7 +2,7 @@ import AppSkeleton from "./Skeleton";
 
 const CourseDetailSkeleton = () => {
   return (
-    <main className="mt-20 min-h-screen w-full bg-background-default px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+    <main dir="rtl"  className="mt-20 min-h-screen w-full bg-background-default px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-[1440px]">
         {/* Breadcrumb */}
         <div className="mb-8 flex justify-center gap-3">

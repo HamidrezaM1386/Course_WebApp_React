@@ -12,7 +12,7 @@ const BlogSlider = () => {
       className="w-full flex justify-center items-center flex-col bg-default-light"
     >
       <div className="w-90 h-20 flex items-center justify-center text-default-black relative mt-5">
-        <h1 className="text-[36px] font-bold text-default-black whitespace-nowrap">
+        <h1 className=" font-[KalamehNumberBold] text-[36px] font-bold text-default-black whitespace-nowrap">
           <T>بلاگ های برتر هفته</T>
         </h1>
 

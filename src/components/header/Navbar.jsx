@@ -138,16 +138,7 @@ const Navbar = () => {
   "
         >
           <span className="flex items-center gap-2">
-            <span
-              className="
-    text-base
-    transition-transform duration-700 ease-in-out
-    group-hover:rotate-[360deg]
-  "
-            >
-             
-            </span>
-
+        
             <span>{currentLanguage === "fa" ? "English" : "فارسی"}</span>
           </span>
         </button>

@@ -37,12 +37,12 @@ const CourseSliderCart = () => {
   // Loading
 
   if (isLoading) {
-  return (
-    <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 justify-items-center gap-5 px-5 py-10 sm:grid-cols-2 lg:grid-cols-3">
-      <CourseDetailSliderSkeleton count={3} />
-    </div>
-  );
-}
+    return (
+      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 justify-items-center gap-5 px-5 py-10 sm:grid-cols-2 lg:grid-cols-3">
+        <CourseDetailSliderSkeleton count={3} />
+      </div>
+    );
+  }
   // Error
   if (isError) {
     return (
@@ -66,10 +66,7 @@ const CourseSliderCart = () => {
   }
 
   return (
-    <section
-      className="w-full max-w-[1440px] mx-auto py-10 px-5"
-      dir={isRtl ? "rtl" : "ltr"}
-    >
+    <section className="w-full max-w-[1440px] mx-auto py-10 px-5" dir="rtl">
       {/* عنوان بخش */}
       <div className="flex flex-col items-center justify-center gap-4 mb-10">
         <h2 className="text-2xl font-bold text-default-black">
@@ -84,38 +81,29 @@ const CourseSliderCart = () => {
         {/* فلش قبلی */}
         <button
           type="button"
-          onClick={() => swiper?.slidePrev()}
-          className={`course-prev absolute ${
-            isRtl ? "right-0" : "left-0"
-          } top-1/2 -translate-y-1/2 z-10
-          w-10 h-10 bg-purple-primary rounded-xl flex items-center justify-center
-          text-white cursor-pointer`}
+          onClick={() => swiper?.slideNext()}
+          className="course-prev absolute left-0 top-1/2 -translate-y-1/2 z-10
+  w-10 h-10 bg-purple-primary rounded-xl flex items-center justify-center
+  text-white cursor-pointer"
         >
-          {isRtl ? <ChevronRight size={22} /> : <ChevronLeft size={22} />}
+          <ChevronLeft size={22} />
         </button>
-
         {/* فلش بعدی */}
+
         <button
           type="button"
-          onClick={() => swiper?.slideNext()}
-          className={`course-next absolute ${
-            isRtl ? "left-0" : "right-0"
-          } top-1/2 -translate-y-1/2 z-10
-          w-10 h-10 bg-purple-primary rounded-xl flex items-center justify-center
-          text-white cursor-pointer`}
+          onClick={() => swiper?.slidePrev()}
+          className="course-next absolute right-0 top-1/2 -translate-y-1/2 z-10
+  w-10 h-10 bg-purple-primary rounded-xl flex items-center justify-center
+  text-white cursor-pointer"
         >
-          {isRtl ? <ChevronLeft size={22} /> : <ChevronRight size={22} />}
+          <ChevronRight size={22} />
         </button>
-
         <Swiper
           key={currentLanguage}
-          dir={isRtl ? "rtl" : "ltr"}
+          dir="rtl"
           modules={[Navigation]}
           onSwiper={setSwiper}
-          navigation={{
-            prevEl: ".course-prev",
-            nextEl: ".course-next",
-          }}
           spaceBetween={20}
           slidesPerView={1}
           breakpoints={{

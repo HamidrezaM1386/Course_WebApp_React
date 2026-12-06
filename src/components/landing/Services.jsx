@@ -31,7 +31,8 @@ const Services = () => {
 
           <div className="bg-purple-primary absolute inset-0 rounded-[clamp(16px,4.7vw,50px)] opacity-85 h-[clamp(100px,20vw,250px)]">
             <p
-              className="text-3xl font-bold text-default-light h-[clamp(10px,2vw,20px)] leading-8 absolute top-[20%] whitespace-nowrap text-[clamp(13px,2.6vw,28px)] max-md:top-9"
+              className="font-[KalamehNumberBold]
+text-3xl font-bold text-default-light h-[clamp(10px,2vw,20px)] leading-8 absolute top-[20%] whitespace-nowrap text-[clamp(13px,2.6vw,28px)] max-md:top-9"
               style={isRtl ? { right: "5%" } : { left: "5%" }}
             >
               <T>خدماتی که ما در طی دوره ها به شما ارائه میدیم</T>

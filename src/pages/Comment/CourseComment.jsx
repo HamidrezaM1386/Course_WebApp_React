@@ -133,7 +133,7 @@ const CourseReplies = ({ courseId, commentId }) => {
           ? "border-r-2 border-purple-primary pr-4"
           : "border-l-2 border-purple-primary pl-4"
       }`}
-      dir={isRtl ? "rtl" : "ltr"}
+      dir="rtl"
     >
       {replies.map((reply) => (
         <div
@@ -386,7 +386,7 @@ const CourseComment = ({ courseId }) => {
   });
 
   return (
-    <section className="mt-12 w-full" dir={isRtl ? "rtl" : "ltr"}>
+    <section className="mt-12 w-full" dir="rtl">
       {/* عنوان بخش */}
       <div className="mb-6">
         <h2 className="text-xl font-bold text-default-black">

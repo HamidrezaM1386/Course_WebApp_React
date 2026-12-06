@@ -138,6 +138,7 @@ export default function Objectives() {
         >
           <h2
             className="
+            font-[KalamehNumberBold]
               text-xl font-extrabold
               text-default-black
               lg:text-[clamp(30px,2.2vw,42px)]

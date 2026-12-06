@@ -170,15 +170,9 @@ const CourseDetail = () => {
     setDislikes(0);
   }, [id]);
 
-  // Loading
   if (loading) {
-    return (
-      <div dir={isRtl ? "rtl" : "ltr"}>
-        <CourseDetailSkeleton />
-      </div>
-    );
+    return <CourseDetailSkeleton />;
   }
-
   // Error
   if (queryError) {
     return (
@@ -334,7 +328,7 @@ const CourseDetail = () => {
 
   return (
     <main
-      dir={isRtl ? "rtl" : "ltr"}
+      dir="rtl"
       className="mt-20 min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-background-default- px-4 py-6 text-default-black sm:px-6 lg:mt-20 lg:px-10 lg:py-10"
     >
       <div className="mx-auto w-full min-w-0 max-w-[1440px]">
