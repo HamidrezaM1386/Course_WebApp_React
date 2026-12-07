@@ -60,14 +60,6 @@ const DashboardHome = () => {
 
           {/* Activity */}
 
-          {/* circles */}
-          <div className="flex justify-around w-full pt-7.5 gap-4 max-w-md:gap-2">
-            {progressItem.map((item) => (
-              <ProgressCircle key={item.label} {...item} />
-            ))}
-          </div>
-
-          {/* activity */}
           <div className="flex flex-col gap-4 w-full mt-auto pt-14 text-default-black">
             <div className="flex justify-between items-center font-[DanaNumberBold]">
               <h3>فعالیت های شما</h3>
