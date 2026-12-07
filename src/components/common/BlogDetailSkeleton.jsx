@@ -2,7 +2,7 @@ import AppSkeleton from "./Skeleton";
 
 const BlogDetailSkeleton = () => {
   return (
-    <main className="mt-20 min-h-screen w-full min-w-0 overflow-x-clip bg-background-default-bg px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+    <main  className="mt-20 min-h-screen w-full [direction:rtl] min-w-0 overflow-x-clip bg-background-default-bg px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
       <div className="mx-auto w-full max-w-[1440px]">
         {/* Breadcrumb */}
         <div className="mb-8 flex items-center justify-center gap-3">

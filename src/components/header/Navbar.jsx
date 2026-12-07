@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { getCoursesWithPagination } from "../../service/Course";
 import { useLanguageSwitcher, T } from "@magic-translate/react";
-import { useLanguage } from "../../context/LanguageProvider";
 
 const normalize = (text = "") =>
   text
@@ -46,7 +45,6 @@ const Navbar = () => {
 
   const { isLoggedIn } = useAuth();
   const { setLanguage, currentLanguage } = useLanguageSwitcher();
-  const { changeLanguage } = useLanguage();
 
   const isRtl = currentLanguage === "fa";
   const query = normalize(search);
@@ -54,11 +52,8 @@ const Navbar = () => {
 
   const handleLanguageChange = () => {
     const nextLanguage = currentLanguage === "fa" ? "en" : "fa";
-
     setLanguage(nextLanguage);
-    changeLanguage(nextLanguage);
   };
-
   useEffect(() => {
     if (!showSearch || !query) return;
 
@@ -119,28 +114,10 @@ const Navbar = () => {
 
         <button
           type="button"
-          onClick={() => {
-            const nextLanguage = currentLanguage === "fa" ? "en" : "fa";
-            setLanguage(nextLanguage);
-            changeLanguage(nextLanguage);
-          }}
-          className="
-    group relative
-    flex items-center justify-center gap-2
-    px-3 py-1.5
-    rounded-full
-    bg-purple-primary
-    text-white text-sm font-semibold
-    cursor-pointer
-    transition-colors duration-200
-    hover:bg-purple-700
-    active:bg-purple-800
-  "
+          onClick={handleLanguageChange}
+          className="group relative flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-purple-primary text-white text-sm font-semibold cursor-pointer transition-colors duration-200 hover:bg-purple-700 active:bg-purple-800"
         >
-          <span className="flex items-center gap-2">
-        
-            <span>{currentLanguage === "fa" ? "English" : "فارسی"}</span>
-          </span>
+          <span>{currentLanguage === "fa" ? "English" : "فارسی"}</span>
         </button>
         <div className="flex justify-center gap-3">
           <button className="hover:opacity-80 transition-opacity cursor-pointer">

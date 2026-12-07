@@ -10,6 +10,9 @@ import { T, useLanguageSwitcher } from "@magic-translate/react";
 import Like from "../../assets/icon/course detail/Like.png";
 import DissLike from "../../assets/icon/course detail/DissLike.png";
 import CourseCommentSkeleton from "../../components/common/CourseCommentSkeleton";
+import { Volume2, VolumeX } from "lucide-react";
+import { useEffect } from "react";
+
 // اعتبارسنجی فرم
 const getValidationSchema = (isRtl) =>
   yup.object({
@@ -53,6 +56,41 @@ const CourseReplies = ({ courseId, commentId }) => {
   const { currentLanguage } = useLanguageSwitcher();
   const isRtl = currentLanguage === "fa";
 
+  const [speakingReplyId, setSpeakingReplyId] = useState(null);
+
+  const handleSpeakReply = (reply) => {
+    if (!("speechSynthesis" in window)) {
+      toast.error(
+        isRtl
+          ? "مرورگر شما از پخش متن به صدا پشتیبانی نمی‌کند"
+          : "Your browser does not support text-to-speech",
+      );
+      return;
+    }
+
+    if (speakingReplyId === reply.id) {
+      window.speechSynthesis.cancel();
+      setSpeakingReplyId(null);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const text = `${reply.title || ""}. ${reply.describe || ""}`;
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = /[\u0600-\u06FF]/.test(text) ? "fa-IR" : "en-US";
+    utterance.rate = 1;
+    utterance.pitch = 1;
+
+    utterance.onend = () => setSpeakingReplyId(null);
+    utterance.onerror = () => setSpeakingReplyId(null);
+
+    setSpeakingReplyId(reply.id);
+
+    window.speechSynthesis.speak(utterance);
+  };
   const validationSchema = getValidationSchema(isRtl);
 
   // ثبت پاسخ
@@ -140,17 +178,44 @@ const CourseReplies = ({ courseId, commentId }) => {
           key={reply.id}
           className="rounded-xl border border-gray-400/40 bg-default-gray p-4 shadow-sm"
         >
-          <p className="font-semibold text-sm">
-            <T key={`${currentLanguage}-${reply.author}`}>{reply.author}</T>
-          </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">
+                <T key={`${currentLanguage}-${reply.author}`}>{reply.author}</T>
+              </p>
 
-          <p className="mt-2 text-sm">
-            <T key={`${currentLanguage}-${reply.title}`}>{reply.title}</T>
-          </p>
+              <p className="mt-2 text-sm">
+                <T key={`${currentLanguage}-${reply.title}`}>{reply.title}</T>
+              </p>
 
-          <p className="mt-1 text-sm leading-7">
-            <T key={`${currentLanguage}-${reply.describe}`}>{reply.describe}</T>
-          </p>
+              <p className="mt-1 text-sm leading-7">
+                <T key={`${currentLanguage}-${reply.describe}`}>
+                  {reply.describe}
+                </T>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleSpeakReply(reply)}
+              className="shrink-0 rounded-lg p-2 text-purple-primary transition hover:bg-purple-primary/10"
+              title={
+                speakingReplyId === reply.id
+                  ? isRtl
+                    ? "توقف پخش"
+                    : "Stop reading"
+                  : isRtl
+                    ? "خواندن پاسخ"
+                    : "Read reply"
+              }
+            >
+              {speakingReplyId === reply.id ? (
+                <VolumeX size={20} />
+              ) : (
+                <Volume2 size={20} />
+              )}
+            </button>
+          </div>
         </div>
       ))}
 
@@ -231,6 +296,57 @@ const CourseComment = ({ courseId }) => {
   const validationSchema = getValidationSchema(isRtl);
 
   const [editingCommentId, setEditingCommentId] = useState(null);
+
+  const [speakingCommentId, setSpeakingCommentId] = useState(null);
+
+  const handleSpeakComment = (comment) => {
+    if (!("speechSynthesis" in window)) {
+      toast.error(
+        isRtl
+          ? "مرورگر شما از پخش متن به صدا پشتیبانی نمی‌کند"
+          : "Your browser does not support text-to-speech",
+      );
+      return;
+    }
+
+    // اگر همین کامنت در حال پخش است، صدا متوقف شود
+    if (speakingCommentId === comment.id) {
+      window.speechSynthesis.cancel();
+      setSpeakingCommentId(null);
+      return;
+    }
+
+    // قطع صدای کامنت قبلی
+    window.speechSynthesis.cancel();
+
+    const text = `${comment.title || ""}. ${comment.describe || ""}`;
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    // تشخیص زبان متن اصلی کامنت
+    utterance.lang = /[\u0600-\u06FF]/.test(text) ? "fa-IR" : "en-US";
+
+    utterance.rate = 1;
+    utterance.pitch = 1;
+
+    utterance.onend = () => {
+      setSpeakingCommentId(null);
+    };
+
+    utterance.onerror = () => {
+      setSpeakingCommentId(null);
+    };
+
+    setSpeakingCommentId(comment.id);
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  useEffect(() => {
+    return () => {
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
 
   const currentUserId = getCurrentUserId();
 
@@ -623,19 +739,42 @@ const CourseComment = ({ courseId }) => {
                       )}
                     </Formik>
                   ) : (
-                    <>
-                      <h4 className="mt-4 text-base font-bold text-default-black">
-                        <T key={`${currentLanguage}-${comment.title}`}>
-                          {comment.title}
-                        </T>
-                      </h4>
+                    <div className="mt-4 flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-base font-bold text-default-black">
+                          <T key={`${currentLanguage}-${comment.title}`}>
+                            {comment.title}
+                          </T>
+                        </h4>
 
-                      <p className="mt-2 text-sm leading-8 text-default-black">
-                        <T key={`${currentLanguage}-${comment.describe}`}>
-                          {comment.describe}
-                        </T>
-                      </p>
-                    </>
+                        <p className="mt-2 text-sm leading-8 text-default-black">
+                          <T key={`${currentLanguage}-${comment.describe}`}>
+                            {comment.describe}
+                          </T>
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSpeakComment(comment)}
+                        className="mt-1 shrink-0 rounded-lg p-2 text-purple-primary transition hover:bg-purple-primary/10"
+                        title={
+                          speakingCommentId === comment.id
+                            ? isRtl
+                              ? "توقف پخش"
+                              : "Stop reading"
+                            : isRtl
+                              ? "خواندن کامنت"
+                              : "Read comment"
+                        }
+                      >
+                        {speakingCommentId === comment.id ? (
+                          <VolumeX size={21} />
+                        ) : (
+                          <Volume2 size={21} />
+                        )}
+                      </button>
+                    </div>
                   )}
                 </div>
 

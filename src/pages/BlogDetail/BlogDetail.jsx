@@ -187,7 +187,7 @@ const BlogDetail = () => {
   });
 
   const blogData = blogResponse?.detailsNewsDto;
- 
+
   useEffect(() => {
     if (!blogData) return;
 
@@ -274,9 +274,8 @@ const BlogDetail = () => {
   }
 
   // Loading
-   if (isLoading) {
+  if (isLoading) {
     return <BlogDetailSkeleton />;
-  
   }
 
   // Error
@@ -403,11 +402,7 @@ const BlogDetail = () => {
         <div className="grid grid-cols-1 items-start gap-6 md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.58fr)] xl:gap-10">
           <section className="min-w-0">
             <header className="mb-5 sm:mb-7">
-              <h1
-                className={`text-xl font-bold leading-relaxed sm:text-2xl lg:text-[clamp(22px,2vw,32px)] ${
-                  isRtl ? "text-right" : "text-left"
-                }`}
-              >
+              <h1 className="text-right text-xl font-bold leading-relaxed sm:text-2xl lg:text-[clamp(22px,2vw,32px)]">
                 <span className="text-purple-color">
                   <T key={`${currentLanguage}-${blogData.title}`}>
                     {blogData.title}

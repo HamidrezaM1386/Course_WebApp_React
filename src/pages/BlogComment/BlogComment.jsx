@@ -9,6 +9,9 @@ import DissLike from "../../assets/icon/course detail/DissLike.png";
 
 import { T, useLanguageSwitcher } from "@magic-translate/react";
 import BlogCommentSkeleton from "../../components/common/BlogCommentSkeleton";
+import { Volume2, VolumeX } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+
 const getCurrentUser = () => {
   try {
     const token = localStorage.getItem("token");
@@ -23,7 +26,7 @@ const getCurrentUser = () => {
 
 const userIpAddress = "";
 
-const BlogReplies = ({ newsId, commentId }) => {
+const BlogReplies = ({ newsId, commentId, onSpeak, speakingId }) => {
   const queryClient = useQueryClient();
   const currentUserId = getCurrentUser();
 
@@ -142,7 +145,7 @@ const BlogReplies = ({ newsId, commentId }) => {
 
   return (
     <div
-      dir={isRtl ? "rtl" : "ltr"}
+      dir="rtl"
       className={`mt-4 space-y-3 border-purple-primary ${
         isRtl ? "border-r-2 pr-4" : "border-l-2 pl-4"
       }`}
@@ -166,19 +169,50 @@ const BlogReplies = ({ newsId, commentId }) => {
           key={reply.id}
           className="rounded-xl border border-gray-400/40 bg-default-gray p-4 shadow-sm"
         >
-          <p className="font-semibold text-sm">
-            <T key={`${currentLanguage}-${reply.userFullName || reply.author}`}>
-              {reply.userFullName || reply.author || (isRtl ? "کاربر" : "User")}
-            </T>
-          </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">
+                <T
+                  key={`${currentLanguage}-${reply.userFullName || reply.author}`}
+                >
+                  {reply.userFullName ||
+                    reply.author ||
+                    (isRtl ? "کاربر" : "User")}
+                </T>
+              </p>
 
-          <p className="mt-2 text-sm">
-            <T key={`${currentLanguage}-${reply.title}`}>{reply.title}</T>
-          </p>
+              <p className="mt-2 text-sm">
+                <T key={`${currentLanguage}-${reply.title}`}>{reply.title}</T>
+              </p>
 
-          <p className="mt-1 text-sm leading-7">
-            <T key={`${currentLanguage}-${reply.describe}`}>{reply.describe}</T>
-          </p>
+              <p className="mt-1 text-sm leading-7">
+                <T key={`${currentLanguage}-${reply.describe}`}>
+                  {reply.describe}
+                </T>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onSpeak(reply, `reply-${reply.id}`)}
+              className="shrink-0 rounded-lg p-2 text-purple-primary transition hover:bg-purple-primary/10"
+              title={
+                speakingId === `reply-${reply.id}`
+                  ? isRtl
+                    ? "توقف پخش"
+                    : "Stop reading"
+                  : isRtl
+                    ? "خواندن پاسخ"
+                    : "Read reply"
+              }
+            >
+              {speakingId === `reply-${reply.id}` ? (
+                <VolumeX size={20} />
+              ) : (
+                <Volume2 size={20} />
+              )}
+            </button>
+          </div>
         </div>
       ))}
 
@@ -253,7 +287,63 @@ const BlogComment = ({ newsId }) => {
 
   const { currentLanguage } = useLanguageSwitcher();
   const isRtl = currentLanguage === "fa";
+  const [speakingId, setSpeakingId] = useState(null);
+  const speechRequestId = useRef(0);
 
+  const handleSpeak = (item, itemId) => {
+    if (!("speechSynthesis" in window)) {
+      toast.error(
+        isRtl
+          ? "مرورگر شما از پخش متن به صدا پشتیبانی نمی‌کند"
+          : "Your browser does not support text-to-speech",
+      );
+      return;
+    }
+
+    // اگر همان مورد در حال پخش است، متوقفش کن
+    if (speakingId === itemId) {
+      speechRequestId.current += 1;
+      window.speechSynthesis.cancel();
+      setSpeakingId(null);
+      return;
+    }
+
+    // قطع صدای قبلی
+    speechRequestId.current += 1;
+    const requestId = speechRequestId.current;
+
+    window.speechSynthesis.cancel();
+
+    const text = `${item.title || ""}. ${item.describe || ""}`;
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = /[\u0600-\u06FF]/.test(text) ? "fa-IR" : "en-US";
+
+    utterance.rate = 1;
+    utterance.pitch = 1;
+
+    utterance.onend = () => {
+      if (speechRequestId.current === requestId) {
+        setSpeakingId(null);
+      }
+    };
+
+    utterance.onerror = () => {
+      if (speechRequestId.current === requestId) {
+        setSpeakingId(null);
+      }
+    };
+
+    setSpeakingId(itemId);
+    window.speechSynthesis.speak(utterance);
+  };
+  useEffect(() => {
+    return () => {
+      speechRequestId.current += 1;
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
   const validationSchema = yup.object({
     Title: yup
       .string()
@@ -391,7 +481,7 @@ const BlogComment = ({ newsId }) => {
     });
 
   return (
-    <section className="mt-12 w-full" dir={isRtl ? "rtl" : "ltr"}>
+    <section className="mt-12 w-full" dir="rtl">
       <div className="mb-6">
         <h2 className="text-xl font-bold text-default-black">
           {isRtl ? "نظرات کاربران" : "User Comments"}
@@ -493,7 +583,7 @@ const BlogComment = ({ newsId }) => {
           {comments.length.toLocaleString(isRtl ? "fa-IR" : "en-US")})
         </h3>
 
-       {isLoading && <BlogCommentSkeleton count={3} />}
+        {isLoading && <BlogCommentSkeleton count={3} />}
 
         {isError && (
           <p className="py-5 text-center text-sm text-red-500">
@@ -532,18 +622,44 @@ const BlogComment = ({ newsId }) => {
                         : ""}
                     </p>
                   </div>
+                  <div className="mt-4 flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-base font-bold text-default-black">
+                        <T key={`${currentLanguage}-${comment.title}`}>
+                          {comment.title}
+                        </T>
+                      </h4>
 
-                  <h4 className="mt-4 text-base font-bold text-default-black">
-                    <T key={`${currentLanguage}-${comment.title}`}>
-                      {comment.title}
-                    </T>
-                  </h4>
+                      <p className="mt-2 text-sm leading-8 text-default-black">
+                        <T key={`${currentLanguage}-${comment.describe}`}>
+                          {comment.describe}
+                        </T>
+                      </p>
+                    </div>
 
-                  <p className="mt-2 text-sm leading-8 text-default-black">
-                    <T key={`${currentLanguage}-${comment.describe}`}>
-                      {comment.describe}
-                    </T>
-                  </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSpeak(comment, `comment-${comment.id}`)
+                      }
+                      className="shrink-0 rounded-lg p-2 text-purple-primary transition hover:bg-purple-primary/10"
+                      title={
+                        speakingId === `comment-${comment.id}`
+                          ? isRtl
+                            ? "توقف پخش"
+                            : "Stop reading"
+                          : isRtl
+                            ? "خواندن کامنت"
+                            : "Read comment"
+                      }
+                    >
+                      {speakingId === `comment-${comment.id}` ? (
+                        <VolumeX size={21} />
+                      ) : (
+                        <Volume2 size={21} />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mt-4 flex items-center gap-5 text-sm">
@@ -618,7 +734,12 @@ const BlogComment = ({ newsId }) => {
                   </button>
                 </div>
 
-                <BlogReplies newsId={newsId} commentId={comment.id} />
+                <BlogReplies
+                  newsId={newsId}
+                  commentId={comment.id}
+                  onSpeak={handleSpeak}
+                  speakingId={speakingId}
+                />
               </article>
             );
           })}
