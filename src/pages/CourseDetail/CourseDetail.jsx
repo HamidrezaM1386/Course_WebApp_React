@@ -332,7 +332,7 @@ const CourseDetail = () => {
       className="mt-20 min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-background-default- px-4 py-6 text-default-black sm:px-6 lg:mt-20 lg:px-10 lg:py-10"
     >
       <div className="mx-auto w-full min-w-0 max-w-[1440px]">
-        {/* Breadcrumb */}
+        
         <nav
           aria-label={t("مسیر صفحه", "Breadcrumb")}
           className="mb-6 flex w-full min-w-0 flex-wrap items-center justify-center gap-2 text-xs text-dark-gray sm:mb-8"
@@ -377,7 +377,7 @@ const CourseDetail = () => {
               </p>
             </header>
 
-            {/* Course Image */}
+      
             <div className="aspect-[1.35/1] w-full overflow-hidden rounded-2xl bg-purple-primary-bg sm:aspect-[1.55/1] lg:aspect-[1.65/1]">
               {courseData.imageAddress ? (
                 <img
@@ -413,7 +413,7 @@ const CourseDetail = () => {
               </div>
 
               <div className="flex items-center gap-4 text-xs text-dark-gray">
-                {/* Like */}
+              
                 <button
                   type="button"
                   disabled={isReactionSubmitting}
@@ -444,7 +444,7 @@ const CourseDetail = () => {
                   </span>
                 </button>
 
-                {/* Dislike */}
+     
                 <button
                   type="button"
                   disabled={isReactionSubmitting}
@@ -478,9 +478,9 @@ const CourseDetail = () => {
             </div>
           </section>
 
-          {/* Sidebar */}
+ 
           <aside className="flex min-w-0 flex-col gap-5 sm:gap-6">
-            {/* Course Information */}
+          
             <section className="min-w-0 w-full rounded-3xl border border-purple-primary-bg bg-default-light p-4 shadow-[0_8px_25px_rgba(98,70,223,0.12)] sm:px-7 sm:py-6 lg:col-span-2 lg:px-8 lg:py-10">
               <h2 className="mb-5 text-base font-bold text-purple-color sm:mb-6 sm:text-lg">
                 {t("مشخصات دوره", "Course Details")}
@@ -528,7 +528,6 @@ const CourseDetail = () => {
                 {t("خرید دوره", "Buy Course")}
               </button>
 
-              {/* Teacher */}
               <div className="mt-4 flex items-center gap-3 rounded-full border border-light-gray bg-default-light p-2 shadow-[0_8px_25px_rgba(98,70,223,0.12)] sm:mt-5 sm:gap-4">
                 <img
                   src={Ostad}
@@ -558,7 +557,7 @@ const CourseDetail = () => {
               </div>
             </section>
 
-            {/* Rating */}
+ 
             <section className="rounded-3xl border border-purple-primary-bg bg-default-light p-4 shadow-[0_0_20px_rgba(98,70,223,0.12)] sm:p-5">
               <div className="grid grid-cols-2 items-start">
                 <div className="flex flex-col items-start gap-8">
@@ -608,7 +607,7 @@ const CourseDetail = () => {
             </section>
           </aside>
 
-          {/* Description */}
+      
           <section className="min-w-0 rounded-3xl bg-default-light px-4 py-6 shadow-[0_0_15px_rgba(0,0,0,0.06)] sm:px-7 sm:py-8 lg:col-span-2 lg:px-8 lg:py-10">
             <h2 className="mb-5 text-xl font-bold text-purple-color sm:mb-6 sm:text-2xl lg:text-3xl">
               {t("توضیحات", "Description")}
@@ -623,13 +622,12 @@ const CourseDetail = () => {
         </div>
       </div>
 
-      {/* Comments */}
+
       <CourseComment courseId={id} />
 
-      {/* Course Slider */}
+
       <CourseDetailSlider />
 
-      {/* Rating Modal */}
       {isRatingModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"

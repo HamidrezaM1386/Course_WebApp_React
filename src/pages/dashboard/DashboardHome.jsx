@@ -170,13 +170,12 @@ const DashboardHome = () => {
           </div>
         </div>
 
-        {/* favorite blogs */}
         <div className="bg-default-light rounded-2xl p-6 shadow-sm h-full flex flex-col">
           <h3 className="text-purple-secondary   font-[DanaNumberBold] text-[20px] mb-4">
             بلاگ های موردعلاقه
           </h3>
 
-          {/* cards */}
+        
           <div className="flex flex-col gap-3">
             {isBlogsLoading ? (
               <div className="animate-pulse flex items-center gap-4 p-2">
