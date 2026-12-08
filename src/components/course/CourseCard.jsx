@@ -94,16 +94,6 @@ const CourseCard = ({ course }) => {
 
       <div dir="ltr" className="mt-3 px-2 flex items-center justify-between">
         <div className="flex items-center gap-1">
-          <div
-            aria-label={isRtl ? "افزودن به سبد خرید" : "Add to cart"}
-            className="flex size-8 items-center justify-center rounded-md bg-purple-primary cursor-pointer"
-          >
-            <img
-              src="src/assets/icon/courses/shopping basket.svg"
-              alt={isRtl ? "افزودن به سبد خرید" : "Add to cart"}
-              className="cursor-pointer"
-            />
-          </div>
 
           <ReserveCourseButton
             courseId={course.courseId || course.id}
