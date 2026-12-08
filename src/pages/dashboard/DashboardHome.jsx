@@ -2,11 +2,24 @@ import React from "react";
 import greenTickIcon from "../../assets/icon/dashboard/greenCircleTick.svg";
 import redTickIcon from "../../assets/icon/dashboard/redCircleTick.svg";
 import purpleHeartIcon from "../../assets/icon/dashboard/purpleHeart.svg";
+import reactCourseIcon from "../../assets/icon/dashboard/reactCourse.svg";
 import ProgressCircle from "../../components/dashboard/ProgressCircle";
 import { useProfileInfo } from "../../queries/useProfile";
+import { useMyFavoriteCourses } from "../../queries/useMyFavoriteCourses";
+import { useFavoriteBlogs } from "../../queries/useFavoriteBlogs";
 import DashboardHomeSkeleton from "../../components/common/DashboardHomeSkeleton";
+import { Link } from "react-router-dom";
+
 const DashboardHome = () => {
-  const { data: profile, isLoading } = useProfileInfo();
+  const { data: profile, isLoading: isProfileLoading } = useProfileInfo();
+
+  const { data: favoriteCourses = [], isLoading: isCoursesLoading } =
+    useMyFavoriteCourses();
+  const { data: favoriteBlogs = [], isLoading: isBlogsLoading } =
+    useFavoriteBlogs();
+
+  const latestCourses = favoriteCourses.slice(-2);
+  const latestBlogs = favoriteBlogs.slice(-2);
 
   const progressItem = [
     {
@@ -17,13 +30,14 @@ const DashboardHome = () => {
     { label: "اطلاعات شخصی", value: 50, colorClass: "text-error" },
     { label: "پرداختی ها", value: 50, colorClass: "text-purple-primary-hover" },
   ];
+
   return (
     <div className="flex flex-col lg:flex-row gap-6 w-full h-full">
     
       <div className="bg-default-light rounded-3xl p-6 shadow-sm flex flex-col flex-1">
 
         <div className="flex flex-col items-center mb-8">
-          {isLoading ? (
+          {isProfileLoading ? (
             <DashboardHomeSkeleton />
           ) : (
             <>
@@ -99,87 +113,120 @@ const DashboardHome = () => {
     
         <div className="bg-default-light rounded-2xl p-6 shadow-sm h-full">
           <h3 className="text-purple-secondary font-[DanaNumberBold] text-[20px] mb-4">
-            دوره های رزرو شده
+            دوره های موردعلاقه
           </h3>
       
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between p-2">
-              <div className="text-right flex items-center gap-4">
-                <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray100 rounded-lg"></div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-purple-secondary font-[DanaNumberBold]">
-                    فیگما
-                  </p>
-                  <p className="text-xs text-secondary-black">محسن اسفندیاری</p>
+            {isCoursesLoading ? (
+              <div className="animate-pulse flex items-center gap-4 p-2">
+                <div className="w-39 h-17.5 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                <div className="flex flex-col gap-2">
+                  <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                  <div className="h-3 w-16 bg-gray-200 dark:bg-gray-700 rounded"></div>
                 </div>
               </div>
-              <div className="flex flex-col items-center gap-3.5">
-                <img src={purpleHeartIcon} alt="purpleHeartIcon" />
-                <span className="text-[10px] text-purple-secondary cursor-pointer">
-                  اطلاعات بیشتر
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center justify-between p-2">
-              <div className="text-right flex items-center gap-4">
-                <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray100 rounded-lg"></div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-purple-secondary font-[DanaNumberBold]">
-                    فیگما
-                  </p>
-                  <p className="text-xs text-secondary-black">محسن اسفندیاری</p>
-                </div>
-              </div>
-              <div className="flex flex-col items-center gap-3.5">
-                <img src={purpleHeartIcon} alt="purpleHeartIcon" />
-                <span className="text-[10px] text-purple-secondary cursor-pointer">
-                  اطلاعات بیشتر
-                </span>
-              </div>
-            </div>
+            ) : latestCourses.length > 0 ? (
+              latestCourses.map((course) => (
+                <Link
+                  key={course.courseId || course.id}
+                  to={"/dashboard/favorite-courses"}
+                  className="flex items-center justify-between p-2 hover:bg-gray-gray100 rounded-xl transition-colors"
+                >
+                  <div className="text-right flex items-center gap-4">
+                    <img
+                      src={
+                        course.tumbImageAddress ||
+                        course.imageAddress ||
+                        reactCourseIcon
+                      }
+                      onError={(e) => {
+                        e.target.src = reactCourseIcon;
+                      }}
+                      alt="Course"
+                      className="w-39 h-17.5 bg-gray-300 rounded-lg object-cover"
+                    />
+                    <div className="flex flex-col gap-1">
+                      <p className="text-purple-secondary font-[DanaNumberBold]">
+                        {course.title || " بدون عنوان "}
+                      </p>
+                      <p className="text-xs text-secondary-black">
+                        {course.teacherName || "_"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center gap-3.5">
+                    <img src={purpleHeartIcon} alt="purpleHeart" />
+                    <span className="text-[10px] text-purple-secondary">
+                      اطلاعات بیشتر
+                    </span>
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <p className="text-sm text-gray-400 text-center py-8">
+                هنوز دوره ای به علاقه مندی ها اضافه نکردید
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="bg-default-light rounded-2xl p-6 shadow-sm h-full">
+        {/* favorite blogs */}
+        <div className="bg-default-light rounded-2xl p-6 shadow-sm h-full flex flex-col">
           <h3 className="text-purple-secondary   font-[DanaNumberBold] text-[20px] mb-4">
             بلاگ های موردعلاقه
           </h3>
-   
+
+          {/* cards */}
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between p-2">
-              <div className="text-right flex items-center gap-4">
-                <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray100 rounded-lg"></div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-purple-secondary font-[DanaNumberBold]">
-                    فیگما
-                  </p>
-                  <p className="text-xs text-secondary-black">محسن اسفندیاری</p>
+            {isBlogsLoading ? (
+              <div className="animate-pulse flex items-center gap-4 p-2">
+                <div className="w-39 h-17.5 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+                <div className="flex flex-col gap-2">
+                  <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                  <div className="h-3 w-16 bg-gray-200 dark:bg-gray-700 rounded"></div>
                 </div>
               </div>
-              <div className="flex flex-col items-center gap-3.5">
-                <img src={purpleHeartIcon} alt="purpleHeartIcon" />
-                <span className="text-[10px] text-purple-secondary cursor-pointer">
-                  اطلاعات بیشتر
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center justify-between p-2">
-              <div className="text-right flex items-center gap-4">
-                <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray100 rounded-lg"></div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-purple-secondary font-[DanaNumberBold]">
-                    فیگما
-                  </p>
-                  <p className="text-xs text-secondary-black">محسن اسفندیاری</p>
-                </div>
-              </div>
-              <div className="flex flex-col items-center gap-3.5">
-                <img src={purpleHeartIcon} alt="purpleHeartIcon" />
-                <span className="text-[10px] text-purple-secondary cursor-pointer">
-                  اطلاعات بیشتر
-                </span>
-              </div>
-            </div>
+            ) : latestBlogs.length > 0 ? (
+              latestBlogs.map((blog) => (
+                <Link
+                  key={blog.id}
+                  to={"/dashboard/favorite-blogs"}
+                  className="flex items-center justify-between p-2 hover:bg-gray-gray100 rounded-xl transition-colors"
+                >
+                  <div className="text-right flex items-center gap-4">
+                    {latestBlogs.imageAddress ? (
+                      <img
+                        src={blog.imageAddress}
+                        alt="blog"
+                        className="w-39 h-17.5 bg-gray-300 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <div className="w-39 h-17.5 bg-gray-300 dark:bg-gray-gray700 rounded-lg flex items-center justify-center text-gray-400 text-xs">
+                        بلاگ
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-1">
+                      <p className="text-purple-secondary font-[DanaNumberBold]">
+                        {blog.title}
+                      </p>
+                      <p className="text-xs text-secondary-black">
+                        {blog.author}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center gap-3.5">
+                    <img src={purpleHeartIcon} alt="purpleHeartIcon" />
+                    <span className="text-[10px] text-purple-secondary cursor-pointer">
+                      اطلاعات بیشتر
+                    </span>
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <p className="text-sm text-gray-400 text-center py-8">
+                هنوز بلاگی به علاقه مندی ها اضافه نکردید
+              </p>
+            )}
           </div>
         </div>
       </div>
