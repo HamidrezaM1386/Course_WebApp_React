@@ -234,12 +234,12 @@ const MainBlogComponents = () => {
       {!isBlogLoading && !isBlogError && totalPages > 1 && (
         <nav
           aria-label={isRtl ? "صفحه‌بندی مقالات" : "Article pagination"}
-          className="mt-6 py-5"
+          className="mt-6 w-full py-5"
           dir={isRtl ? "rtl" : "ltr"}
         >
           <div
             ref={paginationRef}
-            className="flex w-full min-w-0 snap-x snap-proximity items-center gap-2 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center sm:overflow-visible"
+            className="mx-auto flex w-full max-w-7xl snap-x snap-mandatory items-center justify-start gap-2 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {Array.from({ length: totalPages }, (_, index) => {
               const pageNum = index + 1;
