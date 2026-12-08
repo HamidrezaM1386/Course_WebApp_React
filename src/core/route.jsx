@@ -23,18 +23,18 @@ import CourseDetail from "../pages/CourseDetail/CourseDetail";
 import Blog from "../pages/blog/Blog";
 import AboutUs from "../pages/AboutUs";
 import BlogDetail from "../pages/BlogDetail/BlogDetail";
-
+import MyGoals from "../pages/dashboard/MyGoals/MyGoals";
 const router = createBrowserRouter([
   // Pages who need Header & Footer
   {
     element: <MainLayout />,
     children: [
       { path: "/", element: <Landing /> },
-      { path: "/courses", element: <Course/> },
-      { path:"/courses/:id", element: <CourseDetail/> },
-       { path:"/blog-detail/:id", element: <BlogDetail/> },
+      { path: "/courses", element: <Course /> },
+      { path: "/courses/:id", element: <CourseDetail /> },
+      { path: "/blog-detail/:id", element: <BlogDetail /> },
       { path: "/blogs", element: <Blog /> },
-      { path: "/about", element: <AboutUs/> },
+      { path: "/about", element: <AboutUs /> },
     ],
   },
 
@@ -72,6 +72,7 @@ const router = createBrowserRouter([
       { path: "/dashboard/favorite-blogs", element: <FavoriteBlogs /> },
       { path: "/dashboard/profile", element: <Profile /> },
       { path: "/dashboard/payments", element: <Payments /> },
+      { path: "/dashboard/my-goals", element: <MyGoals /> },
     ],
   },
 
