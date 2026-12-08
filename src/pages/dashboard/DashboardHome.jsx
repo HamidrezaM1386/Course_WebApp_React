@@ -19,16 +19,16 @@ const DashboardHome = () => {
   ];
   return (
     <div className="flex flex-col lg:flex-row gap-6 w-full h-full">
-      {/* righ section */}
+    
       <div className="bg-default-light rounded-3xl p-6 shadow-sm flex flex-col flex-1">
-        {/* Profile Section */}
+
         <div className="flex flex-col items-center mb-8">
           {isLoading ? (
             <DashboardHomeSkeleton />
           ) : (
             <>
               <div className="flex flex-col items-center gap-4.5">
-                {/* Profile Picture */}
+           
                 <div className="w-27.5 h-27.5 rounded-full bg-warning overflow-hidden border-10 border-purple-primary shadow-lg">
                   <div className="w-full h-full bg-warning flex items-center justify-center text-default-light font-[DanaNumberBold] text-2xl">
                     {profile?.userPicture?.at(-1)?.puctureAddress ? (
@@ -43,13 +43,13 @@ const DashboardHome = () => {
                   </div>
                 </div>
 
-                {/* User Name */}
+           
                 <h2 className="text-xl font-[DanaNumberBold] text-default-black mb-6">
                   {profile?.fName} {profile?.lName}
                 </h2>
               </div>
 
-              {/* Progress Circles */}
+       
               <div className="flex justify-around w-full pt-7.5 gap-4 max-w-md:gap-2">
                 {progressItem.map((item) => (
                   <ProgressCircle key={item.label} {...item} />
@@ -58,7 +58,7 @@ const DashboardHome = () => {
             </>
           )}
 
-          {/* Activity */}
+
 
           <div className="flex flex-col gap-4 w-full mt-auto pt-14 text-default-black">
             <div className="flex justify-between items-center font-[DanaNumberBold]">
@@ -94,14 +94,14 @@ const DashboardHome = () => {
           </div>
         </div>
       </div>
-      {/* left section */}
+
       <div className="flex flex-col gap-6 flex-1">
-        {/* reserved courses */}
+    
         <div className="bg-default-light rounded-2xl p-6 shadow-sm h-full">
           <h3 className="text-purple-secondary font-[DanaNumberBold] text-[20px] mb-4">
             دوره های رزرو شده
           </h3>
-          {/* cards */}
+      
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between p-2">
               <div className="text-right flex items-center gap-4">
@@ -139,12 +139,12 @@ const DashboardHome = () => {
             </div>
           </div>
         </div>
-        {/* favorite blogs */}
+
         <div className="bg-default-light rounded-2xl p-6 shadow-sm h-full">
           <h3 className="text-purple-secondary   font-[DanaNumberBold] text-[20px] mb-4">
             بلاگ های موردعلاقه
           </h3>
-          {/* cards */}
+   
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between p-2">
               <div className="text-right flex items-center gap-4">

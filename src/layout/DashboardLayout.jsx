@@ -13,7 +13,7 @@ import peppeProfileIcon from "../assets/icon/dashboard/peppeProfile.svg";
 import logoIcon from "../assets/images/Logo.svg";
 import { useState } from "react";
 import { useProfileInfo } from "../queries/useProfile";
-
+import Obj from "../../src/assets/icon/dashboard/ObjIcon.png";
 const DashboardLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -63,6 +63,12 @@ const DashboardLayout = () => {
       path: "/dashboard/payments",
       icon: paymentsIcon,
     },
+    {
+      id: 8,
+      title: "اهداف من",
+      path: "/dashboard/my-goals",
+      icon: Obj,
+    },
   ];
 
   return (
@@ -93,8 +99,24 @@ const DashboardLayout = () => {
                     `flex items-center gap-2 px-4 py-3 rounded-3xl transition-colors h-11 select-none ${isActive ? "bg-purple-primary text-default-light" : "text-default-black hover:bg-purple-primary-bg hover:text-purple-primary"} `
                   }
                 >
-                  <img src={item.icon} alt={item.title} />
-                  <span className="text-[18px]">{item.title}</span>
+                  {item.id === 8 ? (
+                    <span className="relative w-6 h-6 shrink-0">
+                      <img
+                        src={item.icon}
+                        alt={item.title}
+                        className="absolute w-6 h-6 max-w-none object-contain top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                      />
+                    </span>
+                  ) : (
+                    <img
+                      src={item.icon}
+                      alt={item.title}
+                      className="w-6 h-6 shrink-0 object-contain"
+                    />
+                  )}
+                  <span className="text-[18px] whitespace-nowrap">
+                    {item.title}
+                  </span>
                 </NavLink>
               </li>
             ))}
