@@ -119,7 +119,7 @@ const BlogSliderCart = () => {
       </div>
 
       <div className="relative flex w-full items-center justify-center py-5">
-        {/* دکمه حرکت به چپ */}
+        
         <button
           type="button"
           onClick={() => swiper?.slideNext()}
@@ -130,7 +130,7 @@ const BlogSliderCart = () => {
           <ChevronLeft size={20} className="text-white" />
         </button>
 
-        {/* دکمه حرکت به راست */}
+        
         <button
           type="button"
           onClick={() => swiper?.slidePrev()}

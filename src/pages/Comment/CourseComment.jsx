@@ -13,7 +13,7 @@ import CourseCommentSkeleton from "../../components/common/CourseCommentSkeleton
 import { Volume2, VolumeX } from "lucide-react";
 import { useEffect } from "react";
 
-// اعتبارسنجی فرم
+
 const getValidationSchema = (isRtl) =>
   yup.object({
     Title: yup
@@ -31,7 +31,7 @@ const getValidationSchema = (isRtl) =>
       ),
   });
 
-// استخراج شناسه کاربر از توکن
+
 const getCurrentUserId = () => {
   try {
     const token = localStorage.getItem("token");
@@ -46,9 +46,6 @@ const getCurrentUserId = () => {
   }
 };
 
-// ==============================
-// Course Replies
-// ==============================
 
 const CourseReplies = ({ courseId, commentId }) => {
   const queryClient = useQueryClient();
@@ -219,7 +216,6 @@ const CourseReplies = ({ courseId, commentId }) => {
         </div>
       ))}
 
-      {/* فرم ثبت پاسخ */}
       <Formik
         initialValues={{
           Title: "",
@@ -283,9 +279,7 @@ const CourseReplies = ({ courseId, commentId }) => {
   );
 };
 
-// ==============================
-// Course Comment
-// ==============================
+
 
 const CourseComment = ({ courseId }) => {
   const queryClient = useQueryClient();
@@ -309,7 +303,7 @@ const CourseComment = ({ courseId }) => {
       return;
     }
 
-    // اگر همین کامنت در حال پخش است، صدا متوقف شود
+    // اگر همین کامنت   پخش است، صدا متوقف شود
     if (speakingCommentId === comment.id) {
       window.speechSynthesis.cancel();
       setSpeakingCommentId(null);
@@ -503,7 +497,7 @@ const CourseComment = ({ courseId }) => {
 
   return (
     <section className="mt-12 w-full" dir="rtl">
-      {/* عنوان بخش */}
+    
       <div className="mb-6">
         <h2 className="text-xl font-bold text-default-black">
           {isRtl ? "نظرات کاربران" : "User Comments"}
@@ -516,7 +510,7 @@ const CourseComment = ({ courseId }) => {
         </p>
       </div>
 
-      {/* فرم ثبت کامنت */}
+     
       <Formik
         initialValues={{
           Title: "",
@@ -602,7 +596,7 @@ const CourseComment = ({ courseId }) => {
         )}
       </Formik>
 
-      {/* لیست کامنت‌ها */}
+      
       <div className="mt-8 space-y-4">
         <h3 className="text-lg font-bold text-default-black">
           {isRtl ? "نظرات کاربران" : "User Comments"} ({comments.length})
@@ -659,7 +653,6 @@ const CourseComment = ({ courseId }) => {
                     </p>
                   </div>
 
-                  {/* فرم ویرایش */}
                   {editingCommentId === comment.id ? (
                     <Formik
                       key={comment.id}
@@ -778,7 +771,6 @@ const CourseComment = ({ courseId }) => {
                   )}
                 </div>
 
-                {/* لایک و دیسلایک */}
                 <div className="mt-4 flex items-center gap-5 text-sm">
                   <button
                     type="button"
@@ -839,7 +831,6 @@ const CourseComment = ({ courseId }) => {
                   </button>
                 </div>
 
-                {/* پاسخ‌های کامنت */}
                 <CourseReplies courseId={courseId} commentId={comment.id} />
               </article>
             );

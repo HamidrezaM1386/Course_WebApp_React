@@ -67,7 +67,7 @@ const CourseSliderCart = () => {
 
   return (
     <section className="w-full max-w-[1440px] mx-auto py-10 px-5" dir="rtl">
-      {/* عنوان بخش */}
+  
       <div className="flex flex-col items-center justify-center gap-4 mb-10">
         <h2 className="text-2xl font-bold text-default-black">
           {isRtl ? "دوره‌های مرتبط" : "Related Courses"}
@@ -76,9 +76,8 @@ const CourseSliderCart = () => {
         <div className="w-24 h-1 bg-purple-primary rounded-full" />
       </div>
 
-      {/* اسلایدر دوره‌ها */}
       <div className="relative w-full overflow-visible">
-        {/* فلش قبلی */}
+    
         <button
           type="button"
           onClick={() => swiper?.slideNext()}
@@ -88,7 +87,7 @@ const CourseSliderCart = () => {
         >
           <ChevronLeft size={22} />
         </button>
-        {/* فلش بعدی */}
+      
 
         <button
           type="button"
@@ -120,14 +119,14 @@ const CourseSliderCart = () => {
         >
           {course?.map((item) => (
             <SwiperSlide key={item.courseId || item.id} className="h-auto">
-              {/* کارت دوره */}
+            
               <div
                 className="w-full min-h-[440px] bg-default-light
                 rounded-[32px] p-6 shadow-3xl flex flex-col
                 justify-between transition-transform duration-300
                 hover:-translate-y-1"
               >
-                {/* برچسب‌ها */}
+             
                 <div className="flex items-center justify-start gap-2">
                   <span
                     className="min-w-[80px] px-3 h-[30px]
@@ -150,7 +149,7 @@ const CourseSliderCart = () => {
                   </span>
                 </div>
 
-                {/* تصویر دوره */}
+                
                 <div
                   onClick={() =>
                     navigate(`/courses/${item.courseId || item.id}`)
@@ -174,7 +173,7 @@ const CourseSliderCart = () => {
                   />
                 </div>
 
-                {/* عنوان دوره */}
+           
                 <div className="relative flex flex-col items-end gap-4 px-1 pb-3">
                   <h3
                     className={`w-full ${
@@ -187,7 +186,7 @@ const CourseSliderCart = () => {
                   <div className="w-26 h-1 bg-purple-primary rounded-full" />
                 </div>
 
-                {/* نام مدرس */}
+             
                 <div
                   className={`w-full flex ${
                     isRtl ? "justify-end" : "justify-start"
@@ -200,10 +199,10 @@ const CourseSliderCart = () => {
                   </span>
                 </div>
 
-                {/* قیمت و دکمه‌ها */}
+              
                 <div className="flex items-center justify-between gap-2 mt-4">
                   <div className="flex items-center gap-2">
-                    {/* تقویم */}
+                
                     <button
                       type="button"
                       aria-label={
@@ -216,7 +215,7 @@ const CourseSliderCart = () => {
                       <CalendarDays size={21} />
                     </button>
 
-                    {/* علاقه‌مندی */}
+                   
                     <FavoriteCourseButton
                       courseId={item.courseId || item.id}
                       iconSrc={favourite}
@@ -228,7 +227,6 @@ const CourseSliderCart = () => {
                     />
                   </div>
 
-                  {/* قیمت */}
                   <p
                     className="text-purple-primary text-xl
                     lg:text-[23px] font-bold whitespace-nowrap"
@@ -243,7 +241,7 @@ const CourseSliderCart = () => {
         </Swiper>
       </div>
 
-      {/* مشاهده بیشتر */}
+   
       <div className="flex justify-center mt-10">
         <button
           type="button"

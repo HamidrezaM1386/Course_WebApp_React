@@ -300,7 +300,7 @@ const BlogComment = ({ newsId }) => {
       return;
     }
 
-    // اگر همان مورد در حال پخش است، متوقفش کن
+    // اگر همان مورد   پخش است، متوقفش کن
     if (speakingId === itemId) {
       speechRequestId.current += 1;
       window.speechSynthesis.cancel();
