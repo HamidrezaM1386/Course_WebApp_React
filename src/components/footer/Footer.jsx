@@ -1,18 +1,30 @@
 import React from "react";
+import FooterCart from "./FooterCart";
+import MobileFooter from "./responsive/MobileFooter";
 
 const Footer = () => {
   return (
-    <>
-      <main className={"w-full  flex flex-col items-center"}>
-        <footer className="w-full max-w-[1530px] h-full mx-auto px-10 outline">
+    <main className="w-full flex flex-col items-center">
+      <footer className="w-full max-w-[1590px] mx-auto px-10 outline">
+        <div className="relative">
           <div
-            className="w-full  max-w-[1440px] mx-auto 
-        py-15 flex flex-row max-xl:flex-wrap gap-8 justify-between
-      "
-          ></div>
-        </footer>
-      </main>
-    </>
+            className="
+              absolute left-1/2 -translate-x-1/2
+              bottom-0
+              w-382 h-8 md:h-20
+              bg-pink-primary
+              -z-10
+            "
+          />
+          <div className="hidden md:block">
+            <FooterCart />
+          </div>
+          <div className="md:hidden">
+            <MobileFooter/>
+          </div>
+        </div>
+      </footer>
+    </main>
   );
 };
 
