@@ -1,16 +1,31 @@
-
 @import "tailwindcss";
+
 @font-face {
   font-family: Dana;
   src: url(../assets/font/Dana-Medium.ttf);
+
+  @font-face {
+    font-family: DanaBold;
+    src: url(../assets/font/Dana-Bold.ttf);
+  }
 }
+
 @font-face {
   font-family: DanaNumber;
   src: url(../assets/font/DanaFaNum-Medium.ttf);
 }
 
+@font-face {
+  font-family: DanaNumberBold;
+  src: url(../assets/font/DanaFaNum-Bold.ttf);
+}
 
-body{
+@font-face {
+  font-family: KalamehNumberBold;
+  src: url(../assets/font/Kalameh\(FaNum\)-Bold.ttf);
+}
+
+body {
   direction: rtl;
   font-family: Dana;
   font-family: DanaNumber;
@@ -18,29 +33,197 @@ body{
 
 :root {
   --purple-primary: #6246df;
-  --pink-primary: #4736A8B0;
-  --default-black: #2F2F2F;
+  --purple-secondary: #4736a8;
+  --pink-primary: #4736a8b0;
+  --purple-primary-hover: #917de9;
+  --default-black: #2f2f2f;
   --default-light: #ffffff;
   --background-default: #f3f4f6;
   --light-gray: #eaeaea;
-  --min-gray: #707070;
+  --gray-gray100: #f6f6f6;
+  --gray-gray400: #9ca3af;
+  --medium-gray: #bfbfbf;
+  --dark-gray: #707070;
+  --error: #e63e3e;
+  --error-bg: #fdecec;
+  --warning: #fbc756;
+  --warning-bg: #fff9ee;
+  --success: #17c964;
+  --success-bg: #e8faef;
+  --purple-primary-bg: #efecfc;
+  --left-section-authentication: #afb3ff;
+  --input-bg-normal: #dbd4ff2b;
+  --purple-color: #4736a8;
+  --md-gray: #707070;
+  --dashboard-box-bg: #fcfcfc;
+  --secondary-black: #272727;
+  --border-activity-box: #ac9e9e;
 }
 
 .dark {
   --default-black: #ffffff;
-  --default-light: #1E1E1E;
+  --default-light: #2e2e2e;
   --background-default: #111111;
   --light-gray: #454545;
+  --secondary-black: #e5e7eb;
+  --gray-gray100: #374151;
+  --dashboard-box-bg: #1e1e1e;
+  --border-activity-box: #4b5563;
+  --md-gray: #a3a3a3;
+  --purple-secondary: #a78bfa;
+  --purple-primary-bg: #3b2d6b;
 }
 
 @theme inline {
   --color-purple-primary: var(--purple-primary);
+  --color-purple-color: var(--purple-color);
+  --color-md-gray: var(--md-gray);
+  --color-purple-secondary: var(--purple-secondary);
   --color-pink-primary: var(--pink-primary);
+  --color-purple-primary-hover: var(--purple-primary-hover);
   --color-min-gray: var(--min-gray);
   --color-dark-red: var(--dark-red);
   --color-default-black: var(--default-black);
   --color-default-light: var(--default-light);
   --color-background-default: var(--background-default);
   --color-light-gray: var(--light-gray);
-  --shadow-3xl:  0 0 10px 0 rgba(0, 0, 0, 0.25);
+  --color-gray-gray100: var(--gray-gray100);
+  --color-gray-gray400: var(--gray-gray400);
+  --color-medium-gray: var(--medium-gray);
+  --color-dark-gray: var(--dark-gray);
+  --color-left-section-authentication: var(--left-section-authentication);
+  --color-input-bg-normal: var(--input-bg-normal);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-purple-primary-bg: var(--purple-primary-bg);
+  --color-dashboard-box-bg: var(--dashboard-box-bg);
+  --color-secondary-black: var(--secondary-black);
+  --color-border-activity-box: var(--border-activity-box);
+  --shadow-3xl: 0 0 10px 0 rgba(0, 0, 0, 0.25);
+}
+.app-skeleton {
+  --base-color: #e5e7eb;
+  --highlight-color: #f8fafc;
+}
+
+.dark .app-skeleton {
+  --base-color: #2d2d35;
+  --highlight-color: #454550;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px !important;
+  height: 10px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #c084fc, #9333ea, #6b21a8);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #e9d5ff, #a855f7, #7e22ce);
+  box-shadow: 0 0 10px #a855f7;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #9333ea #2e2e2e;
+}
+
+/* Calendar */
+.study-calendar {
+  border: none !important;
+  border-radius: 24px !important;
+  padding: 12px !important;
+  background: var(--color-dashboard-box-bg, white) !important;
+  box-shadow: 0 15px 45px rgba(109, 40, 217, 0.18) !important;
+}
+
+.study-calendar .rmdp-calendar {
+  width: 320px;
+  padding: 10px;
+}
+
+.study-calendar .rmdp-header {
+  margin-bottom: 20px;
+}
+
+.study-calendar .rmdp-header-values {
+  color: #7c3aed;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.study-calendar .rmdp-arrow {
+  border-color: #9333ea;
+}
+
+.study-calendar .rmdp-week-day {
+  color: #9333ea;
+  font-weight: bold;
+}
+
+.study-calendar .rmdp-day {
+  height: 42px;
+  width: 42px;
+}
+
+.study-calendar .rmdp-day span {
+  border-radius: 13px;
+  transition: all 0.2s ease;
+}
+
+.study-calendar .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) span:hover {
+  background: #ede9fe;
+  color: #7c3aed;
+  transform: scale(1.1);
+}
+
+.study-calendar .rmdp-day.rmdp-selected span {
+  background: linear-gradient(135deg, #9333ea, #6d28d9);
+  color: white;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+.study-calendar .rmdp-today span {
+  background: #f3e8ff;
+  color: #7c3aed;
+  font-weight: bold;
+}
+
+.study-calendar-input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid #ddd6fe;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.study-calendar-input:focus {
+  border-color: #9333ea;
+  box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.12);
+}
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(15px);
+  }
 }

@@ -1,0 +1,31 @@
+{
+  "welcome": "خوش آمدید",
+  "home": "خانه",
+  "courses": "دوره‌ها",
+  "about": "درباره ما",
+  "contact": "تماس با ما",
+  "login": "ورود",
+  "register": "ثبت نام",
+  "blogs": "بلاگ ها",
+  "dashboard": "حساب کاربری",
+  "loginRegister": "ورود / ثبت نام",
+"academyName": "آکادمی کدنویسی بحر",
+  "menu": "منو",
+  "homeDescription": "صفحه اصلی",
+  "coursesDescription": "مشاهده دوره‌های آموزشی",
+  "blogsDescription": "مطالب و مقالات",
+  "contactDescription": "راه‌های ارتباطی",
+
+
+  "heroModern": "آموزش مدرن",
+  "heroProgress": "پیشرفت",
+  "heroFast": "سریع",
+  "heroTitle": "آکادمی کدنویسی",
+  "heroBrand": "بحر",
+  "heroDescription": " آکادمی آموزش تخصصی برنامه نویسی بحر از کودکان تا بزرگسال لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است.",
+  "heroStartLearning": "یادگیریت رو شروع کن!",
+  "heroViewCourses": "مشاهده دوره‌ها",
+  "heroActiveStudents": "دانشجو فعال در دوره",
+  "heroTopTeachers": "اساتید برتر جهان",
+"heroImageAlt": "آکادمی کدنویسی بحر"
+}
